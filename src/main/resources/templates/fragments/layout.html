@@ -37,10 +37,7 @@
     <link rel="stylesheet" th:href="@{/css/travel.css}">
     <link rel="stylesheet" href="/css/motion.css" th:href="@{/css/motion.css}">
     <script src="/js/main.js" th:src="@{/js/main.js}" defer></script>
-    <script src="/js/vendor/three.min.js" th:src="@{/js/vendor/three.min.js}" defer></script>
     <script src="/js/motion.js" th:src="@{/js/motion.js}" defer></script>
-    <script src="/js/home-hero-3d.js" th:src="@{/js/home-hero-3d.js}"
-            th:if="${activePage == 'home'}" defer></script>
     <script src="/js/gallery.js" th:src="@{/js/gallery.js}"
             th:if="${activePage == 'home' || activePage == 'season' || activePage == 'destinations' || activePage == 'tours' || activePage == 'gallery'}" defer></script>
     <script src="/js/four-seasons.js" th:src="@{/js/four-seasons.js}"
@@ -64,18 +61,18 @@
             <span class="menu-lines" aria-hidden="true"></span>
             Menu
         </button>
-        <nav class="site-nav" id="site-navigation" aria-label="Điều hướng chính" data-top-dock>
-            <a href="/" data-dock-item th:href="@{/}" th:if="${navSections == null || navSections.home}"
+        <nav class="site-nav" id="site-navigation" aria-label="Điều hướng chính">
+            <a href="/" th:href="@{/}" th:if="${navSections == null || navSections.home}"
                th:attr="aria-current=${activePage == 'home' ? 'page' : null}">Trang chủ</a>
-            <a href="/mua-vai-chin" data-dock-item th:href="@{/mua-vai-chin}" th:if="${navSections != null and navSections.season}"
+            <a href="/mua-vai-chin" th:href="@{/mua-vai-chin}" th:if="${navSections != null and navSections.season}"
                th:attr="aria-current=${activePage == 'season' ? 'page' : null}">Mùa vải chín</a>
-            <a href="/dac-san" data-dock-item th:href="@{/dac-san}" th:if="${navSections != null and navSections.specialties}"
+            <a href="/dac-san" th:href="@{/dac-san}" th:if="${navSections != null and navSections.specialties}"
                th:attr="aria-current=${activePage == 'specialties' ? 'page' : null}">Đặc sản</a>
-            <a href="/dia-diem" data-dock-item th:href="@{/dia-diem}"
+            <a href="/dia-diem" th:href="@{/dia-diem}"
                th:attr="aria-current=${activePage == 'destinations' ? 'page' : null}">Địa điểm</a>
-            <a href="/bai-viet" data-dock-item th:href="@{/bai-viet}"
+            <a href="/bai-viet" th:href="@{/bai-viet}"
                th:attr="aria-current=${activePage == 'articles' ? 'page' : null}">Cẩm nang</a>
-            <a href="/thu-vien" data-dock-item th:href="@{/thu-vien}"
+            <a href="/thu-vien" th:href="@{/thu-vien}"
                th:attr="aria-current=${activePage == 'gallery' ? 'page' : null}">Thư viện ảnh</a>
         </nav>
     </div>

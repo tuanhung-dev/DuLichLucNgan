@@ -27,7 +27,7 @@
                 <button type="button" data-daylight-mode="sunset">Hoàng hôn 17:00</button>
             </div>
         </div>
-        <figure class="season-cover-photo" th:if="${season.cover != null}">
+        <figure class="season-cover-photo" data-cover-image th:if="${season.cover != null}">
             <img th:src="@{${season.cover.publicUrl()}}" th:alt="${season.cover.altText}"
                  width="1536" height="1024" fetchpriority="high">
             <figcaption th:if="${season.cover.illustration}">Ảnh minh họa</figcaption>

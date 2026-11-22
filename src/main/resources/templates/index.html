@@ -4,39 +4,30 @@
 <body>
 <main id="noi-dung" class="landing-page" tabindex="-1">
     <header class="landing-cover" id="hero" aria-labelledby="home-title">
+        <div class="landing-cover-copy">
+            <span class="landing-eyebrow">Bắc Ninh · Vùng cây ăn quả &amp; trải nghiệm miệt vườn Lục Ngạn</span>
+            <h1 id="home-title" th:text="${home.hero.title}">Khám phá Lục Ngạn – mùa vải chín</h1>
+            <p th:text="${home.hero.description}">Khám phá vườn vải, món quà địa phương và những điểm dừng chân ở Lục Ngạn.</p>
+            <div class="landing-actions">
+                <a class="site-button site-button-primary" th:if="${home.season != null}" th:href="@{/mua-vai-chin}">
+                    Khám phá mùa vải chín <span aria-hidden="true">→</span>
+                </a>
+                <a class="site-button landing-button-light" th:if="${home.specialtiesOverview != null}" th:href="@{/dac-san}">
+                    Tìm hiểu đặc sản <span aria-hidden="true">→</span>
+                </a>
+                <a class="site-button landing-button-light" th:if="${home.season == null && home.specialtiesOverview == null}"
+                   th:href="@{/bai-viet}">Đọc cẩm nang Lục Ngạn <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
         <figure class="landing-cover-image">
             <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}" width="1536" height="1024"
                  alt="Chùm vải đỏ giữa tán lá xanh" fetchpriority="high">
             <figcaption>Ảnh minh họa</figcaption>
         </figure>
-        <div class="stage landing-hero-stage" id="stage" aria-hidden="true"></div>
-        <canvas id="scene" class="landing-hero-canvas" aria-hidden="true"></canvas>
-        <div class="page-width landing-cover-inner">
-            <div class="landing-cover-copy">
-                <span class="landing-eyebrow">Bắc Ninh · Vùng cây ăn quả &amp; trải nghiệm miệt vườn Lục Ngạn</span>
-                <h1 id="home-title" th:text="${home.hero.title}">Khám phá Lục Ngạn – mùa vải chín</h1>
-                <p th:text="${home.hero.description}">Khám phá vườn vải, món quà địa phương và những điểm dừng chân ở Lục Ngạn.</p>
-                <div class="landing-actions">
-                    <a class="site-button site-button-primary" th:if="${home.season != null}" th:href="@{/mua-vai-chin}">
-                        Khám phá mùa vải chín <span aria-hidden="true">→</span>
-                    </a>
-                    <a class="site-button landing-button-light" th:if="${home.specialtiesOverview != null}" th:href="@{/dac-san}">
-                        Tìm hiểu đặc sản <span aria-hidden="true">→</span>
-                    </a>
-                    <a class="site-button landing-button-light" th:if="${home.season == null && home.specialtiesOverview == null}"
-                       th:href="@{/bai-viet}">Đọc cẩm nang Lục Ngạn <span aria-hidden="true">→</span></a>
-                    <button type="button" class="landing-hero-badge" data-hero-scan-trigger
-                            title="Quét sóng wireframe 3D và tung phấn hoa">
-                        <span class="landing-hero-badge-dot" aria-hidden="true"></span>
-                        <span>Quét cảnh 3D</span>
-                    </button>
-                </div>
-            </div>
-        </div>
     </header>
 
-    <div class="page-width landing-top">
-        <section id="mua-vai" class="landing-season" th:if="${home.season != null}" aria-labelledby="home-season-title">
+    <div class="page-width landing-top" th:if="${home.season != null}">
+        <section id="mua-vai" class="landing-season" aria-labelledby="home-season-title">
             <div>
                 <h2 id="home-season-title" th:text="${home.season.title}">Trải nghiệm mùa vải chín</h2>
                 <p th:text="${home.season.description}"></p>
@@ -53,7 +44,95 @@
                 </div>
             </div>
         </section>
+    </div>
 
+    <div class="page-width landing-section landing-calendar" th:if="${fourSeasons != null && !fourSeasons.isEmpty()}">
+        <section th:replace="~{fragments/four-seasons :: calendar(${fourSeasons})}"></section>
+    </div>
+
+    <section id="diem-den" class="page-width landing-section" th:unless="${home.destinations.isEmpty()}"
+             aria-labelledby="destination-title">
+        <div class="landing-section-heading">
+            <h2 id="destination-title">Địa điểm nổi bật</h2>
+            <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="destination-grid destination-featured">
+            <th:block th:each="place : ${home.destinations}">
+                <article th:replace="~{destinations/card :: card(${place})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section id="dac-san" class="page-width landing-section" th:if="${home.specialtiesOverview != null}"
+             aria-labelledby="specialties-title">
+        <div class="landing-section-heading">
+            <div>
+                <h2 id="specialties-title" th:text="${home.specialtiesOverview.title}">Đặc sản Lục Ngạn</h2>
+                <p th:text="${home.specialtiesOverview.description}"></p>
+            </div>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="landing-products" th:unless="${home.featuredSpecialties.isEmpty()}">
+            <article class="landing-product" th:each="item : ${home.featuredSpecialties}"
+                     th:with="edition=${@specialtyCatalog.readingFor(item)}">
+                <a th:href="@{/dac-san/{slug}(slug=${item.slug})}" th:aria-label="${'Tìm hiểu ' + item.title}">
+                    <div class="landing-product-media">
+                        <img th:if="${item.imagePath() != null}" th:src="@{${item.imagePath()}}"
+                             th:alt="${item.imageAlt()}" width="720" height="480" loading="lazy"
+                             onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                        <span class="landing-product-placeholder" th:hidden="${item.imagePath() != null}">Ảnh đang cập nhật</span>
+                    </div>
+                    <div class="landing-product-copy">
+                        <h3 th:text="${item.title}">Vải thiều Lục Ngạn</h3>
+                        <p th:text="${item.summary}"></p>
+                        <span class="landing-product-action"><span th:text="${edition != null ? edition.question : 'Tìm hiểu đặc sản'}">Tìm hiểu đặc sản</span> <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <article class="page-width landing-section landing-story" th:if="${home.leadArticle != null}"
+             th:with="story=${home.leadArticle}" aria-labelledby="home-story-title">
+        <figure data-story-image th:if="${story.publicImage() != null}">
+            <img th:src="@{${story.publicImage()}}" th:alt="${story.content.imageAlt}" width="960" height="640" loading="lazy">
+            <figcaption th:unless="${#strings.isEmpty(story.content.imageCredit)}" th:text="${story.content.imageCredit}"></figcaption>
+        </figure>
+        <div class="landing-story-copy">
+            <p class="landing-story-meta">
+                <span th:text="${story.content.topic.label()}"></span>
+                <span th:if="${story.publishedAt != null}" th:text="${story.publishedDate()}"></span>
+            </p>
+            <h2 id="home-story-title" th:text="${story.content.title}">Câu chuyện mùa vải</h2>
+            <p th:text="${story.content.summary}"></p>
+            <a class="text-link" th:href="@{${story.detailPath()}}"
+               th:aria-label="${'Đọc bài ' + story.content.title}">Đọc bài viết <span aria-hidden="true">→</span></a>
+        </div>
+    </article>
+
+    <section id="thu-vien-anh" class="page-width landing-section" aria-labelledby="gallery-title"
+             th:unless="${home.featuredPhotos.isEmpty()}">
+        <div class="landing-section-heading">
+            <h2 id="gallery-title" data-article-heading>Thư viện ảnh</h2>
+            <a class="text-link" th:href="@{/thu-vien}">Khám phá các bộ ảnh <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="editorial-grid landing-album">
+            <th:block th:each="entry : ${home.featuredPhotos}">
+                <figure th:replace="~{editorial/cards :: photo(${entry})}"></figure>
+            </th:block>
+        </div>
+        <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
+    </section>
+
+    <aside class="page-width landing-section landing-about" th:if="${home.about != null}" aria-labelledby="home-about-title">
+        <div>
+            <h2 id="home-about-title" th:text="${home.about.title}">Du lịch Lục Ngạn</h2>
+            <p th:text="${home.about.description}"></p>
+        </div>
+        <a class="text-link" th:href="@{/gioi-thieu}">Về vùng đất Lục Ngạn <span aria-hidden="true">→</span></a>
+    </aside>
+
+    <div class="page-width landing-section landing-orient">
         <section class="landing-facts-strip" aria-label="Thông số nhanh Lục Ngạn">
             <dl class="landing-facts-grid">
                 <div>
@@ -86,10 +165,6 @@
         </nav>
     </div>
 
-    <div class="page-width landing-section" th:if="${fourSeasons != null && !fourSeasons.isEmpty()}">
-        <section th:replace="~{fragments/four-seasons :: calendar(${fourSeasons})}"></section>
-    </div>
-
     <section id="chuyen-de-trang-chu" class="page-width landing-section"
              th:if="${topicPages != null && !topicPages.isEmpty()}"
              aria-labelledby="home-topics-title">
@@ -119,74 +194,6 @@
             </article>
         </div>
     </section>
-
-    <article class="page-width landing-section landing-story" th:if="${home.leadArticle != null}"
-             th:with="story=${home.leadArticle}" aria-labelledby="home-story-title">
-        <figure data-story-image th:if="${story.publicImage() != null}">
-            <img th:src="@{${story.publicImage()}}" th:alt="${story.content.imageAlt}" width="960" height="640" loading="lazy">
-            <figcaption th:unless="${#strings.isEmpty(story.content.imageCredit)}" th:text="${story.content.imageCredit}"></figcaption>
-        </figure>
-        <div class="landing-story-copy">
-            <p class="landing-story-meta">
-                <span th:text="${story.content.topic.label()}"></span>
-                <span th:if="${story.publishedAt != null}" th:text="${story.publishedDate()}"></span>
-            </p>
-            <h2 id="home-story-title" th:text="${story.content.title}">Câu chuyện mùa vải</h2>
-            <p th:text="${story.content.summary}"></p>
-            <a class="text-link" th:href="@{${story.detailPath()}}"
-               th:aria-label="${'Đọc bài ' + story.content.title}">Đọc bài viết <span aria-hidden="true">→</span></a>
-        </div>
-    </article>
-
-    <section id="dac-san" class="page-width landing-section" th:if="${home.specialtiesOverview != null}"
-             aria-labelledby="specialties-title">
-        <div class="landing-section-heading">
-            <div>
-                <h2 id="specialties-title" th:text="${home.specialtiesOverview.title}">Đặc sản Lục Ngạn</h2>
-                <p th:text="${home.specialtiesOverview.description}"></p>
-            </div>
-            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="landing-products" th:unless="${home.featuredSpecialties.isEmpty()}">
-            <article class="landing-product" th:each="item : ${home.featuredSpecialties}"
-                     th:with="edition=${@specialtyCatalog.readingFor(item)}">
-                <a th:href="@{/dac-san/{slug}(slug=${item.slug})}" th:aria-label="${'Tìm hiểu ' + item.title}">
-                    <div class="landing-product-media">
-                        <img th:if="${item.imagePath() != null}" th:src="@{${item.imagePath()}}"
-                             th:alt="${item.imageAlt()}" width="720" height="480" loading="lazy"
-                             onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-                        <span class="landing-product-placeholder" th:hidden="${item.imagePath() != null}">Ảnh đang cập nhật</span>
-                    </div>
-                    <div class="landing-product-copy">
-                        <h3 th:text="${item.title}">Vải thiều Lục Ngạn</h3>
-                        <p th:text="${item.summary}"></p>
-                        <span class="landing-product-action"><span th:text="${edition != null ? edition.question : 'Tìm hiểu đặc sản'}">Tìm hiểu đặc sản</span> <span aria-hidden="true">→</span></span>
-                    </div>
-                </a>
-            </article>
-        </div>
-    </section>
-
-    <section id="diem-den" class="page-width landing-section" th:unless="${home.destinations.isEmpty()}"
-             aria-labelledby="destination-title">
-        <div class="landing-section-heading">
-            <h2 id="destination-title">Địa điểm nổi bật</h2>
-            <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="destination-grid destination-featured">
-            <th:block th:each="place : ${home.destinations}">
-                <article th:replace="~{destinations/card :: card(${place})}"></article>
-            </th:block>
-        </div>
-    </section>
-
-    <aside class="page-width landing-section landing-about" th:if="${home.about != null}" aria-labelledby="home-about-title">
-        <div>
-            <h2 id="home-about-title" th:text="${home.about.title}">Du lịch Lục Ngạn</h2>
-            <p th:text="${home.about.description}"></p>
-        </div>
-        <a class="text-link" th:href="@{/gioi-thieu}">Về vùng đất Lục Ngạn <span aria-hidden="true">→</span></a>
-    </aside>
 
     <section id="cum-kham-pha-nhanh" class="page-width landing-section" aria-labelledby="home-explore-title">
         <div class="landing-section-heading">
@@ -254,28 +261,6 @@
                 </details>
             </section>
         </div>
-    </section>
-
-    <section id="thu-vien-anh" class="page-width landing-section" aria-labelledby="gallery-title"
-             th:unless="${home.featuredPhotos.isEmpty()}">
-        <div class="landing-section-heading">
-            <h2 id="gallery-title" data-article-heading>Thư viện ảnh</h2>
-            <a class="text-link" th:href="@{/thu-vien}">Khám phá các bộ ảnh <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="threeui-gallery-stage" data-threeui-gallery role="img"
-             aria-label="Trình diễn vòng xoắn ảnh 3D Lục Ngạn">
-            <canvas class="threeui-gallery-canvas" aria-hidden="true"></canvas>
-            <div class="threeui-gallery-overlay" aria-hidden="true">
-                <span class="threeui-gallery-pill"><i class="fa-solid fa-cube"></i> Vòng xoắn ảnh 3D WebGL</span>
-                <span class="threeui-gallery-tip">Kéo chuột hoặc di trỏ chuột để xoay không gian ảnh</span>
-            </div>
-        </div>
-        <div class="editorial-grid">
-            <th:block th:each="entry : ${home.featuredPhotos}">
-                <figure th:replace="~{editorial/cards :: photo(${entry})}"></figure>
-            </th:block>
-        </div>
-        <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
     </section>
 
     <section id="hoi-dap-trang-chu" class="page-width landing-section landing-faq" aria-labelledby="home-faq-title">

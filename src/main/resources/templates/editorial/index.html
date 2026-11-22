@@ -47,22 +47,12 @@
                     </a>
                 </div>
             </div>
-            <figure class="editorial-masthead-photo">
+            <figure class="editorial-masthead-photo" data-cover-image>
                 <img th:src="@{${isArticle ? '/images/thu-hoach-vai.webp' : '/images/gioi-thieu-luc-ngan.webp'}}"
                      th:alt="${isArticle ? 'Thu hoạch vải trong vườn' : 'Thung lũng vườn cây xanh giữa các triền đồi'}"
                      width="900" height="600" fetchpriority="high">
                 <figcaption>Ảnh minh họa</figcaption>
             </figure>
-        </div>
-        <div class="page-width" th:unless="${isArticle}">
-            <div class="threeui-gallery-stage threeui-gallery-stage--wide" data-threeui-gallery role="img"
-                 aria-label="Không gian trưng bày ảnh 3D Lục Ngạn">
-                <canvas class="threeui-gallery-canvas" aria-hidden="true"></canvas>
-                <div class="threeui-gallery-overlay" aria-hidden="true">
-                    <span class="threeui-gallery-pill"><i class="fa-solid fa-cube"></i> Triển lãm ảnh 3D Lục Ngạn</span>
-                    <span class="threeui-gallery-tip">Kéo giữ chuột để xoay trụ ảnh 360°</span>
-                </div>
-            </div>
         </div>
     </header>
 

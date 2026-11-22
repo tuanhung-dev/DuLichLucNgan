@@ -805,15 +805,19 @@ class PreviewWebsiteTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(".landing-cover-image img")))
                 .andExpect(content().string(containsString(".destination-map-preview.is-updating")))
-                .andExpect(content().string(containsString(".site-nav[data-top-dock]")))
-                .andExpect(content().string(containsString(".site-button[data-cta-enhanced=\"true\"]")))
+                .andExpect(content().string(containsString(".four-seasons-panel.is-entering")))
+                .andExpect(content().string(containsString(".landing-lightbox[open]")))
                 .andExpect(content().string(containsString("prefers-reduced-motion")));
 
         mvc.perform(get("/js/motion.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("IntersectionObserver")))
-                .andExpect(content().string(containsString("initTopDock")))
-                .andExpect(content().string(containsString("initSlidingTactileButtons")));
+                .andExpect(content().string(containsString("data-story-image")));
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("/js/vendor/three.min.js"))))
+                .andExpect(content().string(not(containsString("data-threeui-gallery"))));
     }
 
     @Test

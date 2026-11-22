@@ -47,3 +47,19 @@
     .admin-shell { width: calc(100% - 1.5rem); }
     .admin-header-inner .brand { font-size: 1.32rem; }
 }
+
+/* Giữ nút sửa và trạng thái dễ nhận ra trong bảng nhiều cột. */
+.season-admin :is(.workspace-table-wrap,.booking-table-wrap,.specialty-admin-table-wrap):focus-visible {
+    outline: 2px solid #39674a;
+    outline-offset: 2px;
+}
+.season-admin table tbody td { border-bottom: 1px solid #e2e9db; }
+.season-admin table :is(.workspace-badge,.specialty-status,.destination-admin-status,.booking-admin-status) {
+    display: inline-block;
+    min-width: max-content;
+    font-size: .8rem;
+}
+.season-admin .admin-form :is(input,select,textarea):focus-visible {
+    outline: 2px solid #39674a;
+    outline-offset: 2px;
+}

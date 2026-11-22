@@ -21,7 +21,7 @@
             <a class="site-button site-button-primary" th:if="${info.verifiedMap() != null}"
                th:href="${info.verifiedMap()}">Mở Google Maps <span aria-hidden="true">↗</span></a>
         </div>
-        <figure th:if="${cover != null && cover.publicPath(destination.slug) != null}">
+        <figure data-cover-image th:if="${cover != null && cover.publicPath(destination.slug) != null}">
             <img th:src="@{${cover.publicPath(destination.slug)}}" th:alt="${cover.alt}"
                  width="1440" height="960" fetchpriority="high">
             <figcaption class="destination-image-credit" th:if="${cover.illustrative}">Ảnh minh họa</figcaption>

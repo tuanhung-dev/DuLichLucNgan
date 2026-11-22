@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="specialty-cover-photos">
-            <figure class="cover-photo-main">
+            <figure class="cover-photo-main" data-cover-image>
                 <img src="/images/ro-vai.webp" th:src="@{/images/ro-vai.webp}" alt="Vải tươi trong rổ tre"
                      width="1440" height="960" fetchpriority="high">
                 <figcaption>Ảnh minh họa</figcaption>
@@ -78,19 +78,25 @@
             </div>
         </div>
         <div class="reading-picks-grid">
-            <article class="reading-pick-card" th:each="item : ${featuredReadings}" th:with="edition=${@specialtyCatalog.readingFor(item)}">
-                <div class="reading-pick-head">
-                    <span class="catalog-category" th:text="${item.title}"></span>
-                    <span class="reading-pick-meta" th:text="${edition.chapters.size() + ' mục · ' + edition.sources.size() + ' nguồn tư liệu'}">3 mục · 2 nguồn tư liệu</span>
-                </div>
-                <h3><a th:href="@{/dac-san/{slug}#chi-tiet-san-pham(slug=${item.slug})}"
-                       th:text="${edition.question}"></a></h3>
-                <p th:text="${item.summary}"></p>
-                <div class="reading-pick-chapters" aria-label="Các mục trong bài đọc">
-                    <a class="reading-pick-chapter-chip"
-                       th:each="chapter : ${edition.chapters}"
-                       th:href="@{/dac-san/{slug}(slug=${item.slug})} + '#' + ${chapter.anchor}"
-                       th:text="${chapter.title}">Mục bài đọc</a>
+            <article class="reading-pick-card" th:each="item, position : ${featuredReadings}" th:with="edition=${@specialtyCatalog.readingFor(item)}"
+                     th:classappend="${position.first && item.imagePath() != null ? 'reading-pick-featured' : ''}">
+                <figure class="reading-pick-photo" th:if="${position.first && item.imagePath() != null}" data-story-image>
+                    <img th:src="@{${item.imagePath()}}" th:alt="${item.imageAlt()}" width="720" height="480" loading="lazy">
+                </figure>
+                <div class="reading-pick-copy">
+                    <div class="reading-pick-head">
+                        <span class="catalog-category" th:text="${item.title}"></span>
+                        <span class="reading-pick-meta" th:text="${edition.chapters.size() + ' mục · ' + edition.sources.size() + ' nguồn tư liệu'}">3 mục · 2 nguồn tư liệu</span>
+                    </div>
+                    <h3><a th:href="@{/dac-san/{slug}#chi-tiet-san-pham(slug=${item.slug})}"
+                           th:text="${edition.question}"></a></h3>
+                    <p th:text="${item.summary}"></p>
+                    <div class="reading-pick-chapters" aria-label="Các mục trong bài đọc">
+                        <a class="reading-pick-chapter-chip"
+                           th:each="chapter : ${edition.chapters}"
+                           th:href="@{/dac-san/{slug}(slug=${item.slug})} + '#' + ${chapter.anchor}"
+                           th:text="${chapter.title}">Mục bài đọc</a>
+                    </div>
                 </div>
             </article>
         </div>
