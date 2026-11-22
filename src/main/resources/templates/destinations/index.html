@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Cảnh quan & Địa điểm du lịch Lục Ngạn', 'Khám phá cảnh quan hồ núi, vườn cây bốn mùa, làng nghề truyền thống, di tích lịch sử và chợ phiên văn hóa Lục Ngạn.', 'destinations', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width destination-page" tabindex="-1">
+    <nav class="breadcrumb-nav destination-breadcrumb" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a>
+        <span aria-hidden="true">/</span><span aria-current="page">Địa điểm</span>
+    </nav>
+
+    <header class="destination-hero">
+        <div class="destination-hero-copy">
+            <span class="destination-eyebrow">Hồ sinh thái · Vườn cây 4 mùa · Làng nghề · Di tích &amp; Chợ phiên</span>
+            <h1>Cảnh quan &amp; Điểm đến Lục Ngạn</h1>
+            <p>Từ mặt hồ Cấm Sơn, Khuôn Thần xanh thẳm đến đồi vải chín đỏ, làng nghề mì Chũ, di tích cổ và chợ phiên vùng cao.</p>
+            <div class="destination-hero-actions">
+                <a class="site-button site-button-primary" href="#cac-dia-diem">Khám phá các điểm đến <span aria-hidden="true">↓</span></a>
+                <a class="site-button destination-hero-outline" href="#chuyen-de-dia-diem"
+                   th:if="${unfiltered && !topicPages.isEmpty()}">
+                    6 trang chuyên đề <span aria-hidden="true">↓</span>
+                </a>
+                <a class="text-link" href="#ban-do-kham-pha" th:if="${mapPointsCount > 0}">Xem bản đồ tương tác <span aria-hidden="true">↓</span></a>
+            </div>
+        </div>
+        <figure>
+            <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
+                 alt="Minh họa thung lũng vườn cây ở vùng đồi Lục Ngạn" width="1536" height="864" fetchpriority="high">
+            <figcaption class="destination-image-credit">Ảnh minh họa</figcaption>
+        </figure>
+    </header>
+
+    <section class="destination-facts" th:if="${unfiltered}" aria-label="Tổng quan điểm đến Lục Ngạn">
+        <dl class="destination-facts-grid">
+            <div>
+                <dt><i class="fa-solid fa-layer-group" aria-hidden="true"></i> 5 nhóm điểm đến</dt>
+                <dd>Hồ &amp; Cảnh quan · Vườn cây · Làng nghề · Di tích · Văn hóa</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-water" aria-hidden="true"></i> 2 hồ sinh thái lớn</dt>
+                <dd>Hồ Khuôn Thần (240 ha) &amp; Hồ Cấm Sơn (hơn 2.600 ha)</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-landmark" aria-hidden="true"></i> Di tích &amp; Làng nghề</dt>
+                <dd>Đền Hả (Quốc gia) · Chùa Am Vãi · Mì Chũ Thủ Dương</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-route" aria-hidden="true"></i> Kết nối từ trung tâm Chũ</dt>
+                <dd>3 – 12 km cho cụm Tây/Nam · 30 – 35 km lên vùng cao</dd>
+            </div>
+        </dl>
+    </section>
+
+    <nav class="destination-shortcuts" th:if="${unfiltered}" aria-label="Khám phá địa điểm">
+        <a href="#ban-do-kham-pha" th:if="${mapPointsCount > 0}">Bản đồ khám phá</a>
+        <a href="#chuyen-de-dia-diem" th:if="${!topicPages.isEmpty()}">6 trang thông tin</a>
+        <a href="#cac-dia-diem">Danh sách địa điểm</a>
+        <a href="#dau-moi-thuc-dia" th:if="${fieldHubs != null && !fieldHubs.isEmpty()}">HTX &amp; Điểm dừng vệ tinh</a>
+        <a href="#cum-tuyen-goi-y">Cụm tuyến gợi ý</a>
+        <a href="#kinh-nghiem-dia-diem">Kinh nghiệm di chuyển</a>
+        <a href="#cam-nang-dia-diem" th:if="${!destinationArticles.isEmpty()}">Bài viết liên quan</a>
+        <a href="#hoi-dap-dia-diem">Hỏi đáp nhanh</a>
+    </nav>
+
+    <section id="cac-dia-diem" class="destination-results" aria-labelledby="destination-results-title">
+        <form class="destination-filters" method="get" action="/dia-diem" th:action="@{/dia-diem}">
+            <label for="destination-query">Tên địa điểm hoặc khu vực
+                <input type="search" id="destination-query" name="q" th:value="${query}" maxlength="100"
+                       placeholder="Ví dụ: hồ Cấm Sơn, Đền Hả, Thủ Dương">
+            </label>
+            <label for="destination-group">Nhóm địa điểm
+                <select id="destination-group" name="nhom">
+                    <option value="">Tất cả nhóm</option>
+                    <option th:each="group : ${categories}" th:value="${group.code()}"
+                            th:selected="${selectedGroup == group.code()}" th:text="${group.label()}">Vườn cây</option>
+                </select>
+            </label>
+            <button type="submit" class="site-button site-button-primary">Tìm địa điểm</button>
+        </form>
+
+        <nav class="destination-category-pills" aria-label="Lọc nhanh theo nhóm">
+            <a th:href="@{/dia-diem#cac-dia-diem(q=${query})}"
+               th:attr="aria-current=${selectedGroup.isEmpty() ? 'page' : null}">Tất cả</a>
+            <a th:each="group : ${categories}"
+               th:href="@{/dia-diem#cac-dia-diem(q=${query},nhom=${group.code()})}"
+               th:text="${group.label()}"
+               th:attr="aria-current=${selectedGroup == group.code() ? 'page' : null}">Hồ &amp; Cảnh quan</a>
+        </nav>
+
+        <section id="ban-do-kham-pha" class="destination-explorer"
+                 th:if="${mapPointsCount > 0}"
+                 data-destination-map data-mode="overview"
+                 data-pins-id="explorer-map-pins" data-preview-id="explorer-map-preview"
+                 aria-labelledby="explorer-map-title">
+            <div class="destination-explorer-head">
+                <div>
+                    <h2 id="explorer-map-title">Bản đồ khám phá Lục Ngạn</h2>
+                    <p th:text="${'Hiển thị ' + mapPointsCount + ' điểm đến có tọa độ theo bộ lọc hiện tại. Bấm từng ghim để xem nhanh và mở hồ sơ chi tiết.'}">
+                        Hiển thị các điểm đến theo bộ lọc.
+                    </p>
+                </div>
+                <div class="destination-map-legend" aria-label="Chú giải màu nhóm địa điểm">
+                    <span><i style="--pin-color: #1d6b52"></i>Cảnh quan</span>
+                    <span><i style="--pin-color: #b83227"></i>Vườn cây</span>
+                    <span><i style="--pin-color: #9b5d16"></i>Làng nghề</span>
+                    <span><i style="--pin-color: #5e427e"></i>Di tích</span>
+                    <span><i style="--pin-color: #1d5a87"></i>Văn hóa</span>
+                </div>
+            </div>
+            <div class="destination-map-toolbar" aria-label="Công cụ tính khoảng cách trên bản đồ">
+                <button type="button" class="destination-map-tool-btn" data-map-origin-chu>
+                    <i class="fa-solid fa-signs-post" aria-hidden="true"></i> Tính khoảng cách từ TT. Chũ (QL31)
+                </button>
+                <button type="button" class="destination-map-tool-btn" data-map-locate>
+                    <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Định vị của tôi &amp; Tìm điểm gần nhất
+                </button>
+                <p class="destination-map-status" data-map-status hidden aria-live="polite"></p>
+            </div>
+            <div class="destination-explorer-grid">
+                <div class="destination-map-stage">
+                    <div class="destination-map-canvas" data-map-canvas aria-label="Bản đồ tương tác các địa điểm Lục Ngạn"></div>
+                    <div class="destination-map-quicklist" aria-label="Chọn nhanh điểm trên bản đồ">
+                        <a class="destination-map-chip" th:href="@{/dia-diem/{slug}(slug=${place.slug})}"
+                                th:each="place : ${results.items}"
+                                th:if="${place.content.effectiveProfile().hasCoordinates()}"
+                                th:attr="data-map-select=${place.slug},data-category=${place.content.category.code()}"
+                                th:text="${place.content.title}">Hồ Khuôn Thần</a>
+                    </div>
+                </div>
+                <aside id="explorer-map-preview" class="destination-map-preview" aria-live="polite"></aside>
+            </div>
+            <script type="application/json" id="explorer-map-pins" th:utext="${mapPinsJson}">[]</script>
+        </section>
+
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-results-title">Các địa điểm</h2>
+                <p th:text="${results.totalItems + ' địa điểm'}">9 địa điểm</p>
+            </div>
+            <a class="text-link" th:if="${!query.isEmpty() || !selectedGroup.isEmpty()}"
+               href="/dia-diem" th:href="@{/dia-diem}">Xóa bộ lọc</a>
+        </div>
+
+        <p class="destination-empty" th:if="${results.items.isEmpty()}">
+            Chưa có địa điểm phù hợp. Thử từ khóa khác hoặc chọn tất cả nhóm.
+        </p>
+        <div class="destination-grid" th:unless="${results.items.isEmpty()}">
+            <th:block th:each="place : ${results.items}">
+                <article th:replace="~{destinations/card :: card(${place})}"></article>
+            </th:block>
+        </div>
+        <nav class="destination-pagination" th:if="${results.totalPages > 1}" aria-label="Phân trang địa điểm">
+            <a class="site-button" th:if="${results.number > 1}"
+               th:href="@{/dia-diem(q=${query},nhom=${selectedGroup},trang=${results.number - 1})}">Trang trước</a>
+            <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1 / 2</span>
+            <a class="site-button" th:if="${results.number < results.totalPages}"
+               th:href="@{/dia-diem(q=${query},nhom=${selectedGroup},trang=${results.number + 1})}">Trang sau</a>
+        </nav>
+    </section>
+
+    <section id="chuyen-de-dia-diem" class="destination-section" aria-labelledby="destination-topics-title"
+             th:if="${unfiltered && !topicPages.isEmpty()}">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-topics-title">Các trang thông tin chuyên sâu về Địa điểm Lục Ngạn</h2>
+                <p>Mỗi chuyên đề là một trang hồ sơ riêng biệt gồm thông số nhanh, phân tích không gian – tuyến điểm, bảng kiểm thực địa, nguồn tham khảo và bản đồ điểm đến liên kết.</p>
+            </div>
+        </div>
+        <div class="destination-topic-grid story-index">
+            <article class="destination-topic-card" th:each="tp : ${topicPages}">
+                <a class="destination-topic-card-link" th:href="@{/dia-diem/chuyen-de/{slug}(slug=${tp.slug})}">
+                    <figure class="destination-topic-media">
+                        <img th:src="@{${tp.coverPath()}}" th:alt="${tp.coverAlt}" width="720" height="480" loading="lazy">
+                    </figure>
+                    <div class="destination-topic-body">
+                        <span class="destination-topic-eyebrow" th:text="${tp.eyebrow}">Chuyên đề địa điểm</span>
+                        <h3 th:text="${tp.title}">Tiêu đề chuyên đề</h3>
+                        <p class="destination-topic-summary" th:text="${tp.subtitle}">Mô tả ngắn.</p>
+                        <p class="destination-topic-meta" th:if="${!tp.factItems().isEmpty()}"
+                           th:text="${tp.factItems().get(0).hasLabel() ? (tp.factItems().get(0).label() + ': ' + tp.factItems().get(0).detail()) : tp.factItems().get(0).detail()}">
+                            Thông số chính
+                        </p>
+                        <span class="destination-topic-cta">Đọc trang thông tin đầy đủ <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <section id="dau-moi-thuc-dia" class="destination-section"
+             th:if="${unfiltered && fieldHubs != null && !fieldHubs.isEmpty()}"
+             aria-labelledby="destination-hubs-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-hubs-title">Hệ thống Hợp tác xã, Làng nghề &amp; Điểm dừng vệ tinh thực địa</h2>
+                <p>Các vùng trồng tiêu biểu, hợp tác xã làng nghề, bến thuyền và cụm di tích đã được ghi nhận trong tư liệu báo chí giúp bạn định vị rõ địa chỉ thôn/xã và lưu ý đón tiếp trước khi khởi hành.</p>
+            </div>
+        </div>
+        <div class="field-hub-grid">
+            <article class="field-hub-card" th:each="hub : ${fieldHubs}">
+                <div class="field-hub-head">
+                    <span class="field-hub-badge" th:text="${hub.roleBadge}">HTX Làng nghề</span>
+                    <span class="field-hub-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${hub.location}">Nam Dương</span></span>
+                </div>
+                <h3 th:text="${hub.name}">Tên hợp tác xã / vùng trồng</h3>
+                <p class="field-hub-highlight" th:text="${hub.highlight}">Đặc điểm thực tế.</p>
+                <p class="field-hub-guide"><strong>Lưu ý thực địa:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn tham quan.</span></p>
+                <div class="field-hub-links">
+                    <a class="text-link" th:if="${hub.primaryDestinationSlug() != null}"
+                       th:href="@{/dia-diem/{slug}(slug=${hub.primaryDestinationSlug()})}">
+                        Hồ sơ điểm đến <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="text-link" th:if="${hub.primarySpecialtySlug() != null}"
+                       th:href="@{/dac-san/{slug}(slug=${hub.primarySpecialtySlug()})}">
+                        Xem sản vật gắn liền <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="text-link field-hub-source" th:if="${hub.verifiedSourceUrl() != null}"
+                       th:href="${hub.verifiedSourceUrl()}" target="_blank" rel="noopener noreferrer">
+                        <span th:text="${hub.sourceLabel}">Nguồn tham khảo</span> <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="cum-tuyen-goi-y" class="destination-section" th:if="${unfiltered}" aria-labelledby="destination-clusters-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-clusters-title">3 cụm điểm đến ghép tuyến thuận đường từ Chũ</h2>
+                <p>Phân chia điểm dừng theo ba hướng không gian giúp bạn chủ động ghép chuyến đi nửa ngày, 1 ngày hoặc cuối tuần mà không phải chạy vòng vèo.</p>
+            </div>
+            <a class="text-link" th:if="${topicLinksByKey.containsKey('ROUTES_AND_LOGISTICS')}"
+               th:href="@{${topicLinksByKey.get('ROUTES_AND_LOGISTICS')}}">
+                Mở chuyên đề Cung đường &amp; Di chuyển <span aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="destination-cluster-grid">
+            <article class="destination-cluster-card destination-cluster-highlight">
+                <span class="destination-cluster-tag">Cụm 1 · Hướng Tây &amp; Tây Bắc (3 – 11 km)</span>
+                <h3>Vườn cây Hồng Giang – Bầu Tiên ↔ Đền Hả ↔ Hồ Khuôn Thần</h3>
+                <p>Cung đường bằng phẳng, dễ đi nhất cho gia đình: sáng thăm vườn vải hoặc điểm sinh thái Bầu Tiên, rẽ qua Đền Hả cổ kính và chiều thư giãn dưới rừng thông hồ Khuôn Thần.</p>
+                <div class="destination-cluster-links">
+                    <a th:href="@{/dia-diem/vuon-vai-luc-ngan}">Vườn vải Lục Ngạn</a>
+                    <a th:href="@{/dia-diem/den-ha-hong-giang}">Đền Hả</a>
+                    <a th:href="@{/dia-diem/ho-khuon-than}">Hồ Khuôn Thần</a>
+                </div>
+                <a class="text-link destination-cluster-more" th:if="${topicLinksByKey.containsKey('LAKES_AND_NATURE')}"
+                   th:href="@{${topicLinksByKey.get('LAKES_AND_NATURE')}}">
+                    Đọc chuyên đề Hồ &amp; Rừng thông <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            <article class="destination-cluster-card">
+                <span class="destination-cluster-tag">Cụm 2 · Hướng Nam cầu Chũ (3 – 10 km)</span>
+                <h3>Làng nghề mì Chũ Thủ Dương ↔ Núi Chùa Am Vãi</h3>
+                <p>Buổi sáng xem tráng bánh, phơi phên mì dọc ngõ làng Thủ Dương những ngày nắng ráo, sau đó chạy tiếp trục xã Nam Dương để leo bậc đá vãn cảnh đỉnh Chùa Am Vãi.</p>
+                <div class="destination-cluster-links">
+                    <a th:href="@{/dia-diem/lang-nghe-mi-chu}">Làng nghề mì Chũ</a>
+                    <a th:href="@{/dia-diem/chua-am-vai}">Chùa Am Vãi</a>
+                </div>
+                <a class="text-link destination-cluster-more" th:if="${topicLinksByKey.containsKey('CRAFT_VILLAGES')}"
+                   th:href="@{${topicLinksByKey.get('CRAFT_VILLAGES')}}">
+                    Đọc chuyên đề Làng nghề mì Chũ <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            <article class="destination-cluster-card">
+                <span class="destination-cluster-tag">Cụm 3 · Vùng cao Đông Bắc (30 – 35 km)</span>
+                <h3>Hồ Cấm Sơn ↔ Chợ phiên &amp; Văn hóa Tân Sơn</h3>
+                <p>Hành trình trọn ngày hoặc 2 ngày 1 đêm giữa mặt hồ rộng hơn 2.600 ha quanh dãy núi Kẹm và phiên chợ sáng sớm của đồng bào Tày, Nùng vùng cao Tân Sơn.</p>
+                <div class="destination-cluster-links">
+                    <a th:href="@{/dia-diem/ho-cam-son}">Hồ Cấm Sơn</a>
+                    <a th:href="@{/dia-diem/cho-phien-tan-son}">Chợ phiên Tân Sơn</a>
+                </div>
+                <a class="text-link destination-cluster-more" th:if="${topicLinksByKey.containsKey('HIGHLAND_CULTURE')}"
+                   th:href="@{${topicLinksByKey.get('HIGHLAND_CULTURE')}}">
+                    Đọc chuyên đề Chợ phiên vùng cao <span aria-hidden="true">→</span>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <section id="kinh-nghiem-dia-diem" class="destination-section" th:if="${unfiltered}" aria-labelledby="destination-tips-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-tips-title">Kinh nghiệm thực địa &amp; lưu ý di chuyển</h2>
+                <p>Chuẩn bị đúng khung giờ, lộ trình và ứng xử địa phương để mỗi điểm dừng đều trọn vẹn.</p>
+            </div>
+        </div>
+        <div class="destination-tips-grid">
+            <article class="destination-tip-box">
+                <h3><i class="fa-regular fa-sun" aria-hidden="true"></i> Khung giờ đón nắng &amp; tránh nắng</h3>
+                <p>Các vườn cây, hồ nước và chợ phiên vùng cao đẹp nhất từ <strong>06:00 – 09:30 sáng</strong> (nắng xiên dịu, không khí mát, bà con thu hái hoặc họp chợ nhộn nhịp) và <strong>15:30 – 17:30 chiều</strong>.</p>
+            </article>
+            <article class="destination-tip-box">
+                <h3><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Tra bản đồ &amp; địa chỉ hành chính</h3>
+                <p>Tư liệu cũ thường ghi huyện Lục Ngạn (tỉnh Bắc Giang), còn từ 2025 xã Lục Ngạn trực thuộc tỉnh Bắc Ninh. Hãy dùng ghim tọa độ trực tiếp trên <strong>Bản đồ khám phá</strong> của từng địa điểm.</p>
+            </article>
+            <article class="destination-tip-box">
+                <h3><i class="fa-solid fa-handshake-angle" aria-hidden="true"></i> Du lịch văn minh tại vườn &amp; di tích</h3>
+                <p>Liên hệ trước khi đi theo đoàn, giữ trang phục lịch sự tại Đền Hả – Chùa Am Vãi, không bẻ cành hay giẫm gốc cây và luôn mang toàn bộ rác cá nhân ra khỏi rừng thông, hồ nước.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="cam-nang-dia-diem" class="destination-section" th:if="${unfiltered && !destinationArticles.isEmpty()}" aria-labelledby="destination-articles-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-articles-title">Bài viết &amp; Cẩm nang về điểm đến Lục Ngạn</h2>
+                <p>Ghi chép thực địa, hướng dẫn kết hợp vườn cây – hồ nước – làng nghề và lưu ý lịch trình.</p>
+            </div>
+            <a class="text-link" th:href="@{/bai-viet}">Xem tất cả bài viết <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${destinationArticles}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section id="hoi-dap-dia-diem" class="destination-section destination-faq" th:if="${unfiltered}" aria-labelledby="destination-faq-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-faq-title">Hỏi đáp nhanh về Điểm đến &amp; Di chuyển Lục Ngạn</h2>
+                <p>Giải đáp những câu hỏi phổ biến khi tự lên lịch tham quan các vùng cảnh quan và di tích.</p>
+            </div>
+        </div>
+        <div class="destination-faq-list">
+            <details><summary>Nên đi cụm điểm đến nào nếu chỉ có 1 ngày từ Hà Nội hoặc Bắc Ninh?</summary><p>Thuận tiện nhất là cụm Tây – Trung tâm quanh thị trấn Chũ: buổi sáng ghé vườn vải Hồng Giang (mùa hè) hoặc thung lũng cam bưởi / Bầu Tiên (thu đông), kết hợp Đền Hả, ăn trưa mì Chũ – gà đồi rồi chiều dạo rừng thông hồ Khuôn Thần.</p></details>
+            <details><summary>Hồ Khuôn Thần và Hồ Cấm Sơn khác nhau như thế nào?</summary><p><strong>Hồ Khuôn Thần</strong> (240 ha, cách Chũ ~11 km) đường phẳng dễ đi, có 5 đảo thông hợp dã ngoại gia đình trong ngày. <strong>Hồ Cấm Sơn</strong> (hơn 2.600 ha, cách Chũ ~30 km) nằm giữa dãy núi Kẹm vùng cao với nhiều bản làng Tày, Nùng, hợp dành riêng ít nhất nửa ngày đến 2 ngày 1 đêm.</p></details>
+            <details><summary>Ghé Làng nghề mì Chũ Thủ Dương vào mùa nào thì có phên mì phơi nắng?</summary><p>Làng nghề hoạt động quanh năm vào những ngày nắng ráo, đẹp nhất vào mùa nắng hanh thu – đông (tháng 8 đến tháng 12). Nên tới vào buổi sáng 07:30–10:30 và tránh các ngày mưa ẩm.</p></details>
+            <details><summary>Đi chợ phiên Tân Sơn nên có mặt lúc mấy giờ?</summary><p>Chợ phiên vùng cao Tân Sơn họp rất sớm từ khoảng 06:00 sáng và thường tan nhanh từ sau 10:30 trưa. Nếu xuất phát từ thị trấn Chũ, nên khởi hành trước 07:00.</p></details>
+            <details><summary>Xe ô tô gia đình hoặc xe 16–29 chỗ có vào được các điểm tham quan không?</summary><p>Các trục Quốc lộ 31 và đường vào Đền Hả, hồ Khuôn Thần, điểm sinh thái Bầu Tiên, đầu làng nghề Thủ Dương đều thuận tiện cho ô tô con. Với xe 16–29 chỗ hoặc tuyến đèo lên hồ Cấm Sơn – Tân Sơn, hãy liên hệ trước điểm đón để hỏi điểm đỗ và quay đầu xe.</p></details>
+        </div>
+    </section>
+</main>
+</body>
+</html>

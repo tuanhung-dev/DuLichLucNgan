@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Thư viện và ảnh bìa', 'photos', ~{::section})}">
+<body>
+<section class="admin-section">
+    <h1>Thư viện và ảnh bìa</h1>
+    <div class="admin-card">
+        <h2>Tải ảnh lên</h2>
+        <form method="post" enctype="multipart/form-data" th:action="@{/admin/mua-vai-chin/anh/tai-len}"
+              class="admin-form" data-admin-upload>
+            <label>Ảnh JPEG hoặc PNG<input type="file" name="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></label>
+            <div class="admin-form-columns">
+                <label>Chú thích ảnh<input name="caption" maxlength="160" required></label>
+                <label>Mô tả thay thế<input name="alt" maxlength="220" required></label>
+            </div>
+            <div class="admin-form-columns">
+                <label>Nguồn ảnh (nếu có)<input type="url" name="source" maxlength="1500" placeholder="https://"></label>
+                <label>Thứ tự<input type="number" name="sortOrder" min="0" value="40" required></label>
+            </div>
+            <label class="admin-checkbox"><input type="checkbox" name="illustration" value="true"> Ảnh minh họa</label>
+            <button type="submit" class="site-button site-button-primary">Tải ảnh nháp</button>
+            <p data-upload-feedback role="status"></p>
+        </form>
+    </div>
+    <p th:if="${photos.isEmpty()}" class="admin-empty">Chưa có ảnh trong thư viện.</p>
+    <div class="admin-photos">
+        <article class="admin-card admin-photo" th:each="photo : ${photos}">
+            <img th:src="@{${photo.adminUrl()}}" th:alt="${photo.altText}" width="480" height="320" loading="lazy">
+            <div class="admin-photo-body">
+                <h2 th:text="${photo.caption}">Chú thích ảnh</h2>
+                <p class="admin-hint" th:text="${(photo.status == 'PUBLISHED' ? 'Đã công bố' : (photo.status == 'DRAFT' ? 'Bản nháp' : 'Đã lưu trữ'))
+                     + (photo.cover ? ' · Ảnh bìa' : '')}">Trạng thái</p>
+                <details>
+                    <summary>Chỉnh thông tin ảnh</summary>
+                    <form method="post" th:action="@{/admin/mua-vai-chin/anh/{id}/noi-dung(id=${photo.id})}" class="admin-form">
+                        <label>Chú thích<input name="caption" th:value="${photo.caption}" maxlength="160" required></label>
+                        <label>Mô tả thay thế<input name="alt" th:value="${photo.altText}" maxlength="220" required></label>
+                        <label>Nguồn ảnh<input type="url" name="source" th:value="${photo.sourceUrl}" maxlength="1500"></label>
+                        <label>Thứ tự<input type="number" name="sortOrder" min="0" th:value="${photo.sortOrder}" required></label>
+                        <label class="admin-checkbox"><input type="checkbox" name="illustration" value="true" th:checked="${photo.illustration}"> Ảnh minh họa</label>
+                        <button type="submit" class="site-button admin-secondary">Lưu thông tin</button>
+                    </form>
+                </details>
+                <div class="admin-actions">
+                    <form method="post" th:if="${photo.status != 'PUBLISHED'}"
+                          th:action="@{/admin/mua-vai-chin/anh/{id}/trang-thai(id=${photo.id})}">
+                        <input type="hidden" name="status" value="PUBLISHED">
+                        <button type="submit" class="site-button site-button-primary">Công bố</button>
+                    </form>
+                    <form method="post" th:if="${photo.status == 'PUBLISHED' && !photo.cover}"
+                          th:action="@{/admin/mua-vai-chin/anh/{id}/bia(id=${photo.id})}">
+                        <button type="submit" class="site-button admin-secondary">Dùng làm ảnh bìa</button>
+                    </form>
+                    <form method="post" th:if="${photo.status != 'ARCHIVED'}"
+                          th:action="@{/admin/mua-vai-chin/anh/{id}/trang-thai(id=${photo.id})}"
+                          onsubmit="return confirm('Lưu trữ và ẩn ảnh này khỏi trang mùa vải?')">
+                        <input type="hidden" name="status" value="ARCHIVED">
+                        <button type="submit" class="site-button admin-secondary">Lưu trữ ảnh</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

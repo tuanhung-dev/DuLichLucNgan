@@ -1,0 +1,479 @@
+[
+  {
+    "item": {
+      "slug": "vai-thieu",
+      "title": "Vải thiều Lục Ngạn",
+      "category": "FRUIT",
+      "origin": "Vùng sản xuất vải thiều mang chỉ dẫn địa lý Lục Ngạn",
+      "summary": "Vỏ, cùi và hạt kể ba chi tiết về quả vải vùng đồi. Hồ sơ chỉ dẫn địa lý còn cho biết tên Lục Ngạn gắn với vùng sản xuất như thế nào.",
+      "description": "Xin phép người trồng trước khi hái hoặc chụp ảnh trong vườn.",
+      "imageFile": "ro-vai.webp",
+      "sourceUrl": "https://txng.bacgiang.gov.vn/Portal/ChiTietSanPham?dn=2209&id=4042&loai=159",
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": true,
+      "profile": {
+        "certification": "Chỉ dẫn địa lý Lục Ngạn",
+        "seasonWindow": "Tháng 5 đến tháng 7 dương lịch theo hồ sơ chỉ dẫn địa lý",
+        "harvestMonths": "5,6,7",
+        "story": "Cầm quả chín trong tay, hãy nhìn dáng tròn và lớp vỏ đỏ trước khi bóc. Tài liệu của Cục Sở hữu trí tuệ mô tả vải thiều Lục Ngạn có vỏ mỏng, cùi dày, hạt nhỏ và vị ngọt đậm. Tách đôi một quả là cách dễ nhất để hình dung phần cùi chiếm bao nhiêu chỗ quanh hạt.\n\nTên vùng trồng đi cùng quả vải ra nước ngoài. Trong sổ đăng ký của Nhật Bản, vải thiều Lục Ngạn có hồ sơ số 107. Mở hồ sơ, người đọc có thể xem tên sản phẩm và vùng sản xuất được ghi nhận. Khi chọn một hộp quả ở cửa hàng, nơi trồng của lô hàng vẫn là thông tin cần xem riêng trên nhãn.\n\nTài liệu chỉ dẫn địa lý ghi mùa thu hoạch từ tháng 5 đến tháng 7 dương lịch. Đó là khoảng thời gian của vùng. Nếu muốn đứng dưới một cây đang chín quả, hãy xem lịch mùa vải đã công bố trên website rồi hỏi vườn mình định ghé về lứa quả đang hái.",
+        "characteristics": "Quan sát dáng quả và lớp cùi khi được mời nếm. Muốn biết nguồn gốc của chùm đang mua, hỏi tên nhà vườn hoặc xem thông tin lô hàng.",
+        "processSteps": null,
+        "culinaryUses": "Bóc vỏ, tách hạt rồi nếm cùi tươi. Nếu có cả vải đầu vụ và chính vụ, thử riêng từng loại để nhớ hương vị mình thích.",
+        "storageGuide": "Nếu mua mang đi, cho người bán biết thời gian di chuyển để chọn quy cách đóng gói phù hợp. Không đặt đồ nặng lên chùm quả.",
+        "relatedDestinationSlug": "vuon-vai-luc-ngan"
+      }
+    },
+    "question": "Bóc một quả vải thiều Lục Ngạn, bạn nhận ra điều gì?",
+    "chapters": [
+      {
+        "anchor": "vo-cui-hat",
+        "title": "Nhìn vỏ, bóc cùi, xem hạt",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "ten-luc-ngan",
+        "title": "Tên Lục Ngạn trên hồ sơ chỉ dẫn địa lý",
+        "sourceIndex": 1
+      },
+      {
+        "anchor": "theo-vu",
+        "title": "Mùa thu hoạch và ngày ghé vườn",
+        "sourceIndex": 0
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Cục Sở hữu trí tuệ",
+        "title": "Đặc tính và mùa thu hoạch của vải thiều Lục Ngạn (trang in 31)",
+        "url": "https://ipvietnam.gov.vn/documents/20195/811934/Ch%E1%BB%89%20d%E1%BA%ABn%20%C4%91%E1%BB%8Ba%20l%C3%BD%20%E2%80%93%20Di%20s%E1%BA%A3n%20thi%C3%AAn%20nhi%C3%AAn%20v%C3%A0%20v%C4%83n%20h%C3%B3a%20Vi%E1%BB%87t%20%28ti%E1%BA%BFng%20Vi%E1%BB%87t%29.pdf/a56b0cb4-d8bd-475a-be64-bba40329fb9f"
+      },
+      {
+        "publisher": "Bộ Nông Lâm Ngư nghiệp Nhật Bản (MAFF)",
+        "title": "Hồ sơ chỉ dẫn địa lý số 107 của vải thiều Lục Ngạn",
+        "url": "https://www.maff.go.jp/e/policies/intel/gi_act/register/s107.html"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "mi-chu",
+      "title": "Mì Chũ",
+      "category": "NOODLES",
+      "origin": "Làng nghề Thủ Dương, vùng Chũ",
+      "summary": "Trước khi thành sợi, mì Chũ là một tấm bánh gạo mỏng. Theo dấu tấm bánh từ lúc tráng đến lúc phơi để hiểu nghề làm mì ở Thủ Dương.",
+      "description": "Nếu ghé làng nghề để xem phơi hoặc tráng bánh, nên hỏi trước công đoạn nào diễn ra vào buổi bạn đến.",
+      "imageFile": "mi-gao.webp",
+      "sourceUrl": "https://sct.bacninh.gov.vn/news/-/details/197188/mi-gao-chu-san-pham-ac-san-vuon-xa-thi-truong-trong-va-ngoai-nuoc-25299301",
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": true,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Có thể tìm hiểu nghề làm mì quanh năm",
+        "harvestMonths": null,
+        "story": "Ở Thủ Dương, người thợ bắt đầu một mẻ mì từ gạo. Bài viết của Báo Nhân Dân ghi lại cách họ ngâm gạo Bao Thai Hồng, xay bột rồi tráng thành những tấm bánh mỏng. Khi nhìn một bó mì khô, thử hình dung các sợi từng nằm cạnh nhau trong cùng một tấm bánh.\n\nTrong phóng sự ảnh tại Hợp tác xã Trại Lâm ở Nam Dương, có thể thấy cả máy tráng, máy thái lẫn người thợ đưa mì ra phơi trong nhà màng. Lật qua các bức ảnh, bạn sẽ thấy hình dáng của mì thay đổi qua từng công đoạn. Đây là tư liệu về một xưởng cụ thể trong vùng làm mì Chũ.\n\nNếu muốn mang chút hương gạo về nhà, hãy chọn món trước khi chọn gói mì. Với mì nước, hỏi người làm lúc nào nên thả sợi vào nồi. Với mì xào, hỏi sợi cần làm mềm đến mức nào. Hướng dẫn trên đúng gói mì là điểm bắt đầu để thử mẻ đầu tiên.",
+        "characteristics": "Gạo là điểm bắt đầu của mì Chũ. Để biết một gói mì sử dụng loại gạo nào, đọc mục thành phần và tên cơ sở trên nhãn.",
+        "processSteps": "Ngâm và xay gạo: Gạo đã ngâm được xay thành bột để tráng.\nTráng bánh: Bột được dàn thành tấm mỏng.\nPhơi và thái sợi: Tấm bánh qua công đoạn phơi rồi thái. Phóng sự tại Trại Lâm còn ghi lại lúc mì đã thái được đem phơi.",
+        "culinaryUses": "Có thể dùng mì để nấu nước hoặc xào. Hãy thử một phần nhỏ trước để điều chỉnh độ mềm theo món.",
+        "storageGuide": "Khi làm quà, giữ lại nhãn có tên cơ sở, hướng dẫn nấu, cách bảo quản và hạn sử dụng của gói mì.",
+        "relatedDestinationSlug": "lang-nghe-mi-chu"
+      }
+    },
+    "question": "Hạt gạo thành sợi mì Chũ như thế nào?",
+    "chapters": [
+      {
+        "anchor": "tu-hat-gao",
+        "title": "Từ hạt gạo đến tấm bánh",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "san-phoi",
+        "title": "Nhìn phên phơi để hiểu nghề",
+        "sourceIndex": 1
+      },
+      {
+        "anchor": "trong-bep",
+        "title": "Từ làng nghề về căn bếp",
+        "sourceIndex": null
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Báo Nhân Dân",
+        "title": "Nghề làm mì gạo ở Thủ Dương",
+        "url": "https://nhandan.vn/dua-huong-vi-viet-nam-den-the-gioi-post891771.html"
+      },
+      {
+        "publisher": "Báo Nhân Dân",
+        "title": "Phóng sự ảnh tại Hợp tác xã Trại Lâm, Nam Dương",
+        "url": "https://nhandan.vn/anh-mi-chu-tinh-hoa-tu-gao-va-nang-post921974.html"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "cam-luc-ngan",
+      "title": "Cam Lục Ngạn",
+      "category": "FRUIT",
+      "origin": "Xẻ Cũ và vùng cây có múi Lục Ngạn",
+      "summary": "Ở Xẻ Cũ, cam lòng vàng và cam ngọt cùng xuất hiện trong vườn cây có múi. Tên giống là điểm bắt đầu để tìm hiểu giỏ cam mình mang về.",
+      "description": "Nếu muốn thăm vườn có nhiều giống, hỏi chủ vườn loại nào đang đến kỳ hái.",
+      "imageFile": "cam.webp",
+      "sourceUrl": "https://nhiemvukhcn.bacgiang.gov.vn/sites/default/files/2025-03/025178008614.1.004460.2.18.BAOCAOKETQUANUNGDAO_signed.pdf",
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Vụ cam cuối năm, tùy giống và nhà vườn",
+        "harvestMonths": null,
+        "story": "Trong phóng sự về vườn ông Nguyễn Văn Hữu tại Xẻ Cũ, bên cạnh những cây bưởi còn có cam lòng vàng và cam ngọt. Gọi chung là cam Lục Ngạn có thể khiến người mua bỏ qua điều đáng hỏi nhất ở quầy quả hôm ấy, đó là cam trong từng rổ thuộc giống nào.\n\nNếu được chủ vườn mời thử, hãy giữ tên giống bên cạnh từng quả đã bổ. Nếm từng múi, để ý mùi lúc bóc vỏ và lượng nước trong múi. Đó là cách chọn một giỏ cam theo khẩu vị của người nhận quà.",
+        "characteristics": "Hỏi tên giống, nơi trồng và ngày hái. Màu vỏ chỉ là một chi tiết để quan sát khi chọn quả.",
+        "processSteps": null,
+        "culinaryUses": "Có thể bổ múi để nếm tại chỗ hoặc giữ một phần ép nước sau chuyến đi.",
+        "storageGuide": "Xếp quả nguyên vẹn vào hộp, tránh chèn vật nặng và hỏi nhà vườn cách giữ lô quả đang mua.",
+        "relatedDestinationSlug": "doi-cam-buoi-tan-moc"
+      }
+    },
+    "question": "Trong cùng một vườn Lục Ngạn có những loại cam nào?",
+    "chapters": [
+      {
+        "anchor": "vuon-xe-cu",
+        "title": "Hai loại cam trong một vườn",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "nem-tung-giong",
+        "title": "Một lần nếm hai giống",
+        "sourceIndex": null
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Báo Bắc Giang",
+        "title": "Cam lòng vàng, cam ngọt và bưởi trong vườn ở Xẻ Cũ",
+        "url": "https://baobacninhtv.vn/bg2/luc-ngan/bac-giang-ngam-vuon-cam-buoi-huu-co-doanh-thu-gan-7-ty-dong.bbg"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "mat-ong",
+      "title": "Mật ong hoa vải Lục Ngạn",
+      "category": "HONEY",
+      "origin": "Tân Sơn và Biên Sơn trong các ghi chép về vùng Lục Ngạn",
+      "summary": "Khi vải ra hoa, trong vườn có một vụ thu hoạch khác. Theo người nuôi ong ở Tân Sơn và Biên Sơn để hiểu một chai mật hoa vải đến từ đâu.",
+      "description": "Nếu muốn xem ong làm việc, hỏi người nuôi vị trí có thể đứng quan sát và làm theo chỉ dẫn tại vườn.",
+      "imageFile": "mat-ong.webp",
+      "sourceUrl": "https://nhiemvukhcn.bacgiang.gov.vn/sites/default/files/2025-03/025178008614.1.004460.2.18.BAOCAOKETQUANUNGDAO_signed.pdf",
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Dịp vải ra hoa, trước vụ thu hoạch quả",
+        "harvestMonths": null,
+        "story": "Ở Tân Sơn, khi trên cây còn là những chùm hoa, người nuôi đã theo dõi đàn ong để thu mật. VOV ghi nhận công việc của gia đình anh Hứa Văn Thao ở thôn Thác Lười trong một vụ hoa vải. Cũng khu vườn ấy, người nuôi ong và người hái quả chờ hai thời điểm khác nhau.\n\nPhóng sự ảnh của VOV ở Biên Sơn cho người đọc nhìn gần hơn công việc chăm đàn và lấy mật. Nếu muốn tìm dấu vết của mùa hoa trong một chai mật làm quà, hãy bắt đầu từ nơi đặt đàn và đợt thu mà người nuôi ghi lại.",
+        "characteristics": "Tên người nuôi hoặc cơ sở đóng chai, địa điểm đặt đàn và nguồn hoa là những thông tin hữu ích khi chọn.",
+        "processSteps": null,
+        "culinaryUses": "Thử một lượng nhỏ để cảm nhận hương trước khi pha vào đồ uống.",
+        "storageGuide": "Đóng kín chai và làm theo hướng dẫn của cơ sở đóng gói.",
+        "relatedDestinationSlug": "vuon-vai-luc-ngan"
+      }
+    },
+    "question": "Trước mùa quả chín, người nuôi ong tìm gì ở vườn vải?",
+    "chapters": [
+      {
+        "anchor": "tan-son",
+        "title": "Vụ mật ở Tân Sơn",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "theo-nguoi-nuoi-ong",
+        "title": "Nhìn gần một thùng ong",
+        "sourceIndex": 1
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Đài Tiếng nói Việt Nam (VOV)",
+        "title": "Nghề nuôi ong mùa hoa vải tại Tân Sơn",
+        "url": "https://vov.gov.vn/mat-ong-hoa-vai-o-bac-giang-duoc-mua-duoc-gia-dtnew-1079807"
+      },
+      {
+        "publisher": "Đài Tiếng nói Việt Nam (VOV)",
+        "title": "Phóng sự ảnh theo chân người nuôi ong ở Biên Sơn",
+        "url": "https://vov.vn/kinh-te/khoi-nghiep/can-canh-nghe-nuoi-ong-rung-hut-mat-hoa-vai-thieu-o-bac-giang-post933391.vov"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "vai-chin-som",
+      "title": "Vải chín sớm (U Hồng, Thanh Hà)",
+      "category": "FRUIT",
+      "origin": "Tân Lập, vùng trồng vải Lục Ngạn",
+      "summary": "Cuối tháng 5 năm 2023, những chùm U Hồng ở Tân Lập đã được hái. Theo một vườn cụ thể để hiểu chữ “sớm” trên biển bán vải.",
+      "description": "Ngày thu hoạch năm 2023 trong tư liệu là một mốc tham khảo. Hãy dùng lịch đã công bố của vụ hiện tại để lên kế hoạch.",
+      "imageFile": "vuon-vai.webp",
+      "sourceUrl": "https://txng.bacgiang.gov.vn/Portal/ChiTietSanPham?dn=2209&id=4042&loai=159",
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Đầu vụ, tùy giống và năm thu hoạch",
+        "harvestMonths": null,
+        "story": "Ghi chép cuối tháng 5 năm 2023 đưa người đọc đến thôn Trại Thập, xã Tân Lập. Trong vườn của gia đình anh Hoàng Tuấn Huynh, người nhà đã thu hoạch vải U Hồng khi nhiều người còn đang chờ chính vụ. Tên giống và thời điểm trong ghi chép giúp hình dung một lứa vải sớm cụ thể.\n\nKhi hỏi thăm vườn, thử hỏi “Tuần này gia đình đang hái giống nào?” rồi mới chốt ngày đi. Nếu được nếm tại chỗ, ghi lại tên giống bên cạnh cảm nhận về vị và độ mọng. Lần sau trở lại, bạn sẽ có một hương vị cụ thể để tìm.",
+        "characteristics": "U Hồng là giống được nêu trong ghi chép tại Tân Lập. Hỏi tên giống của chùm đang bán để so sánh giữa các lứa.",
+        "processSteps": null,
+        "culinaryUses": "Ăn thử một quả khi được nhà vườn mời, rồi chọn theo vị mình thích.",
+        "storageGuide": "Báo trước quãng đường cần đi và nhờ người bán xếp chùm quả tránh bị đè.",
+        "relatedDestinationSlug": "vuon-vai-luc-ngan"
+      }
+    },
+    "question": "Vì sao cùng một vùng mà đã có vải hái từ đầu vụ?",
+    "chapters": [
+      {
+        "anchor": "vu-u-hong",
+        "title": "Một vụ U Hồng ở Tân Lập",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "hen-nha-vuon",
+        "title": "Hẹn đúng lứa quả",
+        "sourceIndex": null
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Cổng du lịch thông minh Bắc Giang",
+        "title": "Vụ vải sớm tại Tân Lập cuối tháng 5 năm 2023",
+        "url": "https://mybacgiang.vn/vi/detailnews/?id=news_2486&t=bac-giang-vai-som-ma-dep-hut-khach"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "buoi-ngot-luc-ngan",
+      "title": "Bưởi ngọt & Bưởi da xanh Lục Ngạn",
+      "category": "FRUIT",
+      "origin": "Tân Trường và Xẻ Cũ, vùng Thanh Hải trước đây",
+      "summary": "Từ Tân Trường đến Xẻ Cũ, những vườn bưởi cho thấy một mặt khác của vùng đất thường được nhớ đến qua quả vải.",
+      "description": "Địa danh trong từng bài được ghi theo thời điểm tác giả đến vườn.",
+      "imageFile": "gioi-thieu-luc-ngan.webp",
+      "sourceUrl": null,
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Vụ cây có múi, tùy giống và vườn",
+        "harvestMonths": null,
+        "story": "Năm 2022, trang thông tin của ngành du lịch ghi nhận tại vườn bà Vũ Thị Phượng ở Tân Trường có cả bưởi ngọt và bưởi da xanh. Đọc đến đây, một giỏ bưởi Lục Ngạn đã có thêm một câu hỏi để trò chuyện với người trồng: gia đình giữ những giống nào trong cùng vườn?\n\nMột ghi chép năm 2026 của Trung tâm Khuyến nông Quốc gia trở lại vùng Xẻ Cũ với vườn bưởi da xanh của ông Nguyễn Văn Hữu. Bài viết cho biết nơi này trước thuộc xã Thanh Hải, huyện Lục Ngạn. Chi tiết ấy giúp nối tên địa danh trong tư liệu cũ với câu chuyện làm vườn hôm nay.",
+        "characteristics": "Hỏi tên giống và xem một quả bổ mẫu nếu có. Quan sát tép, nếm từng múi và ghi lại tên vườn nếu muốn tìm mua lần sau.",
+        "processSteps": null,
+        "culinaryUses": "Tách múi ăn tươi để cảm nhận khác biệt giữa hai giống mà người bán giới thiệu.",
+        "storageGuide": "Giữ quả nguyên vẹn khi di chuyển. Hỏi vườn nên bổ ngay hay để thêm đối với chính lứa quả bạn mang về.",
+        "relatedDestinationSlug": "doi-cam-buoi-tan-moc"
+      }
+    },
+    "question": "Bưởi ngọt và bưởi da xanh cùng lớn lên ở đâu?",
+    "chapters": [
+      {
+        "anchor": "vuon-tan-truong",
+        "title": "Những giống bưởi ở Tân Trường",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "buoi-da-xanh",
+        "title": "Theo dấu bưởi da xanh ở Xẻ Cũ",
+        "sourceIndex": 1
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Cục Du lịch Quốc gia Việt Nam",
+        "title": "Những vườn cây có múi ở vùng Lục Ngạn",
+        "url": "https://vietnamtourism.gov.vn/post/44118"
+      },
+      {
+        "publisher": "Trung tâm Khuyến nông Quốc gia",
+        "title": "Vườn bưởi da xanh ở Xẻ Cũ qua ghi chép năm 2026",
+        "url": "https://khuyennongvn.gov.vn/guong-san-xuat-gioi/vuon-buoi-da-xanh-tren-vung-dat-vai-thieu-32068.html"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "vai-thieu-say-kho",
+      "title": "Vải thiều sấy khô & Long vải",
+      "category": "PROCESSED",
+      "origin": "Vùng Chũ và Tân Quang, Lục Ngạn",
+      "summary": "Rời mùa quả tươi, vải Lục Ngạn còn có một đời sống khác trong những mẻ sấy. Hai câu chuyện ở Chũ và Tân Quang cho thấy bàn tay của người chế biến.",
+      "description": "Khi đọc thông tin OCOP trên bao bì, đối chiếu đúng tên sản phẩm và đơn vị được ghi nhận.",
+      "imageFile": "thu-hoach-vai.webp",
+      "sourceUrl": null,
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Chế biến từ vải thu hoạch trong vụ",
+        "harvestMonths": null,
+        "story": "Ở Hợp tác xã Dịch vụ nông nghiệp Hằng Hiếu, vải tươi được chọn rồi đưa vào hệ thống sấy nhiệt dùng điện. Hồ sơ sản phẩm trên Báo Nhân Dân mô tả phần long vải có độ dẻo. Nếu quen với cùi vải tươi mọng nước, đây là chi tiết đáng để ý khi nếm quả đã sấy.\n\nBáo Bắc Giang ghi lại một mắt xích khác của nghề chế biến. Tại thôn Sàng Bến, cơ sở của ông Nguyễn Văn Điệp sấy vải cho Hợp tác xã Phì Điền. Một túi quà vì thế có thể kể cả chuyện nhà vườn lẫn chuyện những người vận hành lò trong mùa thu hoạch.\n\nĐứng trước hai gói quà, hãy đọc phần mô tả quy cách. Với loại nguyên quả, người ăn còn một lần bóc vỏ và tách hạt. Nếu muốn dùng ngay phần cùi, hãy tìm gói ghi rõ đã bóc vỏ, bỏ hạt. Bạn cũng có thể hỏi người bán cho xem một quả đã mở để chọn đúng thứ mình muốn mang về.",
+        "characteristics": "Đọc tên và dạng sản phẩm trên bao bì. Chữ “vải sấy” cho biết cách chế biến, còn việc giữ vỏ hay đã tách hạt cần xem ở chính gói đang chọn.",
+        "processSteps": "Chọn nguyên liệu: Hồ sơ Hằng Hiếu ghi nhận cơ sở tuyển chọn quả vải địa phương.\nSấy nhiệt: Cơ sở này dùng thiết bị chạy điện.\nĐóng gói: Kiểm tra tên đơn vị chịu trách nhiệm và hướng dẫn của gói thành phẩm.",
+        "culinaryUses": "Có thể nhâm nhi phần cùi cùng một chén trà. Nếu dùng trong món tráng miệng, kiểm tra kỹ phần hạt trước khi thêm vải.",
+        "storageGuide": "Giữ thông tin lô, hạn sử dụng và hướng dẫn sau khi mở gói. Chọn hộp đỡ bên ngoài nếu cần mang vải nguyên vỏ đi xa.",
+        "relatedDestinationSlug": "vuon-vai-luc-ngan"
+      }
+    },
+    "question": "Điều gì thay đổi khi quả vải đi qua lò sấy?",
+    "chapters": [
+      {
+        "anchor": "me-say",
+        "title": "Một mẻ sấy ở vùng Chũ",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "lo-say-tan-quang",
+        "title": "Chuyện một lò sấy ở Tân Quang",
+        "sourceIndex": 1
+      },
+      {
+        "anchor": "chon-dang-qua",
+        "title": "Chọn phần cùi hay quả còn vỏ",
+        "sourceIndex": null
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Báo Nhân Dân",
+        "title": "Hồ sơ sản phẩm vải thiều sấy khô của Hợp tác xã Hằng Hiếu",
+        "url": "https://nhandan.vn/ocop/vai-thieu-say-kho-hang-hieu-prod166.html"
+      },
+      {
+        "publisher": "Báo Bắc Giang",
+        "title": "Lò sấy điện ở thôn Sàng Bến và việc sấy vải cho Hợp tác xã Phì Điền",
+        "url": "https://baobacninhtv.vn/bg2/viet-yen-goc-anh/bac-giang-da-dang-hinh-thuc-che-bien-tang-gia-tri-vai-thieu.bbg"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "ruou-men-la-kien-thanh",
+      "title": "Rượu men lá Kiên Thành",
+      "category": "PROCESSED",
+      "origin": "Kiên Thành, vùng Lục Ngạn trong tư liệu về nghề",
+      "summary": "Trong nghề làm rượu ở Kiên Thành, câu chuyện bắt đầu từ cách làm men. Tư liệu địa phương gắn nghề này với người Nùng và nguyên liệu làm men từ cây lá.",
+      "description": "Khi chọn quà, tìm thông tin về người sản xuất và địa điểm làm nghề trên chai.",
+      "imageFile": "doi-ho.webp",
+      "sourceUrl": null,
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Nghề chế biến gắn với đời sống địa phương",
+        "harvestMonths": null,
+        "story": "Bài viết của VnExpress ghi lại nghề làm rượu của người Nùng ở Kiên Thành. Lá cây địa phương là nguyên liệu để làm men, còn gạo là nguyên liệu cho mẻ rượu. Khi nghe tên món quà này, có thể bắt đầu câu chuyện từ chính sự phân biệt ấy.\n\nNếu có dịp gặp người làm nghề, hãy hỏi ai trong nhà dạy họ làm men và công đoạn nào cần người có kinh nghiệm chăm nom. Câu trả lời của từng gia đình là một cách tìm hiểu nghề qua người đang thực hành nó.",
+        "characteristics": "Đọc tên cơ sở, tên sản phẩm và nồng độ ghi trên chai. Tên gọi men lá gợi về nghề làm men của người Nùng.",
+        "processSteps": null,
+        "culinaryUses": "Có thể tìm hiểu văn hóa tiếp khách và câu chuyện người làm men qua tư liệu hoặc khi đến thăm cơ sở.",
+        "storageGuide": "Giữ nguyên nhãn, đóng kín chai và làm theo hướng dẫn bảo quản trên bao bì.",
+        "relatedDestinationSlug": "cho-phien-tan-son"
+      }
+    },
+    "question": "Vì sao người Nùng ở Kiên Thành gọi là men lá?",
+    "chapters": [
+      {
+        "anchor": "ten-men-la",
+        "title": "Chữ “lá” nằm ở men",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "hoi-nguoi-lam-men",
+        "title": "Một câu hỏi dành cho người giữ nghề",
+        "sourceIndex": null
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "VnExpress",
+        "title": "Nghề làm rượu men lá của người Nùng ở Kiên Thành",
+        "url": "https://vnexpress.net/thuong-thuc-ruou-men-la-cua-nguoi-nung-2307707.html"
+      }
+    ]
+  },
+  {
+    "item": {
+      "slug": "xoi-ngu-sac-banh-trung-kien",
+      "title": "Xôi ngũ sắc & Bánh trứng kiến vùng cao",
+      "category": "CUISINE",
+      "origin": "Cộng đồng người Nùng ở Lục Ngạn và vùng lễ hội Tây Yên Tử",
+      "summary": "Một món gắn với mâm lễ của người Nùng, một món gặp trong ghi chép hội cuối xuân. Hai tư liệu cho thấy gạo nếp đi vào đời sống Lục Ngạn theo những cách khác nhau.",
+      "description": "Thực đơn tùy dịp lễ và người nấu. Nên hỏi trước nếu chuyến đi của bạn dành riêng cho một món.",
+      "imageFile": "gioi-thieu-luc-ngan.webp",
+      "sourceUrl": null,
+      "price": null,
+      "priceUnit": null,
+      "priceSourceUrl": null,
+      "imageKey": null,
+      "featured": false,
+      "profile": {
+        "certification": null,
+        "seasonWindow": "Xôi theo dịp lễ, bánh trứng kiến gắn với cuối xuân trong tư liệu",
+        "harvestMonths": null,
+        "story": "Trong bài viết về người Nùng ở Lục Ngạn, Báo Bắc Giang ghi nhận xôi ngũ sắc có mặt ở dịp lễ Tết, cưới hỏi và cúng giỗ. Phần trắng giữ màu của nếp, còn những phần gạo khác được tạo màu bằng nguyên liệu thực vật. Cách xếp các phần xôi trên mâm cũng là một phần của việc chuẩn bị lễ.\n\nTư liệu du lịch về miền Tây Yên Tử ghi một cách làm bánh khác với hình dung về chiếc bánh có nhân ở giữa. Trứng kiến được trộn với bột gạo rồi hấp. Khi dọn, người làm cắt bánh thành miếng vuông nhỏ. Tác giả còn nhắc đến món ăn từ trứng kiến trong dịp hội cuối xuân ở vùng Lục Ngạn.",
+        "characteristics": "Xôi gồm các phần gạo nếp có màu khác nhau. Với bánh, hỏi người làm về cách phối bột và trứng kiến của gia đình.",
+        "processSteps": null,
+        "culinaryUses": "Nếu được mời dùng xôi, thử từng phần trên cùng một đĩa. Với bánh trứng kiến, hỏi thành phần trước khi nếm.",
+        "storageGuide": "Nếu định mang về, hỏi người chế biến món nào phù hợp với quãng đường và thời điểm bạn sẽ dùng.",
+        "relatedDestinationSlug": "ho-cam-son"
+      }
+    },
+    "question": "Mâm xôi ngũ sắc và miếng bánh trứng kiến kể chuyện gì?",
+    "chapters": [
+      {
+        "anchor": "xoi-ngu-sac",
+        "title": "Xôi ngũ sắc trên mâm lễ",
+        "sourceIndex": 0
+      },
+      {
+        "anchor": "banh-trung-kien",
+        "title": "Bánh trứng kiến trong hội cuối xuân",
+        "sourceIndex": 1
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Báo Bắc Giang",
+        "title": "Xôi ba màu và xôi ngũ sắc trong đời sống người Nùng ở Lục Ngạn",
+        "url": "https://www.baobacninhtv.vn/dam-da-huong-vi-dat-troi-postid365733.bbg"
+      },
+      {
+        "publisher": "Thông tin du lịch Bắc Ninh",
+        "title": "Món bánh trứng kiến ở vùng Tây Yên Tử",
+        "url": "https://dulichbacninh.gov.vn/kham-pha/lang-nghe-va-dac-san/trung-kien-thoi-tran-mien-tay-yen-tu-190.html"
+      }
+    ]
+  }
+]

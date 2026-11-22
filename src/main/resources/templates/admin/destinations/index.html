@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Quản trị địa điểm', 'destinations', ~{::section})}">
+<body>
+<section class="admin-section">
+    <header class="destination-admin-heading">
+        <h1>Quản trị địa điểm</h1>
+        <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/admin/dia-diem/chuyen-de}">6 trang thông tin chuyên đề</a>
+            <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/dia-diem/moi}">Thêm địa điểm</a>
+        </div>
+    </header>
+    <div class="admin-card" th:unless="${ready}">
+        <p>Chạy <code>database/10_destinations.sql</code> trong SSMS rồi mở ứng dụng với profile <code>sqlserver</code>.</p>
+    </div>
+
+    <th:block th:if="${ready}">
+        <form method="get" th:action="@{/admin/dia-diem}" class="admin-card admin-form destination-admin-filter">
+            <label>Tên địa điểm hoặc khu vực
+                <input type="search" name="q" maxlength="100" th:value="${query}">
+            </label>
+            <label>Trạng thái
+                <select name="status">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Bản nháp</option>
+                    <option value="PUBLISHED" th:selected="${selectedStatus == 'PUBLISHED'}">Đang công bố</option>
+                    <option value="ARCHIVED" th:selected="${selectedStatus == 'ARCHIVED'}">Đã lưu trữ</option>
+                </select>
+            </label>
+            <button type="submit" class="site-button admin-secondary">Lọc danh sách</button>
+        </form>
+        <div class="destination-admin-results">
+            <p th:text="${results.totalItems + ' địa điểm'}">4 địa điểm</p>
+            <a class="text-link" th:if="${!query.isEmpty() || !selectedStatus.isEmpty()}"
+               th:href="@{/admin/dia-diem}">Xóa bộ lọc</a>
+        </div>
+        <p class="admin-card" th:if="${results.items.isEmpty()}">Chưa có địa điểm phù hợp.</p>
+        <div class="admin-records" th:unless="${results.items.isEmpty()}">
+            <article class="admin-card admin-record" th:each="place : ${results.items}">
+                <div>
+                    <h2><a class="text-link" th:href="@{/admin/dia-diem/{id}(id=${place.id})}"
+                           th:text="${place.editing().title}">Hồ Khuôn Thần</a></h2>
+                    <p th:text="${place.editing().category.label() + ' · ' + place.editing().area}">Hồ và cảnh quan</p>
+                </div>
+                <div class="admin-actions">
+                    <span class="destination-admin-status" th:attr="data-state=${place.status.name()}"
+                          th:text="${place.statusLabel()}">Đang công bố</span>
+                    <a class="site-button admin-secondary" th:href="@{/admin/dia-diem/{id}(id=${place.id})}">Mở địa điểm</a>
+                </div>
+            </article>
+        </div>
+        <nav class="admin-filters destination-admin-pagination" th:if="${results.totalPages > 1}" aria-label="Phân trang địa điểm">
+            <a th:if="${results.number > 1}"
+               th:href="@{/admin/dia-diem(q=${query},status=${selectedStatus},trang=${results.number - 1})}">Trang trước</a>
+            <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1 / 2</span>
+            <a th:if="${results.number < results.totalPages}"
+               th:href="@{/admin/dia-diem(q=${query},status=${selectedStatus},trang=${results.number + 1})}">Trang sau</a>
+        </nav>
+    </th:block>
+</section>
+</body>
+</html>

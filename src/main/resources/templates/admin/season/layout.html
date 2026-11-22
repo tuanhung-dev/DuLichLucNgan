@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(title, active, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="_csrf" th:if="${active == 'photos' || active == 'specialties-form' || active == 'destinations-form' || active == 'tours-form' || active == 'articles-admin' || active == 'gallery-admin'}"
+          th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${active == 'photos' || active == 'specialties-form' || active == 'destinations-form' || active == 'tours-form' || active == 'articles-admin' || active == 'gallery-admin'}"
+          th:content="${_csrf.headerName}">
+    <title th:text="${title + ' | Quản trị Lục Ngạn'}">Quản trị Lục Ngạn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/7.3.0/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/season-admin.css}">
+    <link rel="stylesheet" th:if="${active == 'dashboard' || active == 'accounts' || active == 'contacts' || active == 'contact-settings' || active == 'articles-admin' || active == 'gallery-admin'}"
+          th:href="@{/css/admin-workspace.css}">
+    <link rel="stylesheet" th:if="${active == 'articles-admin' || active == 'gallery-admin'}"
+          th:href="@{/css/editorial-admin.css}">
+    <link rel="stylesheet" th:if="${active == 'bookings'}" th:href="@{/css/bookings-admin.css}">
+    <link rel="stylesheet" th:if="${active == 'specialties' || active == 'specialties-form'}" th:href="@{/css/specialty-admin.css}">
+    <link rel="stylesheet" th:if="${active == 'destinations' || active == 'destinations-form' || active == 'tours' || active == 'tours-form'}"
+          th:href="@{/css/destinations-admin.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-interface.css}">
+    <script th:if="${active == 'photos' || active == 'specialties-form' || active == 'destinations-form' || active == 'tours-form' || active == 'articles-admin' || active == 'gallery-admin'}"
+            th:src="@{/js/admin-upload.js}" defer></script>
+</head>
+<body class="season-admin">
+<a class="skip-link" href="#admin-content">Đến nội dung chính</a>
+<header class="season-admin-header">
+    <div class="page-width admin-header-inner">
+        <a class="brand" th:href="@{/admin}">
+            <span class="brand-symbol" aria-hidden="true"></span><span>Quản trị Lục Ngạn</span>
+        </a>
+        <a class="text-link" th:if="${active == 'specialties' || active == 'specialties-form' || active == 'specialty-topics'}"
+           th:href="@{/dac-san}">Xem trang đặc sản <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'about'}"
+           th:href="@{/gioi-thieu}">Xem trang giới thiệu <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'destinations' || active == 'destinations-form' || active == 'destination-topics'}"
+           th:href="@{/dia-diem}">Xem trang địa điểm <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'tours' || active == 'tours-form'}"
+           th:href="@{/tour}">Xem trang tour <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'bookings'}" th:href="@{/dang-ky-tham-quan}">
+            Mở biểu mẫu tham quan <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'contacts' || active == 'contact-settings'}" th:href="@{/lien-he}">
+            Xem trang liên hệ <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'articles-admin' || active == 'article-topics'}" th:href="@{/bai-viet}">
+            Xem trang bài viết <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'gallery-admin'}" th:href="@{/thu-vien}">
+            Xem thư viện ảnh <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'home-admin' || active == 'home-topics'}" th:href="@{/}">
+            Xem trang chủ <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:if="${active == 'dashboard' || active == 'accounts' || active == 'password' || active == 'login'}"
+           th:href="@{/}">Xem website <span aria-hidden="true">↗</span></a>
+        <a class="text-link" th:unless="${active == 'specialties' || active == 'specialties-form' || active == 'specialty-topics' || active == 'about'
+            || active == 'destinations' || active == 'destinations-form' || active == 'destination-topics' || active == 'tours' || active == 'tours-form'
+            || active == 'bookings' || active == 'contacts' || active == 'contact-settings'
+            || active == 'dashboard' || active == 'accounts' || active == 'password' || active == 'login'
+            || active == 'articles-admin' || active == 'article-topics' || active == 'gallery-admin' || active == 'home-admin' || active == 'home-topics'}"
+           th:href="@{/mua-vai-chin}">Xem trang mùa vải <span aria-hidden="true">↗</span></a>
+    </div>
+</header>
+<div class="page-width admin-shell">
+    <aside class="admin-sidebar" th:unless="${active == 'login'}">
+        <nav aria-label="Quản trị website">
+            <span class="admin-nav-group">Vận hành</span>
+            <a th:href="@{/admin}" th:attr="aria-current=${active == 'dashboard' ? 'page' : null}">
+                <i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Tổng quan</a>
+            <a th:href="@{/admin/dang-ky-tham-quan}"
+               th:attr="aria-current=${active == 'bookings' ? 'page' : null}">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Yêu cầu tham quan</a>
+            <a th:href="@{/admin/lien-he}" th:attr="aria-current=${active == 'contacts' || active == 'contact-settings' ? 'page' : null}">
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i> Hộp thư</a>
+            <a th:href="@{/admin/mua-vai-chin/tu-van}" th:attr="aria-current=${active == 'inquiries' ? 'page' : null}">
+                <i class="fa-regular fa-comments" aria-hidden="true"></i> Câu hỏi tư vấn</a>
+
+            <span class="admin-nav-group">Du lịch &amp; Mùa vụ</span>
+            <a th:href="@{/admin/mua-vai-chin}" th:attr="aria-current=${active == 'content' ? 'page' : null}">
+                <i class="fa-solid fa-seedling" aria-hidden="true"></i> Nội dung mùa vải</a>
+            <a th:href="@{/admin/mua-vai-chin/chuyen-de}" th:attr="aria-current=${active == 'season-topics' ? 'page' : null}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> Trang thông tin mùa vải</a>
+            <a th:href="@{/admin/mua-vai-chin/lich}" th:attr="aria-current=${active == 'schedule' ? 'page' : null}">
+                <i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Lịch mùa vải</a>
+            <a th:href="@{/admin/mua-vai-chin/anh}" th:attr="aria-current=${active == 'photos' ? 'page' : null}">
+                <i class="fa-regular fa-images" aria-hidden="true"></i> Thư viện và ảnh bìa</a>
+            <a th:href="@{/admin/dia-diem}"
+               th:attr="aria-current=${active == 'destinations' || active == 'destinations-form' ? 'page' : null}">
+                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Địa điểm</a>
+            <a th:href="@{/admin/dia-diem/chuyen-de}"
+               th:attr="aria-current=${active == 'destination-topics' ? 'page' : null}">
+                <i class="fa-solid fa-map" aria-hidden="true"></i> Trang thông tin địa điểm</a>
+            <a th:href="@{/admin/tour}"
+               th:attr="aria-current=${active == 'tours' || active == 'tours-form' ? 'page' : null}">
+                <i class="fa-solid fa-route" aria-hidden="true"></i> Tour</a>
+            <a th:href="@{/admin/dac-san}"
+               th:attr="aria-current=${active == 'specialties' || active == 'specialties-form' ? 'page' : null}">
+                <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> Đặc sản</a>
+            <a th:href="@{/admin/dac-san/chuyen-de}"
+               th:attr="aria-current=${active == 'specialty-topics' ? 'page' : null}">
+                <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> Trang thông tin đặc sản</a>
+
+            <span class="admin-nav-group">Nội dung &amp; Hệ thống</span>
+            <a th:href="@{/admin/bai-viet}" th:attr="aria-current=${active == 'articles-admin' ? 'page' : null}">
+                <i class="fa-regular fa-newspaper" aria-hidden="true"></i> Bài viết</a>
+            <a th:href="@{/admin/bai-viet/chuyen-de}" th:attr="aria-current=${active == 'article-topics' ? 'page' : null}">
+                <i class="fa-solid fa-compass" aria-hidden="true"></i> Trang thông tin cẩm nang</a>
+            <a th:href="@{/admin/thu-vien}" th:attr="aria-current=${active == 'gallery-admin' ? 'page' : null}">
+                <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> Thư viện ảnh</a>
+            <a th:href="@{/admin/trang-chu}" th:attr="aria-current=${active == 'home-admin' ? 'page' : null}">
+                <i class="fa-solid fa-house" aria-hidden="true"></i> Trang chủ</a>
+            <a th:href="@{/admin/trang-chu/chuyen-de}" th:attr="aria-current=${active == 'home-topics' ? 'page' : null}">
+                <i class="fa-solid fa-house-chimney" aria-hidden="true"></i> Trang thông tin trang chủ</a>
+            <a th:href="@{/admin/gioi-thieu}" th:attr="aria-current=${active == 'about' ? 'page' : null}">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i> Giới thiệu</a>
+            <a th:href="@{/admin/tai-khoan}" th:attr="aria-current=${active == 'accounts' ? 'page' : null}">
+                <i class="fa-solid fa-users-gear" aria-hidden="true"></i> Tài khoản</a>
+            <a th:href="@{/admin/tai-khoan/mat-khau}" th:attr="aria-current=${active == 'password' ? 'page' : null}">
+                <i class="fa-solid fa-key" aria-hidden="true"></i> Đổi mật khẩu</a>
+        </nav>
+        <form method="post" th:action="@{/admin/logout}">
+            <button class="site-button admin-secondary" type="submit">Đăng xuất</button>
+        </form>
+    </aside>
+    <main id="admin-content" class="admin-main" tabindex="-1">
+        <p class="admin-alert" role="status" th:if="${notice != null}" th:text="${notice}"></p>
+        <p class="admin-alert admin-error" role="alert" th:if="${error != null}" th:text="${error}"></p>
+        <th:block th:replace="${content}"></th:block>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Chỉnh sửa tour', 'tours-form', ~{::section})}">
+<body>
+<section class="admin-section">
+    <header class="destination-admin-heading">
+        <div>
+            <h1 th:text="${entry == null ? 'Thêm tour' : entry.editingContent().title}">Thêm tour</h1>
+            <span class="destination-admin-status" th:if="${entry != null}" th:attr="data-state=${entry.status.name()}"
+                  th:text="${entry.statusLabel()}">Bản nháp</span>
+        </div>
+        <div class="admin-actions">
+            <a class="text-link" th:href="@{/admin/tour}">Danh sách tour</a>
+            <a class="text-link" th:if="${entry != null}" href="#lich-trinh-tour">Lịch trình</a>
+            <a class="text-link" th:if="${entry != null}" href="#album">Album ảnh</a>
+        </div>
+    </header>
+
+    <div class="destination-admin-editor">
+        <form class="admin-card admin-form" method="post" th:if="${entry == null || entry.editable()}"
+              th:action="${entry == null} ? @{/admin/tour/moi} : @{/admin/tour/{id}/nhap(id=${entry.id})}"
+              th:object="${form}">
+            <input type="hidden" name="revision" th:if="${entry != null}"
+                   th:value="${contentRevision == null ? entry.revision : contentRevision}">
+            <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+            <h2>Thông tin tour</h2>
+            <div class="admin-form-columns">
+                <label>Tên tour<input th:field="*{title}" maxlength="160" required>
+                    <span class="destination-form-error" th:errors="*{title}"></span></label>
+                <label>Đường dẫn<input th:field="*{slug}" th:readonly="${entry != null}" maxlength="100" placeholder="Tạo tự động từ tên">
+                    <span class="destination-form-error" th:errors="*{slug}"></span></label>
+            </div>
+            <label>Mô tả ngắn<textarea th:field="*{summary}" maxlength="800" rows="3" required></textarea>
+                <span class="destination-form-error" th:errors="*{summary}"></span></label>
+            <label>Nội dung chi tiết<textarea th:field="*{description}" maxlength="3000" rows="5" required></textarea>
+                <span class="destination-form-error" th:errors="*{description}"></span></label>
+            <div class="admin-form-columns">
+                <label>Thời lượng tham quan (phút)
+                    <input type="number" th:field="*{durationMinutes}" min="1" max="43200" required>
+                    <span class="destination-form-error" th:errors="*{durationMinutes}"></span></label>
+                <label>Số khách tối thiểu<input type="number" th:field="*{minGroup}" min="1" required>
+                    <span class="destination-form-error" th:errors="*{minGroup}"></span></label>
+                <label>Số khách tối đa (nếu giới hạn)<input type="number" th:field="*{maxGroup}" min="1">
+                    <span class="destination-form-error" th:errors="*{maxGroup}"></span></label>
+            </div>
+            <label class="admin-checkbox"><input type="checkbox" th:field="*{lycheeOnly}"> Chỉ tham quan trong lịch mùa vải đã công bố</label>
+            <details th:attr="open=${form.referencePrice != null && !form.referencePrice.isBlank() ? 'open' : null}">
+                <summary>Giá tham khảo</summary>
+                <div class="admin-form admin-publish">
+                    <div class="admin-form-columns">
+                        <label>Giá (VND)<input th:field="*{referencePrice}" inputmode="numeric" maxlength="14">
+                            <span class="destination-form-error" th:errors="*{referencePrice}"></span></label>
+                        <label>Đơn vị<input th:field="*{priceUnit}" maxlength="32" placeholder="người hoặc đoàn">
+                            <span class="destination-form-error" th:errors="*{priceUnit}"></span></label>
+                    </div>
+                    <label>URL nguồn giá
+                        <input type="url" th:field="*{priceSourceUrl}" maxlength="1500" placeholder="https://">
+                        <span class="destination-form-error" th:errors="*{priceSourceUrl}"></span></label>
+                </div>
+            </details>
+            <button class="site-button site-button-primary" type="submit">Lưu bản nháp</button>
+        </form>
+
+        <div class="admin-card destination-admin-publication" th:if="${entry != null}">
+            <h2>Công bố</h2>
+            <div th:if="${entry.published()}">
+                <h3 th:text="${entry.content.title}">Tên đang hiển thị</h3>
+                <p class="admin-prose" th:text="${entry.content.summary}">Mô tả đang hiển thị.</p>
+                <a class="text-link" th:href="@{/tour/{slug}(slug=${entry.slug})}">Xem bản công khai ↗</a>
+            </div>
+            <p th:unless="${entry.published()}">Tour đang ẩn trên trang khách.</p>
+            <p class="admin-hint" th:if="${entry.editable() && hasChanges}">Có nội dung hoặc ảnh đang chờ công bố.</p>
+            <div class="destination-admin-mutations">
+                <form method="post" th:if="${entry.editable() && (!entry.published() || hasChanges)}"
+                      th:action="@{/admin/tour/{id}/cong-bo(id=${entry.id})}">
+                    <input type="hidden" name="revision" th:value="${entry.revision}">
+                    <button type="submit" class="site-button site-button-primary">Công bố bản nháp đã lưu</button>
+                </form>
+                <form method="post" th:if="${entry.published() || !entry.editable()}"
+                      th:action="@{/admin/tour/{id}/trang-thai(id=${entry.id})}">
+                    <input type="hidden" name="revision" th:value="${entry.revision}">
+                    <input type="hidden" name="target" value="DRAFT">
+                    <button type="submit" class="site-button admin-secondary"
+                            th:text="${entry.published() ? 'Ẩn về bản nháp' : 'Khôi phục về bản nháp'}">Ẩn về bản nháp</button>
+                </form>
+                <details th:if="${entry.editable()}">
+                    <summary>Lưu trữ tour</summary>
+                    <p class="admin-hint">Tour và album sẽ ẩn với khách. Bạn có thể khôi phục về bản nháp.</p>
+                    <form method="post" th:action="@{/admin/tour/{id}/trang-thai(id=${entry.id})}">
+                        <input type="hidden" name="revision" th:value="${entry.revision}">
+                        <input type="hidden" name="target" value="ARCHIVED">
+                        <button type="submit" class="site-button admin-secondary">Xác nhận lưu trữ</button>
+                    </form>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div id="lich-trinh-tour" class="destination-admin-album" th:if="${entry != null}">
+        <div class="admin-card">
+            <h2>Lịch trình nháp</h2>
+            <p class="admin-hint" th:if="${entry.editable()}">
+                Đặt ngày và thứ tự để sắp xếp chặng. Cần ít nhất một chặng gắn với địa điểm đã công bố.
+            </p>
+            <p th:if="${stops.isEmpty()}">Tour chưa có chặng.</p>
+            <div class="admin-records" th:unless="${stops.isEmpty()}">
+                <article class="admin-card admin-record" th:each="stop, row : ${stops}">
+                    <div>
+                        <h3 th:text="${'Ngày ' + stop.day + ' · Thứ tự ' + stop.order + ' — ' + stop.title}">Ngày 1 — Ghé vườn</h3>
+                        <p th:if="${stop.note != null}" th:text="${stop.note}"></p>
+                        <p th:if="${stop.destinationId != null}"
+                           th:text="${publishedPlaceNames[stop.destinationId] != null ? publishedPlaceNames[stop.destinationId] : 'Điểm đến đã ẩn · cần cập nhật'}"></p>
+                    </div>
+                    <div class="admin-actions" th:if="${entry.editable()}">
+                        <a class="site-button admin-secondary"
+                           th:href="@{/admin/tour/{id}(id=${entry.id},chang=${row.index})} + '#lich-trinh-tour'">Sửa chặng</a>
+                        <form method="post" th:action="@{/admin/tour/{id}/chang/{index}/xoa(id=${entry.id},index=${row.index})}">
+                            <input type="hidden" name="revision" th:value="${entry.revision}">
+                            <button class="site-button admin-secondary" type="submit">Bỏ khỏi bản nháp</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+            <form class="admin-form admin-publish" method="post" th:if="${entry.editable()}"
+                  th:action="@{/admin/tour/{id}/chang(id=${entry.id})}" th:object="${stopForm}">
+                <h3 th:text="${stopIndex == null ? 'Thêm chặng' : 'Sửa chặng'}">Thêm chặng</h3>
+                <input type="hidden" name="revision" th:value="${stopRevision == null ? entry.revision : stopRevision}">
+                <input type="hidden" name="index" th:if="${stopIndex != null}" th:value="${stopIndex}">
+                <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+                <div class="admin-form-columns">
+                    <label>Ngày trong tour<input type="number" th:field="*{day}" min="1" max="30" required>
+                        <span class="destination-form-error" th:errors="*{day}"></span></label>
+                    <label>Thứ tự chặng<input type="number" th:field="*{order}" min="1" max="10000" required>
+                        <span class="destination-form-error" th:errors="*{order}"></span></label>
+                    <label>Tên chặng<input th:field="*{title}" maxlength="160" required>
+                        <span class="destination-form-error" th:errors="*{title}"></span></label>
+                    <label>Địa điểm đã công bố
+                        <select th:field="*{destinationId}">
+                            <option value="">Chặng tự do, không gắn địa điểm</option>
+                            <option th:if="${stopForm.destinationId != null && !publishedPlaceNames.containsKey(stopForm.destinationId)}"
+                                    th:value="${stopForm.destinationId}">Điểm đến đã ẩn, chọn mục khác</option>
+                            <option th:each="place : ${places}" th:value="${place.id}" th:text="${place.title}">Hồ Khuôn Thần</option>
+                        </select>
+                        <span class="destination-form-error" th:errors="*{destinationId}"></span>
+                    </label>
+                </div>
+                <label>Ghi chú<textarea th:field="*{note}" maxlength="800" rows="3"></textarea>
+                    <span class="destination-form-error" th:errors="*{note}"></span></label>
+                <div class="admin-actions">
+                    <button class="site-button admin-secondary" type="submit">Lưu chặng nháp</button>
+                    <a class="text-link" th:if="${stopIndex != null}"
+                       th:href="@{/admin/tour/{id}(id=${entry.id})} + '#lich-trinh-tour'">Thêm chặng khác</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="album" class="destination-admin-album" th:if="${entry != null}">
+        <div class="admin-card">
+            <h2>Album ảnh</h2>
+            <p class="admin-hint" th:if="${entry.editable()}">Thay đổi album và ảnh đại diện có hiệu lực sau khi công bố.</p>
+            <form method="post" enctype="multipart/form-data" class="admin-form" data-admin-upload
+                  th:if="${entry.editable()}" th:action="@{/admin/tour/{id}/anh(id=${entry.id})}">
+                <input type="hidden" name="revision" th:value="${entry.revision}">
+                <div class="admin-form-columns">
+                    <label>Ảnh JPEG hoặc PNG<input type="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></label>
+                    <label>Mô tả thay thế<input name="alt" maxlength="180" required></label>
+                    <label>Chú thích<input name="caption" maxlength="260"></label>
+                    <label>Thứ tự ảnh<input type="number" name="sortOrder" value="50" min="0" max="10000" required></label>
+                </div>
+                <label class="admin-checkbox"><input type="checkbox" name="illustrative" value="true"> Ảnh minh họa</label>
+                <button class="site-button admin-secondary" type="submit">Thêm ảnh vào bản nháp</button>
+                <p class="admin-hint" data-upload-feedback role="status"></p>
+            </form>
+            <p th:if="${photos.isEmpty()}">Album chưa có ảnh.</p>
+        </div>
+        <div class="admin-photos" th:unless="${photos.isEmpty()}">
+            <article class="admin-card admin-photo" th:each="photo : ${photos}">
+                <img th:src="@{${photo.image.adminPath(entry.id)}}" th:alt="${photo.image.alt}"
+                     width="480" height="320" loading="lazy">
+                <div class="admin-photo-body">
+                    <h3 th:text="${photo.image.caption == null ? photo.image.alt : photo.image.caption}">Ảnh tour</h3>
+                    <p class="admin-hint" th:text="${photo.selected
+                        ? (photo.published && entry.published() ? 'Đang hiển thị trong album' : 'Đã chọn vào album nháp')
+                        : (photo.published && entry.published() ? 'Sẽ ẩn sau khi công bố' : 'Đang ẩn khỏi album')}"></p>
+                    <p class="admin-hint" th:if="${entry.draftCoverId == photo.image.id}">Ảnh đại diện đã chọn</p>
+                    <div class="destination-admin-mutations" th:if="${entry.editable()}">
+                        <form method="post" th:if="${photo.selected && entry.draftCoverId != photo.image.id}"
+                              th:action="@{/admin/tour/{id}/anh/{photoId}/bia(id=${entry.id},photoId=${photo.image.id})}">
+                            <input type="hidden" name="revision" th:value="${entry.revision}">
+                            <button class="site-button admin-secondary" type="submit">Chọn làm ảnh đại diện</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/tour/{id}/anh/{photoId}/chon(id=${entry.id},photoId=${photo.image.id})}">
+                            <input type="hidden" name="revision" th:value="${entry.revision}">
+                            <input type="hidden" name="selected" th:value="${!photo.selected}">
+                            <button class="site-button admin-secondary" type="submit"
+                                    th:text="${photo.selected ? 'Bỏ khỏi album nháp' : 'Đưa vào album nháp'}">Bỏ khỏi album nháp</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+</body>
+</html>

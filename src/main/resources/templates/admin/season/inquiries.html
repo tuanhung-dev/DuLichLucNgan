@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Câu hỏi tư vấn', 'inquiries', ~{::section})}">
+<body>
+<section class="admin-section">
+    <h1>Câu hỏi tư vấn</h1>
+    <nav class="admin-filters" aria-label="Lọc câu hỏi">
+        <a th:href="@{/admin/mua-vai-chin/tu-van(loc='new')}" th:attr="aria-current=${filter == 'new' ? 'page' : null}">Mới</a>
+        <a th:href="@{/admin/mua-vai-chin/tu-van(loc='processed')}" th:attr="aria-current=${filter == 'processed' ? 'page' : null}">Đã xử lý</a>
+        <a th:href="@{/admin/mua-vai-chin/tu-van(loc='archived')}" th:attr="aria-current=${filter == 'archived' ? 'page' : null}">Đã lưu trữ</a>
+    </nav>
+    <p th:if="${inquiries.isEmpty()}" class="admin-empty">Chưa có câu hỏi ở mục này.</p>
+    <div class="admin-records">
+        <article class="admin-card" th:each="entry : ${inquiries}">
+            <h2 th:text="${entry.fullName}">Họ tên</h2>
+            <dl class="admin-inquiry-meta">
+                <div><dt>Email</dt><dd th:text="${entry.email}">Địa chỉ email</dd></div>
+                <div th:if="${entry.phone != null}"><dt>Điện thoại</dt><dd th:text="${entry.phone}">Số điện thoại</dd></div>
+                <div><dt>Thời gian (Việt Nam)</dt><dd th:text="${entry.displayTime()}">Ngày giờ</dd></div>
+            </dl>
+            <p class="admin-prose" th:text="${entry.message}">Nội dung câu hỏi</p>
+            <div class="admin-actions" th:unless="${entry.archived}">
+                <form method="post" th:if="${entry.status == 'NEW'}"
+                      th:action="@{/admin/mua-vai-chin/tu-van/{id}/xu-ly(id=${entry.id})}">
+                    <button type="submit" class="site-button site-button-primary">Đánh dấu đã xử lý</button>
+                </form>
+                <form method="post" th:action="@{/admin/mua-vai-chin/tu-van/{id}/luu-tru(id=${entry.id})}"
+                      onsubmit="return confirm('Lưu trữ câu hỏi này?')">
+                    <input type="hidden" name="loc" th:value="${filter}">
+                    <button type="submit" class="site-button admin-secondary">Lưu trữ</button>
+                </form>
+            </div>
+        </article>
+    </div>
+    <nav class="admin-filters" th:if="${pageNumber > 1 || hasMore}" aria-label="Phân trang câu hỏi">
+        <a th:if="${pageNumber > 1}" th:href="@{/admin/mua-vai-chin/tu-van(loc=${filter},trang=${pageNumber - 1})}">Trang trước</a>
+        <span th:text="'Trang ' + ${pageNumber}">Trang 1</span>
+        <a th:if="${hasMore}" th:href="@{/admin/mua-vai-chin/tu-van(loc=${filter},trang=${pageNumber + 1})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>

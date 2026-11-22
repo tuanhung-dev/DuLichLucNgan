@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Hộp thư', 'contacts', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1>Hộp thư liên hệ</h1>
+        <a class="site-button admin-secondary" th:if="${ready}" th:href="@{/admin/lien-he/cau-hinh}">Cấu hình thông tin liên hệ</a>
+    </header>
+    <p class="admin-card" th:unless="${ready}">Chạy <code>database/13_admin_workspace.sql</code> để mở hộp thư.</p>
+    <th:block th:if="${ready}">
+        <nav class="admin-filters" aria-label="Trạng thái tin nhắn">
+            <a th:href="@{/admin/lien-he(loc='new',nguon=${chosenSource},q=${query})}"
+               th:attr="aria-current=${view == 'new' ? 'page' : null}">Mới</a>
+            <a th:href="@{/admin/lien-he(loc='processed',nguon=${chosenSource},q=${query})}"
+               th:attr="aria-current=${view == 'processed' ? 'page' : null}">Đã xử lý</a>
+            <a th:href="@{/admin/lien-he(loc='archived',nguon=${chosenSource},q=${query})}"
+               th:attr="aria-current=${view == 'archived' ? 'page' : null}">Đã lưu trữ</a>
+        </nav>
+        <form class="admin-card admin-form workspace-filter" method="get" th:action="@{/admin/lien-he}">
+            <input type="hidden" name="loc" th:value="${view}">
+            <label>Tìm tên người gửi hoặc tiêu đề<input type="search" name="q" th:value="${query}" maxlength="120"></label>
+            <label>Nguồn tin
+                <select name="nguon">
+                    <option value="">Tất cả nguồn</option>
+                    <option th:each="source : ${sources}" th:value="${source.name()}"
+                            th:selected="${chosenSource == source.name()}" th:text="${source.label()}"></option>
+                </select>
+            </label>
+            <button class="site-button admin-secondary" type="submit">Lọc hộp thư</button>
+        </form>
+        <p class="workspace-count" th:text="${results.totalItems + ' tin nhắn'}">0 tin nhắn</p>
+        <p class="admin-card" th:if="${results.items.isEmpty()}">Chưa có tin nhắn trong mục này.</p>
+        <div class="admin-card workspace-table-wrap" tabindex="0" role="region" aria-label="Tin nhắn trong hộp thư" th:unless="${results.items.isEmpty()}">
+            <table class="workspace-table" aria-label="Tin nhắn trong hộp thư">
+                <thead><tr><th scope="col">Tiêu đề</th><th scope="col">Nguồn</th><th scope="col">Thời điểm gửi</th><th scope="col">Trạng thái</th></tr></thead>
+                <tbody>
+                    <tr th:each="item : ${results.items}">
+                        <td><a class="text-link" th:text="${item.subject}" th:href="@{/admin/lien-he/{id}(id=${item.id})}"></a>
+                            <small th:text="${item.fullName}"></small></td>
+                        <td th:text="${item.source.label()}"></td>
+                        <td th:text="${item.createdLabel()}"></td>
+                        <td><span class="workspace-badge" th:attr="data-status=${item.archived() ? 'ARCHIVED' : item.status}"
+                                  th:text="${item.statusLabel()}"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="admin-filters admin-publish" th:if="${results.totalPages > 1}" aria-label="Phân trang hộp thư">
+            <a th:if="${results.number > 1}"
+               th:href="@{/admin/lien-he(loc=${view},nguon=${chosenSource},q=${query},trang=${results.number - 1})}">Trang trước</a>
+            <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1 / 2</span>
+            <a th:if="${results.number < results.totalPages}"
+               th:href="@{/admin/lien-he(loc=${view},nguon=${chosenSource},q=${query},trang=${results.number + 1})}">Trang sau</a>
+        </nav>
+    </th:block>
+</section>
+</body>
+</html>

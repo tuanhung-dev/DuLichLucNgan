@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Chỉnh sửa tài khoản', 'accounts', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1 th:text="${account == null ? 'Thêm tài khoản' : account.name}">Thêm tài khoản</h1>
+        <a class="text-link" th:href="@{/admin/tai-khoan}">Về danh sách</a>
+    </header>
+    <form class="admin-card admin-form workspace-form" method="post"
+          th:action="${account == null} ? @{/admin/tai-khoan/moi} : @{/admin/tai-khoan/{id}(id=${account.id})}" th:object="${form}">
+        <input type="hidden" name="revision" th:if="${account != null}"
+               th:value="${submittedRevision == null ? account.revision : submittedRevision}">
+        <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+        <label>Tên hiển thị<input th:field="*{name}" maxlength="120" required>
+            <span class="workspace-field-error" th:errors="*{name}"></span></label>
+        <label>Email đăng nhập<input type="email" th:field="*{email}" maxlength="254" required>
+            <span class="workspace-field-error" th:errors="*{email}"></span></label>
+        <label>Vai trò
+            <select th:field="*{role}" required>
+                <option th:each="role : ${roles}" th:value="${role.name()}" th:text="${role.label()}"></option>
+            </select>
+            <span class="workspace-field-error" th:errors="*{role}"></span>
+        </label>
+        <label class="admin-checkbox"><input type="checkbox" th:field="*{enabled}"> Cho phép đăng nhập</label>
+        <th:block th:if="${account == null}">
+            <label>Mật khẩu<input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+            <label>Xác nhận mật khẩu<input type="password" name="confirmation" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+        </th:block>
+        <button class="site-button site-button-primary" type="submit" th:text="${account == null ? 'Tạo tài khoản' : 'Lưu thay đổi'}">Lưu thay đổi</button>
+    </form>
+    <div class="admin-card admin-publish workspace-form" th:if="${account != null}">
+        <h2>Mật khẩu</h2>
+        <a class="text-link" th:if="${self}" th:href="@{/admin/tai-khoan/mat-khau}">Đổi mật khẩu của tôi</a>
+        <details class="workspace-confirm" th:unless="${self}">
+            <summary>Đặt lại mật khẩu</summary>
+            <form class="admin-form" method="post" th:action="@{/admin/tai-khoan/{id}/dat-lai-mat-khau(id=${account.id})}">
+                <input type="hidden" name="revision" th:value="${account.revision}">
+                <label>Mật khẩu mới<input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+                <label>Xác nhận mật khẩu<input type="password" name="confirmation" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+                <button type="submit" class="site-button admin-secondary">Xác nhận đặt lại mật khẩu</button>
+            </form>
+        </details>
+    </div>
+</section>
+</body>
+</html>

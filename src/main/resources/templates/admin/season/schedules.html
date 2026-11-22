@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Lịch mùa vải', 'schedule', ~{::section})}">
+<body>
+<section class="admin-section">
+    <h1>Lịch mùa vải</h1>
+    <div class="admin-card">
+        <h2 th:text="${editing != null ? 'Chỉnh sửa lịch' : 'Thêm lịch'}">Thêm lịch</h2>
+        <form method="post" th:action="@{/admin/mua-vai-chin/lich/lua-chon}" class="admin-form">
+            <input type="hidden" name="id" th:if="${editing != null}" th:value="${editing.id}">
+            <div class="admin-form-columns">
+                <label>Ngày bắt đầu<input type="date" name="start" required
+                    th:value="${draftStart != null ? draftStart.toString() : (editing != null ? editing.start.toString() : '')}"></label>
+                <label>Ngày kết thúc<input type="date" name="end" required
+                    th:value="${draftEnd != null ? draftEnd.toString() : (editing != null ? editing.end.toString() : '')}"></label>
+            </div>
+            <label>Đường dẫn nguồn công bố<input type="url" name="source" maxlength="1500" required placeholder="https://"
+                th:value="${draftSource != null ? draftSource : (editing != null ? editing.source : '')}"></label>
+            <div class="admin-actions">
+                <button class="site-button site-button-primary" type="submit">Lưu lịch nháp</button>
+                <a class="text-link" th:if="${editing != null}" th:href="@{/admin/mua-vai-chin/lich}">Hủy sửa</a>
+            </div>
+            <p class="admin-hint" th:if="${editing != null && editing.published}">Lịch đang công bố sẽ chuyển về nháp khi lưu.</p>
+        </form>
+    </div>
+    <p th:if="${schedules.isEmpty()}" class="admin-empty">Chưa có lịch. Thêm khoảng ngày khi có nguồn công bố.</p>
+    <div class="admin-records">
+        <article class="admin-card admin-record" th:each="row : ${schedules}">
+            <div>
+                <h2 th:text="${row.displayDates()}">Khoảng ngày</h2>
+                <p th:text="${row.published ? 'Đã công bố' : 'Bản nháp / đang ẩn'}">Trạng thái</p>
+                <a class="text-link" th:href="${row.source}">Mở nguồn công bố <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="admin-actions">
+                <a class="site-button admin-secondary" th:href="@{/admin/mua-vai-chin/lich(sua=${row.id})}">Sửa</a>
+                <form method="post" th:action="@{/admin/mua-vai-chin/lich/{id}/trang-thai(id=${row.id})}">
+                    <input type="hidden" name="published" th:value="${!row.published}">
+                    <button class="site-button admin-secondary" type="submit" th:text="${row.published ? 'Ẩn lịch' : 'Công bố'}">Công bố</button>
+                </form>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

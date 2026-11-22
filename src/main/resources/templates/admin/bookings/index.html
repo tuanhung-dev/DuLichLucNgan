@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Yêu cầu tham quan', 'bookings', ~{::section})}">
+<body>
+<section class="admin-section">
+    <header class="booking-admin-heading">
+        <h1>Yêu cầu tham quan</h1>
+    </header>
+    <div class="admin-card" th:unless="${ready}">
+        <p>Chạy <code>database/12_bookings.sql</code> trong SSMS rồi khởi động với profile <code>sqlserver</code>.</p>
+    </div>
+
+    <th:block th:if="${ready}">
+        <nav class="admin-filters" aria-label="Danh sách yêu cầu">
+            <a th:href="@{/admin/dang-ky-tham-quan}" th:attr="aria-current=${archived ? null : 'page'}">Đang quản lý</a>
+            <a th:href="@{/admin/dang-ky-tham-quan(luuTru=true)}" th:attr="aria-current=${archived ? 'page' : null}">Đã lưu trữ</a>
+        </nav>
+        <nav class="admin-filters" aria-label="Lọc nhanh theo lịch" th:unless="${archived}">
+            <a th:href="@{/admin/dang-ky-tham-quan(status='PENDING',denNgay=${today.minusDays(1)})}">Chờ xác nhận quá ngày</a>
+            <a th:href="@{/admin/dang-ky-tham-quan(status='CONFIRMED',tuNgay=${today},denNgay=${today})}">Lịch đón khách hôm nay</a>
+        </nav>
+        <form class="admin-card admin-form booking-admin-filter" method="get" th:action="@{/admin/dang-ky-tham-quan}">
+            <input type="hidden" name="luuTru" th:value="${archived}">
+            <label>Tên, số điện thoại hoặc mã
+                <input type="search" name="q" th:value="${query}" maxlength="120">
+            </label>
+            <label>Trạng thái
+                <select name="status">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="status : ${statusOptions}" th:value="${status.name()}"
+                            th:selected="${selectedStatus == status.name()}" th:text="${status.label()}">Chờ xác nhận</option>
+                </select>
+            </label>
+            <label>Ngày đi từ<input type="date" name="tuNgay" th:value="${from}"></label>
+            <label>Đến ngày<input type="date" name="denNgay" th:value="${to}"></label>
+            <div class="admin-actions">
+                <button class="site-button admin-secondary" type="submit">Lọc yêu cầu</button>
+                <a class="text-link" th:href="@{/admin/dang-ky-tham-quan(luuTru=${archived})}">Xóa bộ lọc</a>
+            </div>
+        </form>
+        <p class="admin-alert admin-error admin-publish" role="alert" th:if="${filterError != null}" th:text="${filterError}"></p>
+        <p class="booking-admin-count" th:if="${filterError == null}" th:text="${results.totalItems + ' yêu cầu phù hợp'}">0 yêu cầu phù hợp</p>
+        <p class="admin-card" th:if="${filterError == null && results.items.isEmpty()}">Chưa có yêu cầu trong danh sách này.</p>
+        <div class="admin-card booking-table-wrap" tabindex="0" role="region" aria-label="Yêu cầu tham quan" th:unless="${results.items.isEmpty()}">
+            <table class="booking-table" aria-label="Yêu cầu tham quan">
+                <thead>
+                    <tr><th scope="col">Mã yêu cầu</th><th scope="col">Người đăng ký</th><th scope="col">Lựa chọn</th>
+                        <th scope="col">Ngày đi</th><th scope="col">Trạng thái</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="booking : ${results.items}">
+                        <td><a class="text-link booking-reference"
+                               th:href="@{/admin/dang-ky-tham-quan/{id}(id=${booking.id})}" th:text="${booking.reference}"></a></td>
+                        <td><strong th:text="${booking.fullName}"></strong><small th:text="${booking.phone}"></small></td>
+                        <td><span th:text="${booking.targetTitle}"></span><small th:if="${booking.tourId != null || booking.destinationId != null}"
+                                                                              th:text="${booking.targetKind()}"></small></td>
+                        <td><span th:text="${booking.visitDateLabel()}"></span><small th:text="${booking.groupSize + ' người'}"></small></td>
+                        <td><span class="booking-admin-status" th:attr="data-state=${booking.status.name()}"
+                                  th:text="${booking.status.label()}"></span>
+                            <small th:if="${!archived && booking.status.name() == 'PENDING' && booking.visitDate.isBefore(today)}">
+                                Ngày tham quan đã qua
+                            </small>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="admin-filters admin-publish" th:if="${results.totalPages > 1}" aria-label="Phân trang yêu cầu">
+            <a th:if="${results.number > 1}"
+               th:href="@{/admin/dang-ky-tham-quan(q=${query},status=${selectedStatus},tuNgay=${from},denNgay=${to},luuTru=${archived},trang=${results.number - 1})}">Trang trước</a>
+            <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1 / 2</span>
+            <a th:if="${results.number < results.totalPages}"
+               th:href="@{/admin/dang-ky-tham-quan(q=${query},status=${selectedStatus},tuNgay=${from},denNgay=${to},luuTru=${archived},trang=${results.number + 1})}">Trang sau</a>
+        </nav>
+    </th:block>
+</section>
+</body>
+</html>

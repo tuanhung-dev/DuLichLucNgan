@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${tour.content.title}, ${tour.content.summary}, 'tours', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width destination-page tour-page" tabindex="-1"
+      th:with="info=${tour.content}, cover=${tour.cover}">
+    <nav class="breadcrumb-nav destination-breadcrumb" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="/tour" th:href="@{/tour}">Tour</a><span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${info.title}">Một buổi ghé vườn vải</span>
+    </nav>
+    <header class="destination-hero destination-detail-hero">
+        <div class="destination-hero-copy">
+            <p class="tour-kind" th:text="${info.lycheeOnly ? 'Tour mùa vải' : 'Tour quanh năm'}">Tour mùa vải</p>
+            <h1 th:text="${info.title}">Một buổi ghé vườn vải</h1>
+            <p th:text="${info.summary}">Gợi ý tham quan.</p>
+            <a href="#lich-trinh" class="text-link">Xem các điểm dừng <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure th:if="${cover != null && cover.publicPath(tour.slug) != null}">
+            <img th:src="@{${cover.publicPath(tour.slug)}}" th:alt="${cover.alt}"
+                 width="1440" height="960" fetchpriority="high">
+            <figcaption class="destination-image-credit" th:if="${cover.illustrative}">Ảnh minh họa</figcaption>
+        </figure>
+    </header>
+
+    <dl class="tour-facts" aria-label="Thông tin tour">
+        <div><dt>Thời lượng tham quan</dt><dd th:text="${info.durationLabel()}">4 giờ</dd></div>
+        <div><dt>Quy mô đoàn</dt><dd th:text="${info.groupLabel()}">2–10 khách</dd></div>
+        <div th:if="${info.priceLabel() != null}">
+            <dt>Giá tham khảo</dt>
+            <dd><span th:text="${info.priceLabel()}"></span>
+                <a th:href="${info.verifiedPriceSource()}" class="text-link">Xem nguồn giá ↗</a></dd>
+        </div>
+    </dl>
+    <section id="lich-trinh" class="tour-itinerary" aria-labelledby="tour-itinerary-title">
+        <h2 id="tour-itinerary-title">Lịch trình</h2>
+        <p class="tour-description" th:text="${info.description}">Lịch trình tham khảo.</p>
+        <p th:if="${days.isEmpty()}">Các chặng đang được cập nhật.</p>
+        <div class="tour-day" th:each="day : ${days}">
+            <h3 th:text="'Ngày ' + ${day.number}">Ngày 1</h3>
+            <ol>
+                <li th:each="stop : ${day.stops}">
+                    <strong th:text="${stop.unavailable() ? 'Điểm dừng đang cập nhật' : stop.stop.title}">Ghé vườn vải</strong>
+                    <p th:if="${!stop.unavailable() && stop.stop.note != null}" th:text="${stop.stop.note}"></p>
+                    <a class="text-link" th:if="${stop.destinationSlug != null}"
+                       th:href="@{/dia-diem/{slug}(slug=${stop.destinationSlug})}"
+                       th:text="${stop.destinationTitle}">Xem địa điểm</a>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="kiem-tra-tour" class="tour-planning" aria-labelledby="tour-planning-title">
+        <h2 id="tour-planning-title">Lên lịch tham quan</h2>
+        <p class="tour-status" th:attr="data-state=${status.name()}" th:text="${status.label()}">Có thể lên lịch</p>
+        <p th:if="${tour.itineraryUnavailable}">Một điểm dừng đang được cập nhật. Hãy quay lại khi lịch trình sẵn sàng.</p>
+        <p th:if="${info.lycheeOnly && schedule == null}">Khoảng ngày tham quan sẽ xuất hiện khi lịch mùa vải được công bố.</p>
+        <p th:if="${schedule != null}">Khoảng mùa vải gần nhất <strong th:text="${schedule.displayDates()}"></strong>
+            <a class="text-link" th:href="${schedule.sourceUrl}">Xem nguồn công bố ↗</a>
+        </p>
+        <form th:if="${status.planningAvailable()}" class="destination-filters" method="get"
+              th:action="@{/tour/{slug}(slug=${tour.slug})} + '#kiem-tra-tour'">
+            <label>Ngày tham quan
+                <input name="ngay" type="date" th:min="${today}" th:value="${plannedDate}" required>
+            </label>
+            <label>Số người
+                <input name="soNguoi" type="number" th:min="${info.minGroup}" th:max="${info.maxGroup}"
+                       th:value="${groupSize}" step="1" required>
+            </label>
+            <button class="site-button site-button-primary" type="submit">Kiểm tra ngày đi</button>
+        </form>
+        <p class="tour-check" role="status" th:if="${check != null}"
+           th:attr="data-valid=${check.valid}" th:text="${check.message}"></p>
+        <a class="text-link" th:if="${status.planningAvailable() && check == null}"
+           th:href="@{/dang-ky-tham-quan(tour=${tour.slug})}">Gửi yêu cầu tham quan <span aria-hidden="true">→</span></a>
+        <a class="site-button site-button-primary" th:if="${status.planningAvailable() && check != null && check.valid}"
+           th:href="@{/dang-ky-tham-quan(tour=${tour.slug},ngay=${plannedDate},soNguoi=${groupSize})}">
+            Gửi yêu cầu cho ngày này <span aria-hidden="true">→</span>
+        </a>
+        <a class="text-link" th:if="${showSeason}" th:href="@{/mua-vai-chin#lich-mua-vai}">Xem lịch mùa vải <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="destination-specialties" th:unless="${linkedSpecialties.isEmpty()}" aria-labelledby="tour-specialties-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="tour-specialties-title">Đặc sản dọc hành trình này</h2>
+                <p>Sản vật địa phương bạn có thể thưởng thức và chọn mua tại các điểm dừng trong lịch trình.</p>
+            </div>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="specialty-catalog">
+            <th:block th:each="product : ${linkedSpecialties}">
+                <article th:replace="~{specialties/card :: card(${product})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="destination-articles" th:unless="${relatedArticles.isEmpty()}" aria-labelledby="tour-articles-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="tour-articles-title">Bài viết và cẩm nang liên quan</h2>
+                <p>Ghi chép thực địa và kinh nghiệm tự đi cho các điểm dừng trong hành trình.</p>
+            </div>
+            <a class="text-link" th:href="@{/bai-viet}">Xem tất cả bài viết <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${relatedArticles}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="destination-album" th:unless="${photos.isEmpty()}" aria-labelledby="tour-album-title">
+        <h2 id="tour-album-title">Album ảnh</h2>
+        <div class="destination-gallery">
+            <figure th:each="photo : ${photos}" th:if="${photo.publicPath(tour.slug) != null}"
+                    th:with="caption=${photo.caption == null ? photo.alt : photo.caption}, label=${caption + (photo.illustrative ? ' · Ảnh minh họa' : '')}">
+                <a th:href="@{${photo.publicPath(tour.slug)}}" data-gallery-link th:attr="data-caption=${label}">
+                    <img th:src="@{${photo.publicPath(tour.slug)}}" th:alt="${photo.alt}" width="720" height="480" loading="lazy">
+                </a>
+                <figcaption th:text="${label}">Cảnh quan hồ · Ảnh minh họa</figcaption>
+            </figure>
+        </div>
+        <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
+    </section>
+    <a class="text-link destination-back" href="/tour" th:href="@{/tour}">Xem tất cả tour <span aria-hidden="true">→</span></a>
+</main>
+</body>
+</html>

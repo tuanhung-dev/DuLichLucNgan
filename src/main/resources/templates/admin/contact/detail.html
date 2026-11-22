@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Tin nhắn liên hệ', 'contacts', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1 th:text="${message.subject}">Chi tiết tin nhắn</h1>
+        <a class="text-link" th:href="@{/admin/lien-he(nguon=${message.source.name()},loc=${message.archived() ? 'archived' : message.canProcess() ? 'new' : 'processed'})}">
+            Về hộp thư</a>
+    </header>
+    <div class="admin-content-grid">
+        <div class="admin-card">
+            <h2>Nội dung</h2>
+            <p class="workspace-badge" th:attr="data-status=${message.archived() ? 'ARCHIVED' : message.status}"
+               th:text="${message.statusLabel()}"></p>
+            <p class="admin-prose" th:text="${message.message}"></p>
+        </div>
+        <div class="admin-card">
+            <h2>Thông tin người gửi</h2>
+            <dl class="workspace-data">
+                <div><dt>Nguồn</dt><dd th:text="${message.source.label()}"></dd></div>
+                <div><dt>Họ tên</dt><dd th:text="${message.fullName}"></dd></div>
+                <div><dt>Email</dt><dd th:text="${message.email}"></dd></div>
+                <div th:if="${message.phone != null}"><dt>Điện thoại</dt><dd th:text="${message.phone}"></dd></div>
+                <div><dt>Gửi lúc</dt><dd th:text="${message.createdLabel()}"></dd></div>
+                <div th:if="${message.processedAt != null}"><dt>Xử lý lúc</dt><dd th:text="${message.processedLabel()}"></dd></div>
+                <div th:if="${message.processor != null}"><dt>Người xử lý</dt><dd th:text="${message.processor}"></dd></div>
+                <div th:if="${message.archived()}"><dt>Lưu trữ lúc</dt><dd th:text="${message.archivedLabel()}"></dd></div>
+                <div th:if="${message.archivist != null}"><dt>Người lưu trữ</dt><dd th:text="${message.archivist}"></dd></div>
+            </dl>
+        </div>
+    </div>
+    <div class="admin-card admin-publish" th:unless="${message.archived()}">
+        <h2>Thao tác</h2>
+        <div class="admin-actions">
+            <form method="post" th:if="${message.canProcess()}" th:action="@{/admin/lien-he/{id}/xu-ly(id=${message.id})}">
+                <button type="submit" class="site-button site-button-primary">Đánh dấu đã xử lý</button>
+            </form>
+            <details class="workspace-confirm">
+                <summary>Lưu trữ tin nhắn</summary>
+                <form method="post" th:action="@{/admin/lien-he/{id}/luu-tru(id=${message.id})}">
+                    <button type="submit" class="site-button admin-secondary">Xác nhận lưu trữ</button>
+                </form>
+            </details>
+        </div>
+    </div>
+</section>
+</body>
+</html>

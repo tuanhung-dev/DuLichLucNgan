@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${article.content.title}, ${article.content.summary}, 'articles', ~{::main})}">
+<body>
+<main id="noi-dung" class="editorial-page" tabindex="-1">
+    <article class="page-width editorial-article" aria-labelledby="article-title">
+        <header class="editorial-article-heading">
+            <a class="text-link" th:href="@{/bai-viet(chu-de=${article.content.topic.key()})}">
+                <span aria-hidden="true">←</span> <span th:text="${article.content.topic.label()}">Cẩm nang du lịch</span>
+            </a>
+            <p class="editorial-meta" th:if="${article.publishedAt != null}">
+                <span th:text="${'Công bố ' + article.publishedDate()}"></span>
+            </p>
+            <h1 id="article-title" th:text="${article.content.title}"></h1>
+            <p class="editorial-summary" th:text="${article.content.summary}"></p>
+        </header>
+        <figure data-story-image th:if="${article.publicImage() != null}">
+            <img th:src="@{${article.publicImage()}}" th:alt="${article.content.imageAlt}"
+                 width="1200" height="800" fetchpriority="high">
+            <figcaption th:unless="${article.content.imageCredit.isEmpty()}"
+                        th:text="${article.content.imageCredit}"></figcaption>
+        </figure>
+        <div class="editorial-reading reading-column">
+            <div class="editorial-prose">
+                <p th:each="paragraph : ${paragraphs}" th:text="${paragraph}"></p>
+            </div>
+            <p class="editorial-article-source" th:if="${reading.source != null}">
+                Nguồn tham khảo <a class="text-link" th:href="${reading.source.url}" th:text="${reading.source.title}"></a>
+            </p>
+            <nav class="editorial-trail" aria-labelledby="editorial-trail-title">
+                <h2 id="editorial-trail-title">Khám phá liên quan</h2>
+                <ul>
+                    <li th:each="link : ${reading.links}">
+                        <a class="text-link" th:href="@{${link.path}}">
+                            <span th:text="${link.title}"></span><span aria-hidden="true"> →</span>
+                        </a>
+                    </li>
+                    <li th:if="${reading.gallery != null}">
+                        <a class="text-link" th:href="@{/thu-vien(chu-de=${reading.gallery.key()})}">
+                            <span th:text="${'Bộ ảnh ' + reading.gallery.label()}"></span><span aria-hidden="true"> →</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </article>
+    <section class="page-width editorial-related" th:if="${!reading.places.isEmpty()}" aria-labelledby="article-places-title">
+        <div class="editorial-topic-heading">
+            <h2 id="article-places-title">Địa điểm nhắc đến trong bài viết</h2>
+            <a class="text-link" th:href="@{/dia-diem}">Khám phá tất cả địa điểm <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="destination-grid">
+            <th:block th:each="place : ${reading.places}">
+                <article th:replace="~{destinations/card :: card(${place})}"></article>
+            </th:block>
+        </div>
+    </section>
+    <section class="page-width editorial-related" th:if="${!reading.products.isEmpty()}" aria-labelledby="article-products-title">
+        <div class="editorial-topic-heading">
+            <h2 id="article-products-title">Đặc sản gắn với câu chuyện này</h2>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="specialty-catalog" th:with="showSpecialtyExcerpt=true">
+            <th:block th:each="product : ${reading.products}">
+                <article th:replace="~{specialties/card :: card(${product})}"></article>
+            </th:block>
+        </div>
+    </section>
+    <section class="page-width editorial-related" th:if="${!related.isEmpty()}" aria-labelledby="related-title">
+        <h2 id="related-title">Cùng chủ đề</h2>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${related}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+    </section>
+</main>
+</body>
+</html>

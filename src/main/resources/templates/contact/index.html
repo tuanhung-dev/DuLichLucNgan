@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Liên hệ', 'Gửi câu hỏi và góp ý về du lịch Lục Ngạn.', 'contact', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width booking-page" tabindex="-1">
+    <nav class="breadcrumb-nav booking-path" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Liên hệ</span>
+    </nav>
+    <header class="booking-heading">
+        <h1>Liên hệ</h1>
+        <p>Gửi câu hỏi về điểm đến, chuyến tham quan hoặc góp ý cho website.</p>
+    </header>
+    <div class="booking-layout">
+        <form id="bieu-mau" class="booking-form contact-form" method="post" th:action="@{/lien-he}" th:object="${form}">
+            <h2>Gửi tin nhắn</h2>
+            <p class="contact-success" th:if="${contactSent}" role="status">Đã gửi tin nhắn. Cảm ơn bạn đã liên hệ.</p>
+            <p class="booking-notice" th:unless="${ready}">Chế độ xem trước. Dùng profile <strong>sqlserver</strong> và script 13 để gửi tin nhắn.</p>
+            <p class="booking-error booking-message" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+            <div class="booking-fields">
+                <div>
+                    <label for="contact-name">Họ và tên</label>
+                    <input id="contact-name" th:field="*{fullName}" autocomplete="name" maxlength="120" required>
+                    <p class="booking-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                </div>
+                <div>
+                    <label for="contact-email">Email nhận phản hồi</label>
+                    <input id="contact-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254" required>
+                    <p class="booking-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                </div>
+            </div>
+            <label for="contact-phone">Điện thoại <span class="booking-optional">(tùy chọn)</span></label>
+            <input id="contact-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="24">
+            <p class="booking-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+            <label for="contact-subject">Tiêu đề</label>
+            <input id="contact-subject" th:field="*{subject}" maxlength="160" required>
+            <p class="booking-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></p>
+            <label for="contact-message">Nội dung</label>
+            <textarea id="contact-message" th:field="*{message}" maxlength="1500" rows="5" required></textarea>
+            <p class="booking-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></p>
+            <button class="site-button site-button-primary" type="submit" th:disabled="${!ready}">Gửi tin nhắn</button>
+        </form>
+
+        <aside class="booking-guide contact-info" aria-labelledby="contact-guide-title">
+            <figure>
+                <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
+                     width="1536" height="864" alt="Minh họa vùng đồi và vườn cây Lục Ngạn" loading="lazy">
+                <figcaption>Ảnh minh họa</figcaption>
+            </figure>
+            <div>
+                <h2 id="contact-guide-title">Thông tin liên hệ</h2>
+                <dl th:if="${info.configured()}">
+                    <div th:unless="${info.address.isEmpty()}"><dt>Địa chỉ</dt><dd th:text="${info.address}"></dd></div>
+                    <div th:unless="${info.phone.isEmpty()}"><dt>Điện thoại</dt>
+                        <dd><a class="text-link" th:href="|tel:${info.phoneLink()}|" th:text="${info.phone}"></a></dd></div>
+                    <div th:unless="${info.email.isEmpty()}"><dt>Email</dt>
+                        <dd><a class="text-link" th:href="|mailto:${info.email}|" th:text="${info.email}"></a></dd></div>
+                </dl>
+                <p th:unless="${info.configured()}">Bạn có thể liên hệ qua biểu mẫu trên trang này.</p>
+                <div class="contact-links" th:if="${!info.facebook.isEmpty() || !info.zalo.isEmpty()}">
+                    <a class="text-link" th:unless="${info.facebook.isEmpty()}" th:href="${info.facebook}">Facebook ↗</a>
+                    <a class="text-link" th:unless="${info.zalo.isEmpty()}" th:href="${info.zalo}">Zalo ↗</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

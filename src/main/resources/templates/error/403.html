@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Trang cần quyền truy cập', 'Khu vực này dành cho tài khoản quản trị.', '', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width detail-page">
+    <section class="reading-panel">
+        <h1>Trang cần quyền truy cập</h1>
+        <p>Khu vực này dành cho tài khoản quản trị.</p>
+        <a class="site-button site-button-primary" href="/" th:href="@{/}">Về trang chủ</a>
+    </section>
+</main>
+</body>
+</html>

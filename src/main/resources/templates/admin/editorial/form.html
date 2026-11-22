@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell(${isArticle ? 'Chỉnh sửa bài viết' : 'Chỉnh sửa ảnh'}, ${isArticle ? 'articles-admin' : 'gallery-admin'}, ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1 th:text="${entry != null ? entry.editable().title() : (isArticle ? 'Thêm bài viết' : 'Thêm ảnh')}">Thêm bài viết</h1>
+        <a class="text-link" th:href="@{${editorial.adminPath()}}">Về danh sách</a>
+    </header>
+    <div class="admin-content-grid editorial-admin-grid">
+        <form class="admin-card admin-form" th:object="${form}" method="post" enctype="multipart/form-data"
+              th:action="@{${editorial.adminPath() + (entry == null ? '/moi' : '/' + entry.id + '/nhap')}}"
+              data-admin-upload>
+            <input type="hidden" name="revision" th:if="${entry != null}" th:value="${entry.revision}">
+            <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+            <label>Tiêu đề
+                <input th:field="*{title}" maxlength="160" required>
+                <span class="workspace-field-error" th:errors="*{title}"></span>
+            </label>
+            <label th:if="${isArticle && entry == null}">Đường dẫn bài viết
+                <input th:field="*{slug}" maxlength="140" placeholder="Ví dụ chuan-bi-tham-vuon-vai">
+                <small>Để trống để tạo từ tiêu đề. Đường dẫn được giữ khi sửa bài.</small>
+                <span class="workspace-field-error" th:errors="*{slug}"></span>
+            </label>
+            <label>Chủ đề
+                <select th:field="*{topic}" required>
+                    <option value="">Chọn chủ đề</option>
+                    <option th:each="topic : ${editorial.topics()}" th:value="${topic.key()}"
+                            th:text="${topic.label()}"></option>
+                </select>
+                <span class="workspace-field-error" th:errors="*{topic}"></span>
+            </label>
+            <label><span th:text="${isArticle ? 'Tóm tắt' : 'Chú thích ảnh'}"></span>
+                <textarea rows="3" maxlength="450" th:field="*{summary}" required></textarea>
+                <span class="workspace-field-error" th:errors="*{summary}"></span>
+            </label>
+            <label th:if="${isArticle}">Nội dung bài viết
+                <textarea rows="11" maxlength="10000" th:field="*{body}" required></textarea>
+                <small>Dùng một dòng trống để tách các đoạn.</small>
+                <span class="workspace-field-error" th:errors="*{body}"></span>
+            </label>
+            <label><span th:text="${entry != null ? 'Thay ảnh' : 'Tải ảnh lên'}"></span>
+                <input name="image" type="file" accept="image/png,image/jpeg" th:required="${entry == null}">
+                <small>JPEG hoặc PNG. Giới hạn mặc định 5 MB và mỗi cạnh tối đa 4096 px.</small>
+            </label>
+            <label>Mô tả ảnh cho trình đọc màn hình
+                <input th:field="*{imageAlt}" maxlength="200" required>
+                <span class="workspace-field-error" th:errors="*{imageAlt}"></span>
+            </label>
+            <label>Tác giả hoặc nguồn ảnh
+                <input th:field="*{imageCredit}" maxlength="200" th:required="${!isArticle}">
+                <span class="workspace-field-error" th:errors="*{imageCredit}"></span>
+            </label>
+            <label class="admin-checkbox"><input type="checkbox" th:field="*{featured}">Hiển thị nổi bật trên trang chủ</label>
+            <label>Thứ tự ưu tiên
+                <input type="number" th:field="*{position}" min="0" max="9999" required>
+                <small>Số nhỏ hơn hiển thị trước.</small>
+                <span class="workspace-field-error" th:errors="*{position}"></span>
+            </label>
+            <th:block th:if="${isArticle}">
+                <div class="admin-alert" role="status" th:if="${richLinksAvailable != null && !richLinksAvailable}">
+                    Cơ sở dữ liệu chưa cập nhật các cột liên kết chéo mới. Chạy
+                    <code>database/19_cross_linking.sql</code> để lưu liên kết địa điểm, đặc sản và nguồn bài viết.
+                </div>
+                <label>Địa điểm liên kết (mã đường dẫn, cách nhau bởi dấu phẩy)
+                    <input th:field="*{linkedDestinations}" maxlength="400"
+                           placeholder="Ví dụ vuon-vai-luc-ngan, ho-khuon-than">
+                    <small th:if="${destinationSuggestions != null && !destinationSuggestions.isEmpty()}">
+                        Gợi ý mã địa điểm:
+                        <th:block th:each="dest, stat : ${destinationSuggestions}"><code th:text="${dest.slug}"></code><th:block th:if="${!stat.last}">, </th:block></th:block>
+                    </small>
+                    <span class="workspace-field-error" th:errors="*{linkedDestinations}"></span>
+                </label>
+                <label>Đặc sản liên kết (mã đường dẫn, cách nhau bởi dấu phẩy)
+                    <input th:field="*{linkedSpecialties}" maxlength="400"
+                           placeholder="Ví dụ vai-thieu, mi-chu, mat-ong">
+                    <small th:if="${specialtySuggestions != null && !specialtySuggestions.isEmpty()}">
+                        Gợi ý mã đặc sản:
+                        <th:block th:each="sp, stat : ${specialtySuggestions}"><code th:text="${sp.slug}"></code><th:block th:if="${!stat.last}">, </th:block></th:block>
+                    </small>
+                    <span class="workspace-field-error" th:errors="*{linkedSpecialties}"></span>
+                </label>
+                <label>Tên nguồn tham khảo
+                    <input th:field="*{sourceTitle}" maxlength="200"
+                           placeholder="Ví dụ Sở Văn hóa, Thể thao và Du lịch Bắc Ninh">
+                    <span class="workspace-field-error" th:errors="*{sourceTitle}"></span>
+                </label>
+                <label>Liên kết nguồn tham khảo (HTTPS)
+                    <input th:field="*{sourceUrl}" type="url" maxlength="500"
+                           placeholder="https://...">
+                    <span class="workspace-field-error" th:errors="*{sourceUrl}"></span>
+                </label>
+            </th:block>
+            <button class="site-button site-button-primary" type="submit">Lưu bản nháp</button>
+            <span data-upload-feedback role="status"></span>
+        </form>
+        <aside class="admin-card" th:if="${entry != null}" th:with="state=${entry.status.name()}">
+            <p class="workspace-badge" th:attr="data-status=${state}"
+               th:text="${state == 'PUBLISHED' ? 'Đã công bố' : (state == 'ARCHIVED' ? 'Đã lưu trữ' : 'Bản nháp')}"></p>
+            <h2>Nội dung đã lưu</h2>
+            <img class="editorial-admin-preview" th:src="@{${entry.adminImage()}}" th:alt="${entry.editable().imageAlt()}">
+            <p class="admin-prose" th:text="${entry.editable().summary()}"></p>
+            <th:block th:if="${isArticle}">
+                <p class="admin-hint" th:text="${entry.detailPath()}"></p>
+                <details>
+                    <summary>Xem văn bản đã lưu</summary>
+                    <div class="admin-prose" th:text="${entry.editable().body()}"></div>
+                </details>
+            </th:block>
+            <p class="admin-hint" th:if="${state == 'PUBLISHED' && entry.draft != null}">
+                Website vẫn hiển thị bản đã công bố. Công bố bản nháp để áp dụng các thay đổi.
+            </p>
+            <a class="text-link" th:if="${state == 'PUBLISHED'}"
+               th:href="@{${isArticle ? entry.detailPath() : editorial.publicPath()}}">Xem trang công khai <span aria-hidden="true">↗</span></a>
+            <div class="admin-publish">
+                <form method="post" th:if="${state != 'PUBLISHED' || entry.draft != null}"
+                      th:action="@{${editorial.adminPath() + '/' + entry.id + '/cong-bo'}}">
+                    <input type="hidden" name="revision" th:value="${entry.revision}">
+                    <button type="submit" class="site-button site-button-primary"
+                            th:text="${state == 'ARCHIVED' ? 'Công bố lại' : 'Công bố nội dung đã lưu'}"></button>
+                </form>
+                <details class="workspace-confirm" th:unless="${state == 'ARCHIVED'}">
+                    <summary th:text="${state == 'DRAFT' ? 'Lưu trữ bản nháp' : 'Ẩn và lưu trữ'}"></summary>
+                    <form method="post" th:action="@{${editorial.adminPath() + '/' + entry.id + '/luu-tru'}}">
+                        <input type="hidden" name="revision" th:value="${entry.revision}">
+                        <button class="site-button admin-secondary" type="submit">Xác nhận lưu trữ</button>
+                    </form>
+                </details>
+            </div>
+        </aside>
+    </div>
+</section>
+</body>
+</html>

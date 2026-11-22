@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Trang tạm thời gặp lỗi', 'Bạn có thể quay về trang chủ và thử lại sau.', '', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width detail-page">
+    <section class="reading-panel">
+        <h1>Trang tạm thời gặp lỗi</h1>
+        <p>Bạn có thể quay về trang chủ và thử lại sau.</p>
+        <a class="site-button site-button-primary" href="/" th:href="@{/}">Về trang chủ</a>
+    </section>
+</main>
+</body>
+</html>

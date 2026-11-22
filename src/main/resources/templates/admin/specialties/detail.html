@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Chi tiết đặc sản', 'specialties', ~{::section})}">
+<body>
+<section class="admin-section">
+    <div class="specialty-admin-heading">
+        <div>
+            <h1 th:text="${record.item.title}">Tên đặc sản</h1>
+            <p><span class="specialty-status" th:attr="data-state=${record.status.name()}" th:text="${record.statusLabel()}">Bản nháp</span>
+               <span th:if="${record.item.featured}"> · Đã chọn nổi bật</span></p>
+        </div>
+        <a class="text-link" th:href="@{/admin/dac-san}">Về danh sách</a>
+    </div>
+    <div class="admin-card specialty-admin-detail">
+        <figure class="specialty-admin-photo" th:if="${record.adminImagePath() != null}">
+            <img th:src="@{${record.adminImagePath()}}" th:alt="${record.item.title}" width="480" height="320">
+        </figure>
+        <div>
+            <dl class="specialty-admin-meta">
+                <div><dt>Đường dẫn</dt><dd th:text="${record.item.slug}">Slug</dd></div>
+                <div><dt>Nhóm</dt><dd th:text="${record.item.category.label()}">Trái cây</dd></div>
+                <div><dt>Nguồn gốc</dt><dd th:text="${record.item.origin}">Lục Ngạn</dd></div>
+                <div th:if="${profile.hasText(profile.certification())}">
+                    <dt>Chứng nhận / Danh hiệu</dt><dd th:text="${profile.certification()}"></dd>
+                </div>
+                <div th:if="${profile.hasText(profile.seasonWindow())}">
+                    <dt>Mùa vụ ngon nhất</dt><dd th:text="${profile.seasonWindow()}"></dd>
+                </div>
+                <div th:if="${profile.hasText(profile.harvestMonths())}">
+                    <dt>Các tháng thu hoạch</dt><dd th:text="${profile.harvestMonths()}"></dd>
+                </div>
+                <div th:if="${profile.hasText(profile.relatedDestinationSlug())}">
+                    <dt>Điểm đến liên kết</dt><dd th:text="${profile.relatedDestinationSlug()}"></dd>
+                </div>
+                <div><dt>Giá tham khảo</dt><dd th:text="${record.item.priceLabel()}">Đang cập nhật</dd></div>
+                <div><dt>Thứ tự</dt><dd th:text="${record.sortOrder}">20</dd></div>
+                <div><dt>Cập nhật (giờ Việt Nam)</dt><dd th:text="${record.updatedLabel()}">Thời gian</dd></div>
+            </dl>
+            <p class="admin-prose" th:text="${record.item.summary}">Mô tả ngắn</p>
+            <p class="admin-prose" th:text="${record.item.description}">Nội dung chi tiết</p>
+            <div class="admin-prose" th:if="${profile.hasText(profile.story())}">
+                <h3>Câu chuyện sản vật</h3>
+                <p th:each="paragraph : ${record.item.readingParagraphs()}" th:text="${paragraph}"></p>
+            </div>
+            <div class="admin-prose" th:if="${profile.hasText(profile.characteristics())}">
+                <h3>Đặc điểm nhận diện &amp; Cách chọn</h3>
+                <p th:text="${profile.characteristics()}"></p>
+            </div>
+            <div class="admin-prose" th:if="${!profile.steps().isEmpty()}">
+                <h3>Quy trình sản xuất / thu hoạch</h3>
+                <ol>
+                    <li th:each="step : ${profile.steps()}">
+                        <strong th:if="${step.hasTitle()}" th:text="${step.title() + ': '}"></strong>
+                        <span th:text="${step.detail()}"></span>
+                    </li>
+                </ol>
+            </div>
+            <div class="admin-prose" th:if="${profile.hasText(profile.culinaryUses())}">
+                <h3>Thưởng thức &amp; Chế biến</h3>
+                <p th:text="${profile.culinaryUses()}"></p>
+            </div>
+            <div class="admin-prose" th:if="${profile.hasText(profile.storageGuide())}">
+                <h3>Bảo quản &amp; Đóng gói</h3>
+                <p th:text="${profile.storageGuide()}"></p>
+            </div>
+            <div class="admin-actions">
+                <a class="text-link" th:if="${record.item.verifiedSource() != null}" th:href="${record.item.verifiedSource()}">Nguồn thông tin</a>
+                <a class="text-link" th:if="${record.item.hasReferencePrice()}" th:href="${record.item.verifiedPriceSource()}">Nguồn giá</a>
+            </div>
+        </div>
+    </div>
+    <div class="admin-actions specialty-detail-controls">
+        <a class="site-button admin-secondary" th:href="@{/admin/dac-san/{id}/sua(id=${record.id})}">Chỉnh sửa</a>
+        <a class="site-button admin-secondary" th:if="${record.status.name() == 'PUBLISHED'}"
+           th:href="@{/dac-san/{slug}(slug=${record.item.slug})}">Mở trang công khai <span aria-hidden="true">↗</span></a>
+        <form method="post" th:if="${record.status.name() == 'DRAFT'}"
+              th:action="@{/admin/dac-san/{id}/trang-thai(id=${record.id})}">
+            <input type="hidden" name="revision" th:value="${record.revision}">
+            <input type="hidden" name="status" value="PUBLISHED">
+            <button class="site-button site-button-primary" type="submit">Công bố</button>
+        </form>
+        <form method="post" th:if="${record.status.name() != 'DRAFT'}"
+              th:action="@{/admin/dac-san/{id}/trang-thai(id=${record.id})}">
+            <input type="hidden" name="revision" th:value="${record.revision}">
+            <input type="hidden" name="status" value="DRAFT">
+            <button class="site-button admin-secondary" type="submit"
+                    th:text="${record.status.name() == 'PUBLISHED' ? 'Ẩn về bản nháp' : 'Khôi phục bản nháp'}">Ẩn về bản nháp</button>
+        </form>
+        <form method="post" th:if="${record.status.name() != 'ARCHIVED'}"
+              th:action="@{/admin/dac-san/{id}/trang-thai(id=${record.id})}"
+              onsubmit="return confirm('Lưu trữ đặc sản này và ẩn khỏi trang khách?')">
+            <input type="hidden" name="revision" th:value="${record.revision}">
+            <input type="hidden" name="status" value="ARCHIVED">
+            <button class="site-button admin-secondary" type="submit">Lưu trữ</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>

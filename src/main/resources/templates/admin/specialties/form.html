@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Chỉnh sửa đặc sản', 'specialties-form', ~{::section})}">
+<body>
+<section class="admin-section">
+    <div class="specialty-admin-heading">
+        <h1 th:text="${record == null ? 'Thêm đặc sản' : 'Chỉnh sửa đặc sản'}">Chỉnh sửa đặc sản</h1>
+        <a class="text-link" th:href="${record == null} ? @{/admin/dac-san} : @{/admin/dac-san/{id}(id=${record.id})}">Quay lại</a>
+    </div>
+    <p class="admin-alert" th:unless="${richProfileAvailable}">
+        Để lưu các trường hồ sơ chuyên sâu (câu chuyện, mùa vụ, quy trình, nhóm mới), hãy chạy thêm script
+        <code>database/17_rich_specialties.sql</code> trên SQL Server.
+    </p>
+    <form method="post" enctype="multipart/form-data" class="admin-form specialty-admin-form" data-admin-upload
+          th:action="${record == null} ? @{/admin/dac-san/moi} : @{/admin/dac-san/{id}/sua(id=${record.id})}"
+          th:object="${form}">
+        <input type="hidden" name="revision" th:if="${record != null}" th:value="${record.revision}">
+        <p th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" class="admin-alert admin-error" role="alert"></p>
+
+        <div class="admin-card admin-form">
+            <h2>Thông tin cơ bản</h2>
+            <label>Tên đặc sản<input th:field="*{title}" maxlength="180" required>
+                <span class="specialty-form-error" th:errors="*{title}"></span></label>
+            <div class="admin-form-columns">
+                <label>Đường dẫn (slug)
+                    <input th:field="*{slug}" maxlength="100" th:readonly="${record != null}"
+                           placeholder="Có thể để trống khi tạo mới">
+                    <small th:if="${record == null}">Để trống để tạo đường dẫn từ tên.</small>
+                    <span class="specialty-form-error" th:errors="*{slug}"></span>
+                </label>
+                <label>Nhóm đặc sản
+                    <select th:field="*{category}" required>
+                        <option value="">Chọn nhóm</option>
+                        <option th:each="group : ${categories}" th:value="${group.name()}" th:text="${group.label()}">Trái cây</option>
+                    </select>
+                    <span class="specialty-form-error" th:errors="*{category}"></span>
+                </label>
+            </div>
+            <label>Vùng sản xuất / Nguồn gốc<input th:field="*{origin}" maxlength="220" required>
+                <span class="specialty-form-error" th:errors="*{origin}"></span></label>
+            <label>Mô tả ngắn<textarea th:field="*{summary}" maxlength="400" rows="2" required></textarea>
+                <span class="specialty-form-error" th:errors="*{summary}"></span></label>
+            <label>Lưu ý chung cho du khách<textarea th:field="*{description}" maxlength="2000" rows="4" required></textarea>
+                <span class="specialty-form-error" th:errors="*{description}"></span></label>
+            <label>URL nguồn thông tin<input type="url" th:field="*{sourceUrl}" maxlength="1500" placeholder="https://">
+                <span class="specialty-form-error" th:errors="*{sourceUrl}"></span></label>
+        </div>
+
+        <div class="admin-card admin-form">
+            <h2>Hồ sơ quảng bá chuyên sâu</h2>
+            <p class="admin-hint">Những mục để trống sẽ tự động ẩn trên trang chi tiết của du khách.</p>
+            <div class="admin-form-columns">
+                <label>Chứng nhận / Danh hiệu
+                    <input th:field="*{certification}" maxlength="240" placeholder="Ví dụ: Chỉ dẫn địa lý · VietGAP · OCOP 4 sao">
+                    <small>Dùng dấu chấm giữa (·) hoặc chấm phẩy (;) để tách nhiều nhãn.</small>
+                    <span class="specialty-form-error" th:errors="*{certification}"></span>
+                </label>
+                <label>Mùa vụ ngon nhất
+                    <input th:field="*{seasonWindow}" maxlength="160" placeholder="Ví dụ: Tháng 6 – Tháng 7 (Chính vụ)">
+                    <span class="specialty-form-error" th:errors="*{seasonWindow}"></span>
+                </label>
+            </div>
+            <div class="admin-form-columns">
+                <label>Các tháng thu hoạch (1–12)
+                    <input th:field="*{harvestMonths}" maxlength="32" placeholder="Ví dụ: 6,7 hoặc 10,11,12,1">
+                    <small>Nhập số tháng từ 1 đến 12, ngăn cách bằng dấu phẩy.</small>
+                    <span class="specialty-form-error" th:errors="*{harvestMonths}"></span>
+                </label>
+                <label>Slug điểm đến / làng nghề gắn liền
+                    <input th:field="*{relatedDestinationSlug}" maxlength="100" list="destination-slugs"
+                           placeholder="Ví dụ: vuon-vai-luc-ngan">
+                    <datalist id="destination-slugs">
+                        <option th:each="place : ${destinationReferences}" th:value="${place.slug}" th:text="${place.title}"></option>
+                    </datalist>
+                    <span class="specialty-form-error" th:errors="*{relatedDestinationSlug}"></span>
+                </label>
+            </div>
+            <label>Câu chuyện sản vật &amp; Thổ nhưỡng
+                <textarea th:field="*{story}" maxlength="2500" rows="7" aria-describedby="specialty-story-help"
+                          placeholder="Giới thiệu lịch sử, thổ nhưỡng, nét độc đáo của đặc sản Lục Ngạn..."></textarea>
+                <small id="specialty-story-help">Đoạn đầu xuất hiện ở mục Đọc nhanh. Để một dòng trống giữa hai đoạn. Trang Chi tiết sản phẩm hiển thị toàn bộ bài.</small>
+                <span class="specialty-form-error" th:errors="*{story}"></span>
+            </label>
+            <label>Đặc điểm nhận diện &amp; Bí quyết chọn mua
+                <textarea th:field="*{characteristics}" maxlength="1500" rows="3"
+                          placeholder="Màu sắc, hương vị, cách nhận biết sản phẩm đạt chuẩn..."></textarea>
+                <span class="specialty-form-error" th:errors="*{characteristics}"></span>
+            </label>
+            <label>Quy trình làm nghề / thu hoạch (mỗi bước một dòng)
+                <textarea th:field="*{processSteps}" maxlength="1500" rows="4"
+                          placeholder="Ví dụ:&#10;Chọn gạo: Chọn gạo Bao Thai Hồng già vụ.&#10;Phơi nắng đồi: Phơi bánh dưới nắng nhẹ để sợi dẻo dai."></textarea>
+                <small>Gợi ý định dạng từng dòng: <code>Tên bước: Mô tả ngắn</code>.</small>
+                <span class="specialty-form-error" th:errors="*{processSteps}"></span>
+            </label>
+            <div class="admin-form-columns">
+                <label>Thưởng thức &amp; Chế biến món ngon
+                    <textarea th:field="*{culinaryUses}" maxlength="1500" rows="3"
+                              placeholder="Ăn tươi, pha chế hoặc nấu các món đặc trưng..."></textarea>
+                    <span class="specialty-form-error" th:errors="*{culinaryUses}"></span>
+                </label>
+                <label>Bảo quản &amp; Đóng gói mang về
+                    <textarea th:field="*{storageGuide}" maxlength="1500" rows="3"
+                              placeholder="Cách đóng gói đi xa và bảo quản giữ trọn hương vị..."></textarea>
+                    <span class="specialty-form-error" th:errors="*{storageGuide}"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="admin-card admin-form">
+            <h2>Ảnh đại diện và hiển thị</h2>
+            <figure class="specialty-admin-photo" th:if="${record != null && record.adminImagePath() != null}">
+                <img th:src="@{${record.adminImagePath()}}" th:alt="${record.item.title}" width="480" height="320">
+            </figure>
+            <label>Ảnh JPEG hoặc PNG<input type="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></label>
+            <label class="admin-checkbox" th:if="${record != null && record.adminImagePath() != null}">
+                <input type="checkbox" name="removeImage" value="true" th:checked="${removeImage}"> Gỡ ảnh hiện tại
+            </label>
+            <label>Thứ tự hiển thị<input type="number" min="0" th:field="*{sortOrder}" required>
+                <span class="specialty-form-error" th:errors="*{sortOrder}"></span></label>
+            <label class="admin-checkbox"><input type="checkbox" th:field="*{featured}"> Nổi bật trên trang chủ sau khi công bố</label>
+        </div>
+
+        <div class="admin-card admin-form">
+            <h2>Giá tham khảo (phụ trợ)</h2>
+            <p class="admin-hint">Để trống giá khi đang chờ cập nhật. Khi có giá, nhập số tiền, đơn vị và nguồn giá.</p>
+            <div class="admin-form-columns">
+                <label>Giá (VND)<input th:field="*{referencePrice}" inputmode="numeric" maxlength="12">
+                    <span class="specialty-form-error" th:errors="*{referencePrice}"></span></label>
+                <label>Đơn vị<input th:field="*{priceUnit}" maxlength="32" placeholder="kg, gói">
+                    <span class="specialty-form-error" th:errors="*{priceUnit}"></span></label>
+            </div>
+            <label>URL nguồn giá<input type="url" th:field="*{priceSourceUrl}" maxlength="1500" placeholder="https://">
+                <span class="specialty-form-error" th:errors="*{priceSourceUrl}"></span></label>
+        </div>
+
+        <button type="submit" class="site-button site-button-primary"
+                th:text="${record == null ? 'Lưu bản nháp' : 'Lưu thay đổi'}">Lưu bản nháp</button>
+        <p class="admin-hint" data-upload-feedback role="status"></p>
+    </form>
+</section>
+</body>
+</html>

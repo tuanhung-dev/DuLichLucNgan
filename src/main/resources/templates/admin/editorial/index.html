@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell(${editorial.label()}, ${isArticle ? 'articles-admin' : 'gallery-admin'}, ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1 th:text="${editorial.label()}">Bài viết</h1>
+        <div class="admin-actions">
+            <a th:if="${isArticle}" class="site-button admin-secondary" th:href="@{/admin/bai-viet/chuyen-de}">6 trang thông tin chuyên đề</a>
+            <a th:if="${ready}" class="site-button site-button-primary" th:href="@{${editorial.adminPath() + '/moi'}}"
+               th:text="${isArticle ? 'Thêm bài viết' : 'Thêm ảnh'}"></a>
+        </div>
+    </header>
+    <p class="admin-card" th:unless="${ready}">
+        Chạy <code>database/14_editorial_content.sql</code> và khởi động với profile <code>sqlserver</code>.
+    </p>
+    <th:block th:if="${ready}">
+        <form class="admin-card admin-form" role="search" method="get" th:action="@{${editorial.adminPath()}}">
+            <div class="admin-form-columns">
+                <label>Từ khóa<input type="search" name="q" maxlength="120" th:value="${query}"></label>
+                <label>Trạng thái
+                    <select name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="DRAFT" th:selected="${status?.name() == 'DRAFT'}">Bản nháp</option>
+                        <option value="PUBLISHED" th:selected="${status?.name() == 'PUBLISHED'}">Đã công bố</option>
+                        <option value="ARCHIVED" th:selected="${status?.name() == 'ARCHIVED'}">Đã lưu trữ</option>
+                    </select>
+                </label>
+            </div>
+            <button class="site-button admin-secondary" type="submit">Lọc danh sách</button>
+        </form>
+        <p class="admin-card admin-empty" th:if="${result.totalItems == 0}">Chưa có nội dung phù hợp.</p>
+        <div class="admin-card admin-records" th:if="${result.totalItems > 0}">
+            <div class="workspace-table-wrap" tabindex="0" role="region" th:aria-label="${editorial.label()}">
+                <table class="workspace-table" th:aria-label="${editorial.label()}">
+                    <thead><tr><th scope="col">Tiêu đề</th><th scope="col">Chủ đề</th><th scope="col">Trạng thái</th><th scope="col">Cập nhật</th></tr></thead>
+                    <tbody>
+                    <tr th:each="entry : ${result.items}" th:with="state=${entry.status.name()}">
+                        <td><a class="text-link" th:href="@{${editorial.adminPath() + '/' + entry.id}}"
+                               th:text="${entry.editable().title()}">Tiêu đề</a>
+                            <small th:if="${state == 'PUBLISHED' && entry.content.featured}">Nổi bật trên trang chủ</small>
+                        </td>
+                        <td th:text="${entry.editable().topic().label()}"></td>
+                        <td>
+                            <span class="workspace-badge" th:attr="data-status=${state}"
+                                  th:text="${state == 'PUBLISHED' ? 'Đã công bố' : (state == 'ARCHIVED' ? 'Đã lưu trữ' : 'Bản nháp')}"></span>
+                            <small th:if="${entry.draft != null && state == 'PUBLISHED'}">Có bản nháp mới</small>
+                        </td>
+                        <td th:text="${entry.updatedDate()}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <nav class="admin-actions admin-records" aria-label="Phân trang" th:if="${result.totalPages > 1}">
+            <div class="admin-actions">
+                <a class="site-button admin-secondary" th:if="${result.number > 1}"
+                   th:href="@{${editorial.adminPath()}(q=${query}, status=${status?.name()}, page=${result.number - 1})}">Trang trước</a>
+                <span th:text="${'Trang ' + result.number + ' / ' + result.totalPages}"></span>
+                <a class="site-button admin-secondary" th:if="${result.number < result.totalPages}"
+                   th:href="@{${editorial.adminPath()}(q=${query}, status=${status?.name()}, page=${result.number + 1})}">Trang sau</a>
+            </div>
+        </nav>
+    </th:block>
+</section>
+</body>
+</html>

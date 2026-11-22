@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Quản trị đặc sản', 'specialties', ~{::section})}">
+<body>
+<section class="admin-section">
+    <div class="specialty-admin-heading">
+        <div><h1>Quản trị đặc sản</h1><p th:text="${results.totalItems} + ' mục phù hợp'">4 mục phù hợp</p></div>
+        <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/admin/dac-san/chuyen-de}">6 trang thông tin chuyên đề</a>
+            <a class="site-button site-button-primary" th:href="@{/admin/dac-san/moi}">Thêm đặc sản</a>
+        </div>
+    </div>
+    <form method="get" th:action="@{/admin/dac-san}" class="admin-card specialty-admin-filter">
+        <label>Tìm theo tên hoặc nguồn gốc<input type="search" name="q" th:value="${query}" maxlength="100" placeholder="Ví dụ: mi chu"></label>
+        <label>Trạng thái
+            <select name="status">
+                <option value="">Tất cả trạng thái</option>
+                <option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Bản nháp</option>
+                <option value="PUBLISHED" th:selected="${selectedStatus == 'PUBLISHED'}">Đã công bố</option>
+                <option value="ARCHIVED" th:selected="${selectedStatus == 'ARCHIVED'}">Đã lưu trữ</option>
+            </select>
+        </label>
+        <button class="site-button admin-secondary" type="submit">Lọc danh sách</button>
+        <a class="text-link" th:if="${!query.isEmpty() || !selectedStatus.isEmpty()}" th:href="@{/admin/dac-san}">Xóa bộ lọc</a>
+    </form>
+    <p class="admin-empty" th:if="${results.items.isEmpty()}">Chưa có đặc sản phù hợp.</p>
+    <div class="admin-card specialty-admin-table-wrap" tabindex="0" role="region" aria-label="Đặc sản" th:unless="${results.items.isEmpty()}">
+        <table class="specialty-admin-table">
+            <thead><tr><th scope="col">Đặc sản</th><th scope="col">Nhóm</th><th scope="col">Trạng thái</th><th scope="col">Cập nhật</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+            <tr th:each="record : ${results.items}">
+                <td>
+                    <a class="text-link" th:href="@{/admin/dac-san/{id}(id=${record.id})}" th:text="${record.item.title}">Tên đặc sản</a>
+                    <small th:if="${record.status.name() == 'PUBLISHED' && record.item.featured}">Nổi bật trên trang chủ</small>
+                    <small th:if="${record.status.name() != 'PUBLISHED' && record.item.featured}">Đã chọn nổi bật</small>
+                </td>
+                <td th:text="${record.item.category.label()}">Trái cây</td>
+                <td><span class="specialty-status" th:attr="data-state=${record.status.name()}" th:text="${record.statusLabel()}">Đã công bố</span></td>
+                <td th:text="${record.updatedLabel()}">Thời gian</td>
+                <td><a class="text-link" th:href="@{/admin/dac-san/{id}/sua(id=${record.id})}">Sửa</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="admin-filters specialty-admin-pagination" th:if="${results.totalPages > 1}" aria-label="Phân trang đặc sản">
+        <a th:if="${results.number > 1}" th:href="@{/admin/dac-san(q=${query},status=${selectedStatus},trang=${results.number - 1})}">Trang trước</a>
+        <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1</span>
+        <a th:if="${results.number < results.totalPages}" th:href="@{/admin/dac-san(q=${query},status=${selectedStatus},trang=${results.number + 1})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>

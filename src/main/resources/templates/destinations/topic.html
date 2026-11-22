@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${topicPage.title}, ${topicPage.subtitle}, 'destinations', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width destination-page destination-topic-page" tabindex="-1">
+    <nav class="breadcrumb-nav destination-breadcrumb" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <a href="/dia-diem" th:href="@{/dia-diem}">Địa điểm</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${topicPage.title}">Chuyên đề địa điểm</span>
+    </nav>
+
+    <header class="destination-hero destination-topic-hero" aria-labelledby="topic-title">
+        <div class="destination-hero-copy">
+            <span class="destination-eyebrow" th:text="${topicPage.eyebrow}">Chuyên đề địa điểm</span>
+            <h1 id="topic-title" th:text="${topicPage.title}">Tiêu đề trang thông tin</h1>
+            <p th:text="${topicPage.subtitle}">Mô tả dẫn nhập trang thông tin địa điểm.</p>
+            <div class="destination-hero-actions">
+                <a class="site-button site-button-primary" href="#phan-tich-chi-tiet">
+                    Đọc nội dung chi tiết <span aria-hidden="true">↓</span>
+                </a>
+                <a class="site-button destination-hero-outline" th:href="@{/dia-diem}">
+                    <span aria-hidden="true">←</span> Quay lại trang Địa điểm
+                </a>
+            </div>
+        </div>
+        <figure>
+            <img th:src="@{${topicPage.coverPath()}}" th:alt="${topicPage.coverAlt}"
+                 width="1536" height="1024" fetchpriority="high">
+            <figcaption class="destination-image-credit" th:text="${topicPage.coverAlt}">Ảnh minh họa địa điểm Lục Ngạn</figcaption>
+        </figure>
+    </header>
+
+    <nav class="destination-topic-pills" aria-label="Tất cả các trang thông tin địa điểm" th:if="${!allTopics.isEmpty()}">
+        <a th:each="item : ${allTopics}"
+           th:href="@{/dia-diem/chuyen-de/{slug}(slug=${item.slug})}"
+           th:text="${item.topicInfo().isPresent() ? item.topicInfo().get().label() : item.title}"
+           th:attr="aria-current=${item.slug == topicPage.slug ? 'page' : null}">
+            Chuyên đề
+        </a>
+    </nav>
+
+    <section class="destination-facts" aria-label="Thông số nhanh chuyên đề"
+             th:if="${!topicPage.factItems().isEmpty()}">
+        <dl class="destination-facts-grid">
+            <div th:each="fact : ${topicPage.factItems()}">
+                <dt th:if="${fact.hasLabel()}" th:text="${fact.label}">Mục</dt>
+                <dd th:text="${fact.detail}">Giá trị</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="destination-topic-banner" aria-label="Tọa độ và bản đồ chuyên đề">
+        <div class="destination-topic-banner-icon" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></div>
+        <div class="destination-topic-banner-body">
+            <p class="destination-topic-banner-title">
+                <span th:if="${topicMapPointsCount > 0}"
+                      th:text="${topicMapPointsCount + ' điểm đến trong chuyên đề này đã có ghim tọa độ'}">Điểm đến có tọa độ</span>
+                <span th:if="${topicMapPointsCount == 0}">Khám phá vị trí và cung đường quanh Lục Ngạn</span>
+                <span class="destination-topic-banner-state">Bản đồ tương tác</span>
+            </p>
+            <p>Xem ghim vị trí trực tiếp bên dưới hoặc mở bản đồ toàn vùng Lục Ngạn để đối chiếu khoảng cách giữa các điểm dừng.</p>
+        </div>
+        <a class="site-button destination-outline-btn"
+           th:href="${topicMapPointsCount > 0 ? '#ban-do-chuyen-de' : '/dia-diem#ban-do-kham-pha'}">
+            <span th:text="${topicMapPointsCount > 0 ? 'Xem bản đồ chuyên đề' : 'Mở bản đồ toàn vùng'}">Xem bản đồ</span>
+            <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    <section id="phan-tich-chi-tiet" class="destination-section destination-deep-dive" aria-labelledby="deep-dive-heading">
+        <div class="destination-deep-dive-card reading-column">
+            <div class="destination-results-heading destination-deep-dive-head">
+                <div>
+                    <h2 id="deep-dive-heading" th:text="${topicPage.deepDiveTitle}">Phân tích chuyên sâu</h2>
+                </div>
+            </div>
+            <div class="destination-deep-dive-prose">
+                <p th:each="paragraph : ${topicPage.deepDiveParagraphs()}" th:text="${paragraph}"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="dia-diem-lien-quan" class="destination-section" aria-labelledby="topic-destinations-heading"
+             th:if="${!linkedDestinations.isEmpty()}">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="topic-destinations-heading">Địa điểm gắn với chuyên đề này</h2>
+                <p>Chọn một điểm trên bản đồ hoặc mở hồ sơ chi tiết để xem khung giờ đẹp, đường đi và hình ảnh thực tế.</p>
+            </div>
+            <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>
+        </div>
+
+        <section id="ban-do-chuyen-de" class="destination-explorer"
+                 th:if="${topicMapPointsCount > 0}"
+                 data-destination-map data-mode="overview"
+                 data-pins-id="topic-map-pins" data-preview-id="topic-map-preview"
+                 aria-label="Bản đồ các địa điểm trong chuyên đề">
+            <div class="destination-explorer-grid">
+                <div class="destination-map-stage">
+                    <div class="destination-map-canvas" data-map-canvas aria-label="Bản đồ tương tác các địa điểm thuộc chuyên đề"></div>
+                    <div class="destination-map-quicklist" aria-label="Chọn nhanh điểm trong chuyên đề">
+                        <a class="destination-map-chip" th:href="@{/dia-diem/{slug}(slug=${place.slug})}"
+                                th:each="place : ${linkedDestinations}"
+                                th:if="${place.content.effectiveProfile().hasCoordinates()}"
+                                th:attr="data-map-select=${place.slug},data-category=${place.content.category.code()}"
+                                th:text="${place.content.title}">Hồ Khuôn Thần</a>
+                    </div>
+                </div>
+                <aside id="topic-map-preview" class="destination-map-preview" aria-live="polite"></aside>
+            </div>
+            <script type="application/json" id="topic-map-pins" th:utext="${topicMapPinsJson}">[]</script>
+        </section>
+
+        <div class="destination-grid">
+            <th:block th:each="place : ${linkedDestinations}">
+                <article th:replace="~{destinations/card :: card(${place})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section id="bang-kiem" class="destination-section destination-checklist-section" aria-labelledby="checklist-heading"
+             th:if="${!topicPage.checklistEntries().isEmpty()}">
+        <div class="destination-checklist-box">
+            <h2 id="checklist-heading" th:text="${topicPage.checklistTitle}">Lưu ý thực hành</h2>
+            <ol class="destination-checklist-cards">
+                <li th:each="item : ${topicPage.checklistEntries()}">
+                    <h3 th:if="${item.hasLabel()}" th:text="${item.label}">Bước</h3>
+                    <p th:text="${item.detail}">Mô tả chi tiết</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="dac-san-lien-quan" class="destination-section" aria-labelledby="topic-specialties-heading"
+             th:if="${!linkedSpecialties.isEmpty()}">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="topic-specialties-heading">Đặc sản Lục Ngạn gắn với cung đường này</h2>
+                <p>Tìm hiểu câu chuyện sản vật, mùa thu hoạch và cách bảo quản làm quà tại các điểm dừng.</p>
+            </div>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="specialty-catalog">
+            <th:block th:each="product : ${linkedSpecialties}">
+                <article th:replace="~{specialties/card :: card(${product})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section id="bai-viet-lien-quan" class="destination-section" aria-labelledby="topic-articles-heading"
+             th:if="${!linkedArticles.isEmpty()}">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="topic-articles-heading">Bài viết &amp; cẩm nang liên quan</h2>
+                <p>Gợi ý lộ trình tự đi, ghi chép mùa vụ và kinh nghiệm chuẩn bị trước chuyến thăm.</p>
+            </div>
+            <a class="text-link" th:href="@{/bai-viet}">Xem toàn bộ Cẩm nang <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${linkedArticles}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section id="nguon-tham-khao" class="destination-section destination-topic-sources" aria-labelledby="topic-sources-heading"
+             th:if="${!sources.isEmpty()}">
+        <div class="destination-sources-card">
+            <h2 id="topic-sources-heading"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Nguồn tư liệu &amp; hồ sơ tham khảo</h2>
+            <ul>
+                <li th:each="source : ${sources}">
+                    <a class="text-link" th:href="${source.url}" th:text="${source.label}" target="_blank" rel="noopener noreferrer">Nguồn tham khảo</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <nav class="destination-topic-pager" aria-label="Chuyển giữa các trang thông tin địa điểm">
+        <a class="destination-pager-card" th:if="${prevTopic != null}"
+           th:href="@{/dia-diem/chuyen-de/{slug}(slug=${prevTopic.slug})}">
+            <span class="destination-pager-dir">← Chuyên đề trước</span>
+            <strong th:text="${prevTopic.title}">Tiêu đề trước</strong>
+        </a>
+        <a class="destination-pager-card destination-pager-hub" th:href="@{/dia-diem}">
+            <span class="destination-pager-dir">Tổng quan</span>
+            <strong>Quay lại trang Địa điểm</strong>
+        </a>
+        <a class="destination-pager-card destination-pager-next" th:if="${nextTopic != null}"
+           th:href="@{/dia-diem/chuyen-de/{slug}(slug=${nextTopic.slug})}">
+            <span class="destination-pager-dir">Chuyên đề tiếp theo →</span>
+            <strong th:text="${nextTopic.title}">Tiêu đề sau</strong>
+        </a>
+    </nav>
+</main>
+</body>
+</html>

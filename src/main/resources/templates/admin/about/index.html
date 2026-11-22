@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Quản trị giới thiệu', 'about', ~{::section})}">
+<body>
+<section class="admin-section">
+    <h1>Quản trị giới thiệu</h1>
+    <div class="admin-card" th:unless="${ready}">
+        <p>Chạy <code>database/07_season_editor.sql</code> để tạo bảng nháp, rồi chạy ứng dụng với profile <code>sqlserver</code>.</p>
+    </div>
+    <th:block th:if="${ready}">
+        <nav class="admin-filters" aria-label="Chọn mục giới thiệu">
+            <a th:each="entry : ${sections}"
+               th:href="@{/admin/gioi-thieu(muc=${entry.name()})}"
+               th:attr="aria-current=${entry == section ? 'page' : null}"
+               th:text="${entry.label()}">Giới thiệu mở đầu</a>
+        </nav>
+        <div class="admin-content-grid">
+            <div class="admin-card">
+                <h2>Bản đang hiển thị</h2>
+                <div th:if="${published != null}">
+                    <h3 th:text="${published.title}">Tiêu đề</h3>
+                    <p class="admin-prose" th:text="${published.description}">Nội dung công khai</p>
+                </div>
+                <p th:if="${published == null}">Mục này chưa được công bố.</p>
+            </div>
+            <div class="admin-card">
+                <h2>Chỉnh sửa nội dung</h2>
+                <form method="post" class="admin-form"
+                      th:action="@{/admin/gioi-thieu/{section}/nhap(section=${section.name()})}">
+                    <label>Tiêu đề<input name="title" maxlength="160" required
+                           th:value="${draftTitle != null ? draftTitle : copy.title}"></label>
+                    <label>Nội dung<textarea name="description" maxlength="800" rows="6" required
+                           th:text="${draftDescription != null ? draftDescription : copy.description}"></textarea></label>
+                    <button class="site-button admin-secondary" type="submit">Lưu bản nháp</button>
+                </form>
+                <form method="post" th:if="${hasDraft}" class="admin-publish"
+                      th:action="@{/admin/gioi-thieu/{section}/cong-bo(section=${section.name()})}">
+                    <button class="site-button site-button-primary" type="submit">Công bố bản nháp đã lưu</button>
+                </form>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>

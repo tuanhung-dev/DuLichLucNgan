@@ -1,0 +1,188 @@
+.landing-gallery {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: clamp(.85rem, 1.9vw, 1.4rem);
+}
+
+/* Phase 3.2: Three.js WebGL 3D Cylindrical Helix Gallery Stage (from ThreeUI Gallery.tsx) */
+.threeui-gallery-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(19rem, 36vw, 25rem);
+    margin-block: 1rem 1.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: #f3efe4;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 254, 251, 0.72) 0%, rgba(242, 236, 224, 0.35) 68%, transparent 100%),
+        radial-gradient(rgba(35, 68, 51, 0.13) 1px, transparent 1px);
+    background-size: 100% 100%, 26px 26px;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 28px rgba(27, 46, 31, 0.07);
+}
+.threeui-gallery-stage--wide {
+    height: clamp(20rem, 38vw, 27rem);
+    margin-block: .5rem 1.75rem;
+}
+.threeui-gallery-stage.is-dragging {
+    cursor: grabbing;
+}
+.threeui-gallery-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.threeui-gallery-overlay {
+    position: absolute;
+    inset: auto 1rem .85rem 1rem;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    pointer-events: none;
+}
+.threeui-gallery-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .34rem .78rem;
+    border-radius: 999px;
+    background: rgba(26, 51, 38, 0.86);
+    color: #fbf8f1;
+    font-size: .8rem;
+    font-weight: 650;
+    letter-spacing: .01em;
+    box-shadow: 0 4px 12px rgba(26, 51, 38, 0.18);
+}
+.threeui-gallery-tip {
+    padding: .28rem .68rem;
+    border-radius: 999px;
+    background: rgba(255, 254, 251, 0.86);
+    border: 1px solid rgba(210, 198, 176, 0.8);
+    color: var(--leaf-deep);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.landing-gallery figure, .landing-lightbox figure { margin: 0; }
+
+.landing-gallery-tile {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    background: var(--paper-strong);
+}
+
+.landing-gallery img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 350ms var(--ease);
+}
+
+.landing-gallery-tile:hover img { transform: scale(1.045); }
+
+.landing-gallery figcaption { margin-top: .45rem; color: var(--muted); font-size: .88rem; }
+
+.landing-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-width: min(94vw, 62rem);
+    max-height: 94vh;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+}
+
+.landing-lightbox::backdrop {
+    background: rgba(16, 28, 22, .85);
+    backdrop-filter: blur(5px);
+}
+
+.landing-lightbox img {
+    display: block; width: auto; max-width: 100%; max-height: 72vh;
+    margin-inline: auto; object-fit: contain; border-radius: var(--radius-sm);
+}
+
+.landing-lightbox figcaption {
+    overflow-wrap: anywhere; margin-top: .65rem; text-align: center; font-size: .95rem; color: var(--muted);
+}
+
+.landing-lightbox .gallery-close {
+    position: absolute;
+    top: 1.15rem;
+    right: 1.15rem;
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 50%;
+    background: var(--leaf);
+    color: #fff;
+    font-size: 1.55rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--ease), transform var(--ease);
+}
+
+.landing-lightbox .gallery-close:hover {
+    background: var(--red);
+    transform: scale(1.06);
+}
+
+.gallery-controls {
+    display: flex; justify-content: center; align-items: center; gap: .9rem;
+    margin-top: .75rem; color: var(--muted); font-size: .92rem;
+}
+.gallery-controls[hidden] { display: none; }
+.gallery-controls button {
+    min-width: 2.75rem; min-height: 2.75rem; border-radius: var(--radius-sm);
+    border: 1px solid #bcc9bf; color: var(--leaf); background: var(--surface);
+    font-size: 1.25rem; line-height: 1; cursor: pointer;
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+}
+.gallery-controls button:hover:not([aria-disabled="true"]) {
+    background: var(--leaf-soft);
+    border-color: var(--leaf);
+}
+.gallery-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
+
+@media (max-width: 760px) {
+    .landing-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .landing-gallery figure:first-child { grid-column: 1 / -1; }
+    .landing-gallery figure:first-child img { aspect-ratio: 2 / 1; }
+    .landing-gallery img { transition: none; }
+}
+
+/* Native dialog supplies focus containment and Escape support. */
+.landing-lightbox { width: min(94vw, 65rem); background: #172b20; color: var(--paper); border: 0; }
+.landing-lightbox img { max-height: min(73dvh, 48rem); }
+.landing-lightbox figcaption, .landing-lightbox .gallery-controls { color: var(--paper); }
+.landing-lightbox .gallery-close { min-height: 2.8rem; min-width: 2.8rem; z-index: 1; }
+.landing-lightbox :focus-visible { outline-color: #ffde91; }
+@keyframes album-open { from { opacity: .6; transform: translateY(4px); } }
+@keyframes album-close { to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+    .landing-lightbox[open] { animation: album-open 180ms ease-out; }
+    .landing-lightbox.is-closing, .landing-lightbox.is-closing::backdrop { animation: album-close 140ms ease-in forwards; }
+}
+@media (max-width: 38rem) {
+    .landing-lightbox { width: 96vw; max-width: 96vw; padding: .55rem; }
+    .landing-lightbox figure { margin-top: 2.9rem; }
+    .landing-lightbox .gallery-close { top: .3rem; right: .55rem; }
+    .landing-lightbox img { max-height: 62dvh; }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${about.hero.title}, ${about.hero.description}, 'about', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width about-page" tabindex="-1">
+    <nav class="breadcrumb-nav about-breadcrumb" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a>
+        <span aria-hidden="true">/</span><span aria-current="page">Giới thiệu</span>
+    </nav>
+
+    <header class="about-cover">
+        <figure class="about-cover-photo">
+            <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
+                 alt="Minh họa thung lũng cây ăn quả và làng nhỏ giữa đồi xanh" width="1536" height="864"
+                 fetchpriority="high">
+            <figcaption>Ảnh minh họa vùng đồi và vườn cây</figcaption>
+        </figure>
+        <div class="about-cover-copy">
+            <h1 th:text="${about.hero.title}">Du lịch Lục Ngạn</h1>
+            <p th:text="${about.hero.description}">Tìm hiểu vùng đất Lục Ngạn qua mùa vải và đặc sản địa phương.</p>
+            <a class="site-button about-cover-action" href="#cau-chuyen-luc-ngan"
+               th:unless="${about.stories.isEmpty()}">
+                Khám phá vùng đất <span aria-hidden="true">↓</span>
+            </a>
+            <a class="site-button about-cover-action" href="#ghe-luc-ngan"
+               th:if="${about.stories.isEmpty() && (about.showSeason || about.showSpecialties)}">
+                Lên kế hoạch ghé thăm <span aria-hidden="true">↓</span>
+            </a>
+        </div>
+    </header>
+
+    <nav id="cau-chuyen-luc-ngan" class="about-topics" aria-label="Nội dung giới thiệu"
+         th:unless="${about.stories.isEmpty()}">
+        <a th:each="story : ${about.stories}" th:href="${'#' + story.section.anchor()}">
+            <span th:text="${story.section.label()}">Vùng đất và cảnh quan</span>
+            <span aria-hidden="true">↓</span>
+        </a>
+    </nav>
+
+    <div class="about-stories" th:unless="${about.stories.isEmpty()}">
+        <section class="about-story" th:each="story : ${about.stories}" th:id="${story.section.anchor()}"
+                 th:attr="aria-labelledby=${story.section.anchor() + '-title'}">
+            <figure class="about-story-photo" data-story-image>
+                <img th:src="@{${story.section.imagePath()}}" th:alt="${story.section.imageAlt()}"
+                     width="1440" height="960" loading="lazy">
+                <figcaption th:text="${story.section.caption()}">Ảnh minh họa</figcaption>
+            </figure>
+            <div class="about-story-copy">
+                <p class="about-story-topic" th:text="${story.section.label()}">Vùng đất và cảnh quan</p>
+                <h2 data-article-heading th:id="${story.section.anchor() + '-title'}" th:text="${story.copy.title}">Giữa đồi vườn và mặt hồ</h2>
+                <p class="about-story-description" th:text="${story.copy.description}">Cảnh quan vùng Lục Ngạn.</p>
+                <a class="text-link" th:href="${story.section.sourceUrl()}">
+                    Nguồn tham khảo <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <section id="ghe-luc-ngan" class="about-next" aria-labelledby="about-next-title"
+             th:if="${about.showSeason || about.showSpecialties}">
+        <div>
+            <h2 id="about-next-title">Lên kế hoạch ghé Lục Ngạn</h2>
+            <p>Chọn những trải nghiệm và đặc sản bạn muốn tìm hiểu trong chuyến đi.</p>
+        </div>
+        <div class="about-next-links">
+            <a class="site-button site-button-primary" href="/mua-vai-chin" th:href="@{/mua-vai-chin}"
+               th:if="${about.showSeason}">Xem mùa vải chín <span aria-hidden="true">→</span></a>
+            <a class="site-button about-next-secondary" href="/dac-san" th:href="@{/dac-san}"
+               th:if="${about.showSpecialties}">Khám phá đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

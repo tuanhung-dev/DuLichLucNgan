@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Tổng quan', 'dashboard', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <h1>Tổng quan quản trị</h1>
+    <p class="admin-card" th:unless="${ready}">Khởi động với profile <code>sqlserver</code> và chạy các script cơ sở dữ liệu để xem số liệu.</p>
+
+    <th:block th:if="${ready}">
+        <div class="workspace-dashboard-metrics" aria-label="Các mục cần xử lý">
+            <a class="workspace-metric workspace-metric-focus" th:if="${dashboard.bookingsAvailable}"
+               th:href="@{/admin/dang-ky-tham-quan(status='PENDING')}">
+                <span>Chờ xác nhận</span><strong th:text="${dashboard.pendingBookings}">0</strong>
+                <small>Mở yêu cầu đang chờ <span aria-hidden="true">→</span></small>
+            </a>
+            <a class="workspace-metric" th:if="${dashboard.bookingsAvailable}"
+               th:href="@{/admin/dang-ky-tham-quan(status='PENDING',denNgay=${dashboard.today.minusDays(1)})}">
+                <span>Chờ xác nhận quá ngày</span><strong th:text="${dashboard.overduePending}">0</strong>
+                <small>Mở danh sách cần rà soát <span aria-hidden="true">→</span></small>
+            </a>
+            <a class="workspace-metric" th:if="${dashboard.bookingsAvailable}"
+               th:href="@{/admin/dang-ky-tham-quan(status='CONFIRMED',tuNgay=${dashboard.today},denNgay=${dashboard.today})}">
+                <span>Lịch đón khách hôm nay</span><strong th:text="${dashboard.confirmedToday}">0</strong>
+                <small>Mở yêu cầu đã xác nhận hôm nay <span aria-hidden="true">→</span></small>
+            </a>
+            <a class="workspace-metric" th:if="${dashboard.contactsAvailable}"
+               th:href="@{/admin/lien-he(loc='new')}">
+                <span>Tin nhắn mới</span><strong th:text="${dashboard.newMessages}">0</strong>
+                <small>Mở hộp thư <span aria-hidden="true">→</span></small>
+            </a>
+            <a class="workspace-metric" th:if="${dashboard.bookingsAvailable}" th:href="@{/admin/dang-ky-tham-quan}">
+                <span>Tổng yêu cầu tham quan</span><strong th:text="${dashboard.totalBookings}">0</strong>
+                <small th:text="${dashboard.archivedBookings + ' đã lưu trữ'}">0 đã lưu trữ</small>
+            </a>
+        </div>
+
+        <div class="workspace-dashboard-grid" th:if="${dashboard.bookingsAvailable || !dashboard.catalog.isEmpty()}">
+            <div class="admin-card" th:if="${dashboard.bookingsAvailable}">
+                <div class="workspace-heading">
+                    <div><h2>Yêu cầu theo trạng thái</h2>
+                        <p class="admin-hint" th:text="${dashboard.activeBookings + ' yêu cầu trong danh sách đang quản lý'}"></p></div>
+                </div>
+                <ul class="workspace-status-chart">
+                    <li th:each="entry : ${dashboard.statusCounts}">
+                        <a class="text-link" th:href="@{/admin/dang-ky-tham-quan(status=${entry.status.name()})}"
+                           th:text="${entry.status.label()}">Chờ xác nhận</a>
+                        <strong th:text="${entry.count}">0</strong>
+                        <progress th:if="${dashboard.chartMax > 0}" th:max="${dashboard.chartMax}" th:value="${entry.count}"
+                                  th:attr="aria-label=${entry.status.label() + ', ' + entry.count + ' yêu cầu'}"></progress>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="admin-card" th:unless="${dashboard.catalog.isEmpty()}">
+                <h2>Danh mục website</h2>
+                <dl class="workspace-inventory">
+                    <div th:each="metric : ${dashboard.catalog}">
+                        <dt><a class="text-link" th:if="${metric.path != null}" th:href="@{${metric.path}}" th:text="${metric.label}">Địa điểm</a>
+                            <span th:unless="${metric.path != null}" th:text="${metric.label}"></span></dt>
+                        <dd th:text="${metric.count}">0</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <div class="admin-card workspace-recent" th:if="${dashboard.bookingsAvailable}">
+            <div class="workspace-heading">
+                <h2>Yêu cầu gần đây</h2>
+                <a class="text-link" th:href="@{/admin/dang-ky-tham-quan}">Tất cả yêu cầu <span aria-hidden="true">→</span></a>
+            </div>
+            <p th:if="${dashboard.recent.isEmpty()}">Chưa có yêu cầu để hiển thị.</p>
+            <div class="workspace-table-wrap" tabindex="0" role="region" aria-label="Yêu cầu tham quan gần đây" th:unless="${dashboard.recent.isEmpty()}">
+                <table class="workspace-table" aria-label="Yêu cầu tham quan gần đây">
+                    <thead><tr><th scope="col">Mã</th><th scope="col">Lựa chọn</th><th scope="col">Ngày đi</th><th scope="col">Trạng thái</th></tr></thead>
+                    <tbody>
+                        <tr th:each="entry : ${dashboard.recent}">
+                            <td><a class="text-link workspace-code" th:href="@{/admin/dang-ky-tham-quan/{id}(id=${entry.id})}"
+                                   th:text="${entry.reference}"></a></td>
+                            <td th:text="${entry.target}"></td>
+                            <td><span th:text="${entry.visitDate}"></span><small th:text="${entry.group + ' người'}"></small></td>
+                            <td><span class="workspace-badge" th:attr="data-status=${entry.status.name()}"
+                                      th:text="${entry.status.label()}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>

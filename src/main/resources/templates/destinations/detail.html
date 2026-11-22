@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${destination.content.title}, ${destination.content.summary}, 'destinations', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width destination-page destination-detail" tabindex="-1"
+      th:with="info=${destination.content}, cover=${destination.cover}">
+    <nav class="breadcrumb-nav destination-breadcrumb" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="/dia-diem" th:href="@{/dia-diem}">Địa điểm</a><span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${info.title}">Hồ Khuôn Thần</span>
+    </nav>
+
+    <header class="destination-hero destination-detail-hero">
+        <div class="destination-hero-copy">
+            <a class="destination-category-link" th:href="@{/dia-diem(nhom=${info.category.code()})}"
+               th:text="${info.category.label()}">Hồ và cảnh quan</a>
+            <h1 th:text="${info.title}">Hồ Khuôn Thần</h1>
+            <p class="destination-area"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span th:text="${info.area}">Vùng Lục Ngạn</span></p>
+            <p th:text="${info.summary}">Gợi ý ngắm cảnh vùng hồ và đồi xanh.</p>
+            <a class="site-button site-button-primary" th:if="${info.verifiedMap() != null}"
+               th:href="${info.verifiedMap()}">Mở Google Maps <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure th:if="${cover != null && cover.publicPath(destination.slug) != null}">
+            <img th:src="@{${cover.publicPath(destination.slug)}}" th:alt="${cover.alt}"
+                 width="1440" height="960" fetchpriority="high">
+            <figcaption class="destination-image-credit" th:if="${cover.illustrative}">Ảnh minh họa</figcaption>
+        </figure>
+    </header>
+
+    <section class="destination-facts" th:if="${profile.hasQuickFacts()}" aria-label="Thông tin thực địa nhanh">
+        <dl class="destination-facts-grid">
+            <div th:if="${profile.hasText(profile.bestSeason())}">
+                <dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> Thời điểm đẹp nhất</dt>
+                <dd th:text="${profile.bestSeason()}">Quanh năm</dd>
+            </div>
+            <div th:if="${profile.hasText(profile.idealHours())}">
+                <dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Khung giờ lý tưởng</dt>
+                <dd th:text="${profile.idealHours()}">06:00 – 09:00</dd>
+            </div>
+            <div th:if="${profile.hasText(profile.suggestedDuration())}">
+                <dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Thời lượng gợi ý</dt>
+                <dd th:text="${profile.suggestedDuration()}">Nửa ngày</dd>
+            </div>
+            <div th:if="${profile.hasText(profile.distanceFromCenter())}">
+                <dt><i class="fa-solid fa-signs-post" aria-hidden="true"></i> Khoảng cách</dt>
+                <dd th:text="${profile.distanceFromCenter()}">Cách Chũ ~11 km</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="destination-description" aria-labelledby="destination-description-title">
+        <h2 id="destination-description-title">Tổng quan địa điểm</h2>
+        <p th:text="${info.description}">Thông tin tham quan.</p>
+        <div class="destination-detail-links">
+            <a class="text-link" th:if="${info.verifiedSource() != null}" th:href="${info.verifiedSource()}">
+                Nguồn tham khảo <span aria-hidden="true">↗</span></a>
+            <a class="text-link" th:if="${showSeason}" th:href="@{/mua-vai-chin}">Xem mùa vải chín <span aria-hidden="true">→</span></a>
+            <a class="text-link" th:if="${showSpecialties}" th:href="@{/dac-san}">Khám phá đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <section class="destination-dossier"
+             th:if="${profile.hasText(profile.landscapeStory()) || !profile.highlightItems().isEmpty() || profile.hasText(profile.gettingThere()) || profile.hasText(profile.visitorNotes())}"
+             aria-label="Hồ sơ khám phá chi tiết">
+        <article class="destination-dossier-card" th:if="${profile.hasText(profile.landscapeStory())}">
+            <h2><i class="fa-solid fa-mountain-sun" aria-hidden="true"></i> Vẻ đẹp cảnh quan &amp; Dấu ấn văn hóa</h2>
+            <p class="destination-prose" th:text="${profile.landscapeStory()}"></p>
+        </article>
+
+        <article class="destination-dossier-card" th:if="${!profile.highlightItems().isEmpty()}">
+            <h2><i class="fa-solid fa-compass" aria-hidden="true"></i> Trải nghiệm &amp; Góc ngắm cảnh nổi bật</h2>
+            <ul class="destination-highlight-list">
+                <li th:each="item : ${profile.highlightItems()}">
+                    <strong th:if="${item.hasTitle()}" th:text="${item.title()}">Điểm nhấn</strong>
+                    <p th:text="${item.detail()}">Chi tiết trải nghiệm</p>
+                </li>
+            </ul>
+        </article>
+
+        <div class="destination-practical-grid" th:if="${profile.hasText(profile.gettingThere()) || profile.hasText(profile.visitorNotes())}">
+            <article class="destination-dossier-card" th:if="${profile.hasText(profile.gettingThere())}">
+                <h2><i class="fa-solid fa-route" aria-hidden="true"></i> Hướng dẫn di chuyển &amp; Đường đi</h2>
+                <p class="destination-prose" th:text="${profile.gettingThere()}"></p>
+            </article>
+            <article class="destination-dossier-card destination-notes-card" th:if="${profile.hasText(profile.visitorNotes())}">
+                <h2><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Lưu ý văn hóa &amp; Du lịch có trách nhiệm</h2>
+                <p class="destination-prose" th:text="${profile.visitorNotes()}"></p>
+            </article>
+        </div>
+
+        <article id="goi-y-thoi-tiet-khung-gio" class="destination-dossier-card destination-timeslots-card"
+                 th:if="${timeSlots != null && !timeSlots.isEmpty()}">
+            <h2><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i> Nhịp thời tiết &amp; Khung giờ trải nghiệm trong ngày</h2>
+            <div class="destination-timeslot-grid">
+                <div class="destination-timeslot-item" th:each="slot : ${timeSlots}">
+                    <span class="destination-timeslot-window" th:text="${slot.window}">06:00 – 09:00</span>
+                    <h3 th:text="${slot.title}">Bình minh &amp; Thu hái</h3>
+                    <p class="destination-timeslot-weather"><i class="fa-solid fa-temperature-half" aria-hidden="true"></i> <span th:text="${slot.weatherNote}">Thời tiết mát mẻ.</span></p>
+                    <p th:text="${slot.activityAdvice}">Gợi ý hoạt động.</p>
+                </div>
+            </div>
+        </article>
+
+        <article id="diem-dung-ve-tinh" class="destination-dossier-card destination-hubs-card"
+                 th:if="${destinationHubs != null && !destinationHubs.isEmpty()}">
+            <h2><i class="fa-solid fa-warehouse" aria-hidden="true"></i> Điểm dừng vệ tinh &amp; Đầu mối đón khách tại khu vực</h2>
+            <div class="field-hub-grid">
+                <div class="field-hub-card" th:each="hub : ${destinationHubs}">
+                    <div class="field-hub-head">
+                        <span class="field-hub-badge" th:text="${hub.roleBadge}">Đầu mối thực địa</span>
+                        <span class="field-hub-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${hub.location}">Khu vực</span></span>
+                    </div>
+                    <h3 th:text="${hub.name}">Tên điểm dừng / Hợp tác xã</h3>
+                    <p class="field-hub-highlight" th:text="${hub.highlight}">Mô tả nổi bật.</p>
+                    <p class="field-hub-guide"><strong>Lưu ý đón tiếp:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn liên hệ.</span></p>
+                    <div class="field-hub-links">
+                        <a class="text-link" th:if="${hub.primarySpecialtySlug() != null}"
+                           th:href="@{/dac-san/{slug}(slug=${hub.primarySpecialtySlug()})}">
+                            Khám phá sản vật <span aria-hidden="true">→</span>
+                        </a>
+                        <a class="text-link field-hub-source" th:if="${hub.verifiedSourceUrl() != null}"
+                           th:href="${hub.verifiedSourceUrl()}" target="_blank" rel="noopener noreferrer">
+                            <span th:text="${hub.sourceLabel}">Nguồn tư liệu</span> <span aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="destination-dossier-card destination-detail-map"
+                 th:if="${profile.hasCoordinates()}"
+                 data-destination-map data-mode="detail" data-pins-id="detail-map-pin"
+                 aria-labelledby="detail-map-title">
+            <h2 id="detail-map-title"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Bản đồ vị trí địa điểm</h2>
+            <div class="destination-map-toolbar" aria-label="Công cụ tính khoảng cách đến địa điểm">
+                <button type="button" class="destination-map-tool-btn" data-map-origin-chu>
+                    <i class="fa-solid fa-signs-post" aria-hidden="true"></i> Khoảng cách từ TT. Chũ (QL31)
+                </button>
+                <button type="button" class="destination-map-tool-btn" data-map-locate>
+                    <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Tính từ vị trí của tôi
+                </button>
+                <p class="destination-map-status" data-map-status hidden aria-live="polite"></p>
+            </div>
+            <div class="destination-map-canvas" data-map-canvas
+                 th:attr="aria-label=${'Bản đồ vị trí ' + info.title}"></div>
+            <div class="destination-map-meta">
+                <span>Tọa độ tham khảo: <strong th:text="${profile.coordinatesLabel()}">21.4092° B, 106.5618° Đ</strong></span>
+                <a class="text-link" th:href="${profile.openStreetMapUrl()}">Xem trên OpenStreetMap <span aria-hidden="true">↗</span></a>
+            </div>
+            <script type="application/json" id="detail-map-pin" th:utext="${singleMapPinJson}">[]</script>
+        </article>
+    </section>
+
+    <section class="destination-album" th:unless="${photos.isEmpty()}" aria-labelledby="destination-album-title">
+        <h2 id="destination-album-title">Album ảnh cảnh quan &amp; không gian</h2>
+        <div class="destination-gallery">
+            <figure th:each="photo : ${photos}" th:if="${photo.publicPath(destination.slug) != null}"
+                    th:with="caption=${photo.caption == null ? photo.alt : photo.caption}, label=${caption + (photo.illustrative ? ' · Ảnh minh họa' : '')}">
+                <a th:href="@{${photo.publicPath(destination.slug)}}" data-gallery-link th:attr="data-caption=${label}">
+                    <img th:src="@{${photo.publicPath(destination.slug)}}" th:alt="${photo.alt}"
+                         width="720" height="480" loading="lazy">
+                </a>
+                <figcaption th:text="${label}">Cảnh quan hồ · Ảnh minh họa</figcaption>
+            </figure>
+        </div>
+        <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
+    </section>
+
+    <section class="destination-specialties" th:unless="${linkedSpecialties.isEmpty()}" aria-labelledby="destination-specialties-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-specialties-title">Đặc sản gắn với vùng đất này</h2>
+                <p>Tìm hiểu các sản vật nổi tiếng bạn có thể thưởng thức hoặc chọn làm quà khi ghé thăm.</p>
+            </div>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="specialty-catalog" th:with="showSpecialtyExcerpt=true">
+            <th:block th:each="product : ${linkedSpecialties}">
+                <article th:replace="~{specialties/card :: card(${product})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="destination-articles" th:unless="${relatedArticles.isEmpty()}" aria-labelledby="destination-articles-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-articles-title">Bài viết và cẩm nang liên quan</h2>
+                <p>Những câu chuyện thực địa, kinh nghiệm đi lại và mùa vụ gắn với địa điểm này.</p>
+            </div>
+            <a class="text-link" th:href="@{/bai-viet}">Xem tất cả bài viết <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${relatedArticles}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="destination-nearby" th:unless="${nearbyPlaces.isEmpty()}" aria-labelledby="destination-nearby-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-nearby-title">Khám phá thêm điểm đến ở Lục Ngạn</h2>
+                <p>Gợi ý những điểm dừng kết hợp trong cùng hành trình tự đi.</p>
+            </div>
+        </div>
+        <div class="destination-grid destination-featured">
+            <th:block th:each="place : ${nearbyPlaces}">
+                <article th:replace="~{destinations/card :: card(${place})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <nav class="destination-detail-links destination-next" aria-label="Khám phá tiếp">
+        <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>
+        <a class="text-link" th:if="${hasItineraries}" th:href="@{/tour(diem=${destination.slug})}">Lịch trình qua địa điểm này <span aria-hidden="true">→</span></a>
+    </nav>
+</main>
+</body>
+</html>

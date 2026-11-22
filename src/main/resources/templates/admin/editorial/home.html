@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Quản trị trang chủ', 'home-admin', ~{::section})}">
+<body>
+<section class="admin-section">
+    <div class="admin-record" style="margin-bottom: 1.15rem;">
+        <h1 style="margin-bottom: 0; font-size: clamp(2.05rem, 4vw, 2.95rem); color: var(--leaf);">Quản trị trang chủ</h1>
+        <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/admin/trang-chu/chuyen-de}">6 trang thông tin chuyên đề</a>
+        </div>
+    </div>
+    <p class="admin-card" th:unless="${ready}">
+        Chạy <code>database/07_season_editor.sql</code> và khởi động với profile <code>sqlserver</code>.
+    </p>
+    <th:block th:if="${ready}">
+        <div class="admin-content-grid">
+            <div class="admin-card">
+                <h2>Phần mở đầu đang hiển thị</h2>
+                <th:block th:if="${published != null}">
+                    <h3 th:text="${published.title}"></h3>
+                    <p class="admin-prose" th:text="${published.description}"></p>
+                </th:block>
+                <p th:if="${published == null}">Chưa có phần mở đầu đã công bố.</p>
+            </div>
+            <div class="admin-card">
+                <h2>Chỉnh sửa phần mở đầu</h2>
+                <form class="admin-form" method="post" th:action="@{/admin/trang-chu/nhap}">
+                    <label>Tiêu đề<input name="title" maxlength="160" required
+                                          th:value="${draftTitle != null ? draftTitle : copy.title}"></label>
+                    <label>Mô tả<textarea name="description" rows="6" maxlength="800" required
+                                          th:text="${draftDescription != null ? draftDescription : copy.description}"></textarea></label>
+                    <button class="site-button admin-secondary" type="submit">Lưu bản nháp</button>
+                </form>
+                <form class="admin-publish" method="post" th:if="${hasDraft}" th:action="@{/admin/trang-chu/cong-bo}">
+                    <button class="site-button site-button-primary" type="submit">Công bố bản nháp đã lưu</button>
+                </form>
+            </div>
+        </div>
+        <div class="admin-card admin-records">
+            <h2>Nội dung nổi bật</h2>
+            <p class="admin-hint">Chọn hiển thị nổi bật trong mục biên tập rồi công bố để cập nhật trang chủ.</p>
+            <div class="admin-actions">
+                <a class="site-button admin-secondary" th:href="@{/admin/trang-chu/chuyen-de}">Quản lý 6 trang thông tin trang chủ</a>
+                <a class="site-button admin-secondary" th:href="@{/admin/bai-viet}">Quản lý bài viết</a>
+                <a class="site-button admin-secondary" th:href="@{/admin/thu-vien}">Quản lý ảnh</a>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>

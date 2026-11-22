@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${home.hero.title}, ${home.hero.description}, 'home', ~{::main})}">
+<body>
+<main id="noi-dung" class="landing-page" tabindex="-1">
+    <header class="landing-cover" id="hero" aria-labelledby="home-title">
+        <figure class="landing-cover-image">
+            <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}" width="1536" height="1024"
+                 alt="Chùm vải đỏ giữa tán lá xanh" fetchpriority="high">
+            <figcaption>Ảnh minh họa</figcaption>
+        </figure>
+        <div class="stage landing-hero-stage" id="stage" aria-hidden="true"></div>
+        <canvas id="scene" class="landing-hero-canvas" aria-hidden="true"></canvas>
+        <div class="page-width landing-cover-inner">
+            <div class="landing-cover-copy">
+                <span class="landing-eyebrow">Bắc Ninh · Vùng cây ăn quả &amp; trải nghiệm miệt vườn Lục Ngạn</span>
+                <h1 id="home-title" th:text="${home.hero.title}">Khám phá Lục Ngạn – mùa vải chín</h1>
+                <p th:text="${home.hero.description}">Khám phá vườn vải, món quà địa phương và những điểm dừng chân ở Lục Ngạn.</p>
+                <div class="landing-actions">
+                    <a class="site-button site-button-primary" th:if="${home.season != null}" th:href="@{/mua-vai-chin}">
+                        Khám phá mùa vải chín <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="site-button landing-button-light" th:if="${home.specialtiesOverview != null}" th:href="@{/dac-san}">
+                        Tìm hiểu đặc sản <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="site-button landing-button-light" th:if="${home.season == null && home.specialtiesOverview == null}"
+                       th:href="@{/bai-viet}">Đọc cẩm nang Lục Ngạn <span aria-hidden="true">→</span></a>
+                    <button type="button" class="landing-hero-badge" data-hero-scan-trigger
+                            title="Quét sóng wireframe 3D và tung phấn hoa">
+                        <span class="landing-hero-badge-dot" aria-hidden="true"></span>
+                        <span>Quét cảnh 3D</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-width landing-top">
+        <section id="mua-vai" class="landing-season" th:if="${home.season != null}" aria-labelledby="home-season-title">
+            <div>
+                <h2 id="home-season-title" th:text="${home.season.title}">Trải nghiệm mùa vải chín</h2>
+                <p th:text="${home.season.description}"></p>
+            </div>
+            <div class="landing-season-calendar">
+                <p th:if="${home.seasonSchedule != null}">
+                    <strong th:text="${home.seasonSchedule.displayDates()}"></strong>
+                    <span th:text="${home.seasonScheduleLabel}"></span>
+                </p>
+                <p th:if="${home.seasonSchedule == null}">Lịch mùa vải đang được cập nhật</p>
+                <div class="landing-season-links">
+                    <a class="text-link" th:href="@{/mua-vai-chin#lich-mua-vai}">Xem lịch mùa vải</a>
+                    <a class="text-link" th:href="@{/mua-vai-chin#ghe-vuon-vai}">Tìm điểm ghé vườn</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-facts-strip" aria-label="Thông số nhanh Lục Ngạn">
+            <dl class="landing-facts-grid">
+                <div>
+                    <dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Vị trí &amp; Địa giới</dt>
+                    <dd>Cách Hà Nội ~90 km qua QL31 · Xã Lục Ngạn, Bắc Ninh (từ 2025)</dd>
+                </div>
+                <div>
+                    <dt><i class="fa-solid fa-seedling" aria-hidden="true"></i> Vùng cây ăn quả</dt>
+                    <dd>Vải thiều (T5–7) · Cam bưởi (T9–1) · Mật ong hoa vải</dd>
+                </div>
+                <div>
+                    <dt><i class="fa-solid fa-water" aria-hidden="true"></i> Sinh thái &amp; Di sản</dt>
+                    <dd>Hồ Cấm Sơn · Hồ Khuôn Thần · Đền Hả · Chùa Am Vãi</dd>
+                </div>
+                <div>
+                    <dt><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> Làng nghề &amp; Văn hóa</dt>
+                    <dd>Mì gạo Chũ Thủ Dương · Chợ phiên vùng cao Tân Sơn</dd>
+                </div>
+            </dl>
+        </section>
+
+        <nav class="landing-shortcuts" aria-label="Khám phá nhanh trang chủ">
+            <a href="#mua-vai" th:if="${home.season != null}">Mùa vải chín</a>
+            <a href="#luc-ngan-bon-mua" th:if="${fourSeasons != null && !fourSeasons.isEmpty()}">Lịch 4 mùa</a>
+            <a href="#chuyen-de-trang-chu" th:if="${topicPages != null && !topicPages.isEmpty()}">6 trang thông tin</a>
+            <a href="#dac-san" th:if="${home.specialtiesOverview != null}">Đặc sản nổi bật</a>
+            <a href="#diem-den" th:unless="${home.destinations.isEmpty()}">Địa điểm nổi bật</a>
+            <a href="#cam-nang" th:if="${!home.guideArticles.isEmpty() || !home.travelTips.isEmpty() || !home.itineraries.isEmpty()}">Cẩm nang &amp; Lịch trình</a>
+            <a href="#hoi-dap-trang-chu">Hỏi đáp nhanh</a>
+        </nav>
+    </div>
+
+    <div class="page-width landing-section" th:if="${fourSeasons != null && !fourSeasons.isEmpty()}">
+        <section th:replace="~{fragments/four-seasons :: calendar(${fourSeasons})}"></section>
+    </div>
+
+    <section id="chuyen-de-trang-chu" class="page-width landing-section"
+             th:if="${topicPages != null && !topicPages.isEmpty()}"
+             aria-labelledby="home-topics-title">
+        <div class="landing-section-heading">
+            <div>
+                <h2 id="home-topics-title" data-article-heading>Các trang thông tin chuyên sâu về Du lịch Lục Ngạn</h2>
+                <p>Mỗi chuyên đề là một trang tổng hợp độc lập gồm thông số nhanh, phân tích chi tiết, bảng kiểm thực tế, điểm đến – đặc sản – bài viết liên kết và nguồn tư liệu chính thức.</p>
+            </div>
+        </div>
+        <div class="landing-topic-grid story-index">
+            <article class="landing-topic-card" th:each="tp : ${topicPages}">
+                <a class="landing-topic-card-link" th:href="@{/trang-chu/chuyen-de/{slug}(slug=${tp.slug})}">
+                    <figure class="landing-topic-media">
+                        <img th:src="@{${tp.coverPath()}}" th:alt="${tp.coverAlt}" width="720" height="480" loading="lazy">
+                    </figure>
+                    <div class="landing-topic-body">
+                        <span class="landing-topic-eyebrow" th:text="${tp.eyebrow}">Chuyên đề trang chủ</span>
+                        <h3 data-article-heading th:text="${tp.title}">Tiêu đề chuyên đề</h3>
+                        <p class="landing-topic-summary" th:text="${tp.subtitle}">Mô tả ngắn.</p>
+                        <p class="landing-topic-meta" th:if="${!tp.factItems().isEmpty()}"
+                           th:text="${tp.factItems().get(0).hasLabel() ? (tp.factItems().get(0).label() + ': ' + tp.factItems().get(0).detail()) : tp.factItems().get(0).detail()}">
+                            Thông số chính
+                        </p>
+                        <span class="landing-topic-cta">Đọc trang thông tin đầy đủ <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <article class="page-width landing-section landing-story" th:if="${home.leadArticle != null}"
+             th:with="story=${home.leadArticle}" aria-labelledby="home-story-title">
+        <figure data-story-image th:if="${story.publicImage() != null}">
+            <img th:src="@{${story.publicImage()}}" th:alt="${story.content.imageAlt}" width="960" height="640" loading="lazy">
+            <figcaption th:unless="${#strings.isEmpty(story.content.imageCredit)}" th:text="${story.content.imageCredit}"></figcaption>
+        </figure>
+        <div class="landing-story-copy">
+            <p class="landing-story-meta">
+                <span th:text="${story.content.topic.label()}"></span>
+                <span th:if="${story.publishedAt != null}" th:text="${story.publishedDate()}"></span>
+            </p>
+            <h2 id="home-story-title" th:text="${story.content.title}">Câu chuyện mùa vải</h2>
+            <p th:text="${story.content.summary}"></p>
+            <a class="text-link" th:href="@{${story.detailPath()}}"
+               th:aria-label="${'Đọc bài ' + story.content.title}">Đọc bài viết <span aria-hidden="true">→</span></a>
+        </div>
+    </article>
+
+    <section id="dac-san" class="page-width landing-section" th:if="${home.specialtiesOverview != null}"
+             aria-labelledby="specialties-title">
+        <div class="landing-section-heading">
+            <div>
+                <h2 id="specialties-title" th:text="${home.specialtiesOverview.title}">Đặc sản Lục Ngạn</h2>
+                <p th:text="${home.specialtiesOverview.description}"></p>
+            </div>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="landing-products" th:unless="${home.featuredSpecialties.isEmpty()}">
+            <article class="landing-product" th:each="item : ${home.featuredSpecialties}"
+                     th:with="edition=${@specialtyCatalog.readingFor(item)}">
+                <a th:href="@{/dac-san/{slug}(slug=${item.slug})}" th:aria-label="${'Tìm hiểu ' + item.title}">
+                    <div class="landing-product-media">
+                        <img th:if="${item.imagePath() != null}" th:src="@{${item.imagePath()}}"
+                             th:alt="${item.imageAlt()}" width="720" height="480" loading="lazy"
+                             onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                        <span class="landing-product-placeholder" th:hidden="${item.imagePath() != null}">Ảnh đang cập nhật</span>
+                    </div>
+                    <div class="landing-product-copy">
+                        <h3 th:text="${item.title}">Vải thiều Lục Ngạn</h3>
+                        <p th:text="${item.summary}"></p>
+                        <span class="landing-product-action"><span th:text="${edition != null ? edition.question : 'Tìm hiểu đặc sản'}">Tìm hiểu đặc sản</span> <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <section id="diem-den" class="page-width landing-section" th:unless="${home.destinations.isEmpty()}"
+             aria-labelledby="destination-title">
+        <div class="landing-section-heading">
+            <h2 id="destination-title">Địa điểm nổi bật</h2>
+            <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="destination-grid destination-featured">
+            <th:block th:each="place : ${home.destinations}">
+                <article th:replace="~{destinations/card :: card(${place})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <aside class="page-width landing-section landing-about" th:if="${home.about != null}" aria-labelledby="home-about-title">
+        <div>
+            <h2 id="home-about-title" th:text="${home.about.title}">Du lịch Lục Ngạn</h2>
+            <p th:text="${home.about.description}"></p>
+        </div>
+        <a class="text-link" th:href="@{/gioi-thieu}">Về vùng đất Lục Ngạn <span aria-hidden="true">→</span></a>
+    </aside>
+
+    <section id="cum-kham-pha-nhanh" class="page-width landing-section" aria-labelledby="home-explore-title">
+        <div class="landing-section-heading">
+            <div>
+                <h2 id="home-explore-title">3 hướng khám phá Lục Ngạn gợi ý cho chuyến đi đầu tiên</h2>
+                <p>Chọn khung thời gian phù hợp để kết hợp nhẹ nhàng giữa vườn cây theo mùa, làng nghề, di tích và hồ sinh thái.</p>
+            </div>
+        </div>
+        <div class="landing-explore-grid">
+            <article class="landing-explore-card">
+                <span class="landing-explore-step">Hướng 01 · Nửa ngày &amp; 1 ngày</span>
+                <h3>Vườn đồi Chũ – Đền Hả – Hồ Khuôn Thần</h3>
+                <p>Di chuyển gọn trong bán kính 3–12 km quanh trung tâm Chũ: sáng vào vườn vải hoặc làng nghề mì Chũ Thủ Dương, chiều nghỉ mát rừng thông Khuôn Thần.</p>
+                <a class="text-link" th:if="${topicLinksByKey != null && topicLinksByKey.containsKey('TRIP_PLANNER_AND_ROUTES')}"
+                   th:href="@{${topicLinksByKey.get('TRIP_PLANNER_AND_ROUTES')}}">
+                    Xem cung đường &amp; lịch trình mẫu <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            <article class="landing-explore-card">
+                <span class="landing-explore-step">Hướng 02 · Cuối tuần 2 ngày 1 đêm</span>
+                <h3>Vùng hồ Cấm Sơn &amp; Chợ phiên vùng cao Tân Sơn</h3>
+                <p>Mở rộng hành trình 30–35 km lên phía Bắc ngắm lòng hồ rộng hơn 2.600 ha, đi thuyền qua các đảo nhỏ và thưởng thức xôi ngũ sắc vùng cao.</p>
+                <a class="text-link" th:if="${topicLinksByKey != null && topicLinksByKey.containsKey('ECOTOURISM_AND_HERITAGE')}"
+                   th:href="@{${topicLinksByKey.get('ECOTOURISM_AND_HERITAGE')}}">
+                    Khám phá sinh thái &amp; di sản <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            <article class="landing-explore-card">
+                <span class="landing-explore-step">Hướng 03 · 4 mùa &amp; Sắm quà địa phương</span>
+                <h3>Theo mùa quả ngọt – Mì Chũ – Cam bưởi Tân Mộc</h3>
+                <p>Dù đi vào tháng 3 hoa vải, tháng 6 mùa vải chín hay mùa thu đông hanh nắng, bạn luôn có bộ quà đặc sản rõ xuất xứ để mang về.</p>
+                <a class="text-link" th:if="${topicLinksByKey != null && topicLinksByKey.containsKey('SPECIALTIES_GIFT_HUB')}"
+                   th:href="@{${topicLinksByKey.get('SPECIALTIES_GIFT_HUB')}}">
+                    Xem hệ sinh thái đặc sản &amp; quà tặng <span aria-hidden="true">→</span>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <section id="cam-nang" class="page-width landing-section"
+             th:if="${!home.guideArticles.isEmpty() || !home.travelTips.isEmpty() || !home.itineraries.isEmpty()}"
+             aria-labelledby="home-articles-title">
+        <div class="landing-section-heading">
+            <h2 id="home-articles-title">Cẩm nang khám phá Lục Ngạn</h2>
+            <a class="text-link" th:href="@{/bai-viet}">Xem tất cả bài viết <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="landing-guide-articles" th:unless="${home.guideArticles.isEmpty()}">
+            <th:block th:each="entry : ${home.guideArticles}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+        <div class="landing-guide-notes" th:if="${!home.travelTips.isEmpty() || !home.itineraries.isEmpty()}">
+            <section th:unless="${home.travelTips.isEmpty()}" aria-labelledby="tips-title">
+                <h3 id="tips-title">Chuẩn bị cho chuyến đi</h3>
+                <details th:each="tip : ${home.travelTips}">
+                    <summary th:text="${tip.title}"></summary>
+                    <p th:text="${tip.description}"></p>
+                </details>
+            </section>
+            <section id="lich-trinh" th:unless="${home.itineraries.isEmpty()}" aria-labelledby="plan-title">
+                <h3 id="plan-title">Gợi ý lịch trình tự đi</h3>
+                <details th:each="plan : ${home.itineraries}">
+                    <summary th:text="${plan.title}"></summary>
+                    <p th:text="${plan.description}"></p>
+                </details>
+            </section>
+        </div>
+    </section>
+
+    <section id="thu-vien-anh" class="page-width landing-section" aria-labelledby="gallery-title"
+             th:unless="${home.featuredPhotos.isEmpty()}">
+        <div class="landing-section-heading">
+            <h2 id="gallery-title" data-article-heading>Thư viện ảnh</h2>
+            <a class="text-link" th:href="@{/thu-vien}">Khám phá các bộ ảnh <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="threeui-gallery-stage" data-threeui-gallery role="img"
+             aria-label="Trình diễn vòng xoắn ảnh 3D Lục Ngạn">
+            <canvas class="threeui-gallery-canvas" aria-hidden="true"></canvas>
+            <div class="threeui-gallery-overlay" aria-hidden="true">
+                <span class="threeui-gallery-pill"><i class="fa-solid fa-cube"></i> Vòng xoắn ảnh 3D WebGL</span>
+                <span class="threeui-gallery-tip">Kéo chuột hoặc di trỏ chuột để xoay không gian ảnh</span>
+            </div>
+        </div>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${home.featuredPhotos}">
+                <figure th:replace="~{editorial/cards :: photo(${entry})}"></figure>
+            </th:block>
+        </div>
+        <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
+    </section>
+
+    <section id="hoi-dap-trang-chu" class="page-width landing-section landing-faq" aria-labelledby="home-faq-title">
+        <div class="landing-section-heading">
+            <div>
+                <h2 id="home-faq-title">Hỏi đáp nhanh cho người lần đầu đến Lục Ngạn</h2>
+                <p>Giải đáp ngắn gọn về mùa đẹp nhất, đường đi, đặc sản quanh năm và cách tra cứu điểm đến chính xác.</p>
+            </div>
+        </div>
+        <div class="landing-faq-list">
+            <details><summary>Thời điểm nào đẹp nhất để du lịch Lục Ngạn trong năm?</summary><p>Cao điểm rộn ràng nhất là mùa vải chín từ giữa tháng 5 (vải chín sớm) đến cuối tháng 6 – đầu tháng 7 (vải thiều chính vụ) tại mục <a class="text-link" th:href="@{/mua-vai-chin}">Mùa vải chín</a>. Ngoài ra, tháng 1–4 có lễ hội đầu xuân và mùa hoa vải; tháng 8–10 có làng nghề mì Chũ phơi nắng; tháng 11–1 có thung lũng cam bưởi Tân Mộc rực vàng.</p></details>
+            <details><summary>Từ Hà Nội đi Lục Ngạn mất bao lâu và đi theo tuyến đường nào?</summary><p>Quãng đường từ trung tâm Hà Nội khoảng 90 km (mất tầm 1,5 – 2 giờ di chuyển ô tô hoặc xe máy) theo hướng cao tốc Hà Nội – Bắc Giang rồi rẽ sang Quốc lộ 31 tới khu vực Chũ. Xem chi tiết các cụm điểm đến tại trang <a class="text-link" th:href="@{/dia-diem}">Địa điểm</a>.</p></details>
+            <details><summary>Ngoài vải thiều tươi mùa hè, Lục Ngạn có đặc sản gì mang về quanh năm?</summary><p>Bạn luôn có thể tìm mua mì gạo Chũ làng nghề Thủ Dương, mật ong hoa vải, vải thiều sấy khô nguyên cành hoặc tách long và rượu men lá Kiên Thành quanh năm, cùng cam lòng vàng – bưởi ngọt vào mùa thu đông tại mục <a class="text-link" th:href="@{/dac-san}">Đặc sản</a>.</p></details>
+            <details><summary>Vì sao có tài liệu ghi tỉnh Bắc Giang còn thông tin mới ghi tỉnh Bắc Ninh?</summary><p>Từ năm 2025, xã Lục Ngạn trực thuộc tỉnh Bắc Ninh (trên cơ sở sáp nhập Tân Hoa, Tân Quang, Giáp Sơn, Đồng Cốc và Phì Điền), trong khi các tư liệu trước đó ghi huyện Lục Ngạn, tỉnh Bắc Giang. Hãy dùng bản đồ tương tác và ghim tọa độ trong mục <a class="text-link" th:href="@{/dia-diem}">Địa điểm</a> để dẫn đường chính xác.</p></details>
+            <details><summary>Làm sao xem lịch trình mẫu và đặt câu hỏi trước khi tự lên kế hoạch?</summary><p>Bạn có thể mở mục <a class="text-link" th:href="@{/tour}">Xem lịch trình tham khảo</a> để xem các chặng dừng mẫu theo buổi và theo ngày, đọc kinh nghiệm tại <a class="text-link" th:href="@{/bai-viet}">Cẩm nang</a> hoặc gửi tin nhắn qua trang <a class="text-link" th:href="@{/lien-he}">Liên hệ</a>.</p></details>
+        </div>
+    </section>
+</main>
+</body>
+</html>

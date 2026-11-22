@@ -1,0 +1,116 @@
+.about-page {
+    --about-forest: #213e2f;
+    --about-cream: #fff9ec;
+    padding-block: 1.45rem clamp(2.8rem, 5vw, 5rem);
+    overflow-wrap: anywhere;
+}
+.about-breadcrumb { margin-bottom: 1.15rem; }
+.about-cover {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: clamp(25rem, 44vw, 35rem);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--about-forest);
+    color: var(--about-cream);
+    box-shadow: var(--shadow-lg);
+}
+.about-cover-photo, .about-cover-photo::after { position: absolute; inset: 0; }
+.about-cover-photo { margin: 0; z-index: -1; }
+.about-cover-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% center; }
+.about-cover-photo::after {
+    content: "";
+    background: linear-gradient(96deg, rgba(16, 36, 27, .96) 1%, rgba(21, 43, 32, .88) 34%, rgba(30, 54, 41, .42) 66%, rgba(30, 54, 41, .1) 100%);
+}
+.about-cover-photo figcaption {
+    position: absolute; z-index: 1; right: .85rem; bottom: .75rem;
+    color: var(--about-cream); background: rgba(18, 34, 26, .8); backdrop-filter: blur(8px);
+    border-radius: 100vmax; padding: .2rem .58rem; font-size: .75rem;
+}
+.about-cover-copy { width: min(100%, 40rem); padding: clamp(1.65rem, 5.4vw, 4.5rem); }
+.about-cover h1 { font-size: clamp(2.75rem, 6vw, 5.4rem); letter-spacing: -.04em; margin-bottom: 1.1rem; }
+.about-cover p { color: #fff4e4; max-width: 39ch; font-size: clamp(1.02rem, 1.5vw, 1.2rem); margin-bottom: 1.45rem; white-space: pre-line; }
+.about-cover-action { background: var(--about-cream); color: var(--about-forest); border-color: var(--about-cream); box-shadow: 0 4px 12px rgba(0, 0, 0, .14); }
+.about-cover-action:hover { background: #e5ebdd; color: var(--about-forest); }
+.about-cover-action:focus-visible, .about-next a:focus-visible { outline-color: var(--about-cream); }
+
+.about-topics {
+    scroll-margin-top: 5.4rem;
+    display: flex; flex-wrap: wrap; gap: .6rem .85rem;
+    padding: 1.15rem 0; border-bottom: 1px solid var(--line);
+}
+.about-topics a {
+    display: flex; justify-content: space-between; align-items: center; gap: .9rem;
+    flex: 1 1 13rem; min-width: 0; color: var(--about-forest); background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .68rem .95rem;
+    text-decoration: none; font-weight: 650;
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease), background-color var(--ease);
+}
+.about-topics a:hover { border-color: var(--leaf); background: var(--leaf-soft); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.about-topics a span:last-child { color: var(--red-deep); }
+.about-stories { margin-block: clamp(2rem, 4.5vw, 4rem); }
+.about-story {
+    display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+    align-items: center; gap: clamp(1.2rem, 5vw, 4rem);
+    scroll-margin-top: 5.4rem;
+}
+.about-story + .about-story { margin-top: clamp(2rem, 4.8vw, 4.2rem); padding-top: clamp(1.6rem, 4vw, 3.4rem); border-top: 1px solid var(--line); }
+.about-story:nth-child(even) .about-story-photo { order: 2; }
+.about-story-photo { margin: 0; min-width: 0; }
+.about-story-photo img {
+    width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover;
+    border-radius: var(--radius-md); background: #e3ebdf; box-shadow: var(--shadow-md);
+}
+.about-story-photo figcaption { margin-top: .5rem; color: var(--muted); font-size: .87rem; }
+.about-story-copy { min-width: 0; }
+.about-story-topic {
+    display: inline-flex; padding: .18rem .65rem; border-radius: 100vmax;
+    background: rgba(164, 43, 54, .1); color: var(--red-deep);
+    font-size: .83rem; font-weight: 700; margin-bottom: .55rem;
+}
+.about-story h2 { color: var(--about-forest); font-size: clamp(1.95rem, 3.7vw, 3.15rem); letter-spacing: -.032em; }
+.about-story-description { max-width: 55ch; color: var(--muted); white-space: pre-line; }
+.about-next {
+    scroll-margin-top: 5.4rem;
+    margin-top: clamp(2rem, 4.5vw, 4rem);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.15rem 2rem;
+    border-radius: var(--radius-lg); padding: clamp(1.4rem, 4vw, 3rem);
+    background: linear-gradient(135deg, var(--about-forest) 0%, #193125 100%);
+    color: var(--about-cream);
+    box-shadow: var(--shadow-lg);
+}
+.about-next h2 { margin-bottom: .5rem; }
+.about-next p { margin: 0; color: #f5ecdc; }
+.about-next-links { display: flex; flex-wrap: wrap; gap: .75rem; }
+.about-next-secondary { color: var(--about-cream); border-color: #b1c1ad; }
+.about-next-secondary:hover { background: #e5ebdd; color: var(--about-forest); }
+
+@media (max-width: 760px) {
+    .about-cover { min-height: 24rem; align-items: end; }
+    .about-cover-photo img { object-position: 57% center; }
+    .about-cover-photo::after { background: linear-gradient(4deg, rgba(16, 36, 27, .96) 1%, rgba(21, 43, 32, .86) 37%, rgba(30, 54, 41, .28) 83%); }
+    .about-cover-copy { padding: 1.5rem 1.3rem 3.5rem; }
+    .about-story { grid-template-columns: minmax(0, 1fr); }
+    .about-story:nth-child(even) .about-story-photo { order: 0; }
+    .about-story-photo img { aspect-ratio: 16 / 9; }
+}
+
+.about-cover { border-radius: 0; box-shadow: none; }
+.about-cover h1 { max-width: 14ch; }
+.about-story { padding-block: clamp(.7rem, 2.5vw, 2rem); }
+.about-story-photo img { aspect-ratio: 4 / 3; }
+.about-story-topic { padding: 0; background: none; color: var(--red-deep); }
+.about-next { border-radius: .25rem; background: var(--leaf); }
+@media (max-width: 47.5rem) {
+    .about-cover { display: block; min-height: 0; background: transparent; color: var(--leaf); }
+    .about-cover-photo { position: relative; z-index: auto; aspect-ratio: 16 / 10; }
+    .about-cover-photo::after { content: none; }
+    .about-cover-copy { padding: 1.65rem 0; }
+    .about-cover p { color: var(--muted); }
+    .about-cover .about-cover-action { background: var(--leaf); color: white; }
+    .about-cover .about-cover-action:focus-visible { outline-color: var(--red); }
+    .about-story:nth-child(even) .about-story-photo { order: 0; }
+}

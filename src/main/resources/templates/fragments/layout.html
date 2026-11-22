@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="site(title, description, activePage, content)"
+      th:with="navSections=${#strings.isEmpty(activePage) ? null : @publicNavigation.sections(home)}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow" th:if="${activePage == 'booking-receipt'}">
+    <title th:text="${title + ' | Du lịch Lục Ngạn'}">Du lịch Lục Ngạn</title>
+    <meta name="description" th:content="${description}" content="Khám phá mùa vải chín và đặc sản Lục Ngạn.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap">
+    <link rel="icon" href="/images/vuon-vai.webp" th:href="@{/images/vuon-vai.webp}" type="image/webp">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/7.3.0/css/all.min.css}">
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="/css/home.css" th:href="@{/css/home.css}" th:if="${activePage == 'home'}">
+    <link rel="stylesheet" th:href="@{/css/editorial.css}"
+          th:if="${activePage == 'home' || activePage == 'articles' || activePage == 'gallery' || activePage == 'destinations' || activePage == 'specialties' || activePage == 'tours' || activePage == 'season'}">
+    <link rel="stylesheet" href="/css/destinations.css" th:href="@{/css/destinations.css}"
+          th:if="${activePage == 'destinations' || activePage == 'home' || activePage == 'tours' || activePage == 'season' || activePage == 'articles' || activePage == 'specialties'}">
+    <link rel="stylesheet" href="/css/tours.css" th:href="@{/css/tours.css}" th:if="${activePage == 'tours'}">
+    <link rel="stylesheet" href="/css/bookings.css" th:href="@{/css/bookings.css}"
+          th:if="${activePage == 'bookings' || activePage == 'booking-receipt' || activePage == 'contact'}">
+    <link rel="stylesheet" href="/css/contact.css" th:href="@{/css/contact.css}" th:if="${activePage == 'contact'}">
+    <link rel="stylesheet" href="/css/season.css" th:href="@{/css/season.css}" th:if="${activePage == 'season'}">
+    <link rel="stylesheet" href="/css/about.css" th:href="@{/css/about.css}" th:if="${activePage == 'about'}">
+    <link rel="stylesheet" href="/css/specialties.css" th:href="@{/css/specialties.css}"
+          th:if="${activePage == 'home' || activePage == 'specialties' || activePage == 'destinations' || activePage == 'articles' || activePage == 'tours' || activePage == 'season'}">
+    <link rel="stylesheet" href="/css/gallery.css" th:href="@{/css/gallery.css}"
+          th:if="${activePage == 'home' || activePage == 'season' || activePage == 'destinations' || activePage == 'tours' || activePage == 'gallery'}">
+    <link rel="stylesheet" href="/css/four-seasons.css" th:href="@{/css/four-seasons.css}"
+          th:if="${activePage == 'home' || activePage == 'articles'}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""
+          th:if="${activePage == 'destinations'}">
+    <link rel="stylesheet" th:href="@{/css/travel.css}">
+    <link rel="stylesheet" href="/css/motion.css" th:href="@{/css/motion.css}">
+    <script src="/js/main.js" th:src="@{/js/main.js}" defer></script>
+    <script src="/js/vendor/three.min.js" th:src="@{/js/vendor/three.min.js}" defer></script>
+    <script src="/js/motion.js" th:src="@{/js/motion.js}" defer></script>
+    <script src="/js/home-hero-3d.js" th:src="@{/js/home-hero-3d.js}"
+            th:if="${activePage == 'home'}" defer></script>
+    <script src="/js/gallery.js" th:src="@{/js/gallery.js}"
+            th:if="${activePage == 'home' || activePage == 'season' || activePage == 'destinations' || activePage == 'tours' || activePage == 'gallery'}" defer></script>
+    <script src="/js/four-seasons.js" th:src="@{/js/four-seasons.js}"
+            th:if="${activePage == 'home' || activePage == 'articles'}" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""
+            th:if="${activePage == 'destinations'}" defer></script>
+    <script src="/js/destination-map.js" th:src="@{/js/destination-map.js}"
+            th:if="${activePage == 'destinations'}" defer></script>
+</head>
+<body class="travel-site" th:attr="data-page=${activePage}">
+<a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+<header class="site-header" data-site-header>
+    <div class="page-width header-inner">
+        <a class="brand" href="/" th:href="${navSections != null and !navSections.home} ? @{/dia-diem} : @{/}"
+           th:aria-label="${navSections != null and !navSections.home ? 'Du lịch Lục Ngạn, địa điểm' : 'Du lịch Lục Ngạn, trang chủ'}">
+            <span class="brand-symbol" aria-hidden="true"></span>
+            <span>Lục Ngạn</span>
+        </a>
+        <button type="button" class="nav-toggle" data-menu-toggle
+                aria-expanded="false" aria-controls="site-navigation">
+            <span class="menu-lines" aria-hidden="true"></span>
+            Menu
+        </button>
+        <nav class="site-nav" id="site-navigation" aria-label="Điều hướng chính" data-top-dock>
+            <a href="/" data-dock-item th:href="@{/}" th:if="${navSections == null || navSections.home}"
+               th:attr="aria-current=${activePage == 'home' ? 'page' : null}">Trang chủ</a>
+            <a href="/mua-vai-chin" data-dock-item th:href="@{/mua-vai-chin}" th:if="${navSections != null and navSections.season}"
+               th:attr="aria-current=${activePage == 'season' ? 'page' : null}">Mùa vải chín</a>
+            <a href="/dac-san" data-dock-item th:href="@{/dac-san}" th:if="${navSections != null and navSections.specialties}"
+               th:attr="aria-current=${activePage == 'specialties' ? 'page' : null}">Đặc sản</a>
+            <a href="/dia-diem" data-dock-item th:href="@{/dia-diem}"
+               th:attr="aria-current=${activePage == 'destinations' ? 'page' : null}">Địa điểm</a>
+            <a href="/bai-viet" data-dock-item th:href="@{/bai-viet}"
+               th:attr="aria-current=${activePage == 'articles' ? 'page' : null}">Cẩm nang</a>
+            <a href="/thu-vien" data-dock-item th:href="@{/thu-vien}"
+               th:attr="aria-current=${activePage == 'gallery' ? 'page' : null}">Thư viện ảnh</a>
+        </nav>
+    </div>
+</header>
+
+<main id="noi-dung" th:replace="${content}"></main>
+
+<footer class="site-footer">
+    <div class="page-width footer-inner">
+        <div class="footer-brand">
+            <p class="footer-title"><span class="brand-symbol brand-symbol-sm" aria-hidden="true"></span> Du lịch Lục Ngạn</p>
+            <p class="footer-tagline">Vườn vải thiều chín đỏ, hồ nước xanh và hương vị đặc sản vùng đồi.</p>
+        </div>
+        <nav class="footer-links" aria-label="Thông tin và lịch trình">
+            <a th:if="${navSections != null and navSections.about}" th:href="@{/gioi-thieu}"
+               th:attr="aria-current=${activePage == 'about' ? 'page' : null}">Giới thiệu</a>
+            <a th:href="@{/lien-he}" th:attr="aria-current=${activePage == 'contact' ? 'page' : null}">Liên hệ</a>
+            <a th:href="@{/tour}" th:attr="aria-current=${activePage == 'tours' ? 'page' : null}">Xem lịch trình tham khảo</a>
+        </nav>
+    </div>
+</footer>
+</body>
+</html>

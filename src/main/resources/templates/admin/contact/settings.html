@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Thông tin liên hệ', 'contact-settings', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1>Thông tin liên hệ công khai</h1>
+        <a class="text-link" th:href="@{/admin/lien-he}">Về hộp thư</a>
+    </header>
+    <form class="admin-card admin-form workspace-form" method="post" th:action="@{/admin/lien-he/cau-hinh}" th:object="${form}">
+        <p class="admin-hint">Nhập những thông tin bạn muốn hiển thị trên trang Liên hệ. Bỏ trống trường để ẩn khỏi trang.</p>
+        <label>Địa chỉ<textarea th:field="*{address}" maxlength="300" rows="3"></textarea>
+            <span class="workspace-field-error" th:errors="*{address}"></span></label>
+        <label>Điện thoại<input type="tel" th:field="*{phone}" maxlength="24">
+            <span class="workspace-field-error" th:errors="*{phone}"></span></label>
+        <label>Email<input type="email" th:field="*{email}" maxlength="254">
+            <span class="workspace-field-error" th:errors="*{email}"></span></label>
+        <label>Liên kết Facebook<input type="url" th:field="*{facebook}" maxlength="800" placeholder="https://www.facebook.com/">
+            <span class="workspace-field-error" th:errors="*{facebook}"></span></label>
+        <label>Liên kết Zalo<input type="url" th:field="*{zalo}" maxlength="800" placeholder="https://zalo.me/">
+            <span class="workspace-field-error" th:errors="*{zalo}"></span></label>
+        <button type="submit" class="site-button site-button-primary">Lưu thông tin liên hệ</button>
+    </form>
+</section>
+</body>
+</html>

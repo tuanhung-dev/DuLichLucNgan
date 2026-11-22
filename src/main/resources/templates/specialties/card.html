@@ -1,0 +1,31 @@
+<article xmlns:th="http://www.thymeleaf.org" th:fragment="card(item)" class="catalog-item"
+         th:with="profile=${item.effectiveProfile()}">
+    <a class="catalog-image" th:href="@{/dac-san/{slug}(slug=${item.slug})}"
+       th:aria-label="'Xem chi tiết ' + ${item.title}">
+        <img th:if="${item.imagePath() != null}" th:src="@{${item.imagePath()}}"
+             th:alt="${item.imageAlt()}"
+             width="1440" height="960" loading="lazy"
+             onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+        <span th:hidden="${item.imagePath() != null}">Ảnh đang cập nhật</span>
+    </a>
+    <div class="catalog-copy">
+        <p class="catalog-category" th:text="${item.category.label()}">Trái cây</p>
+        <h3 data-article-heading th:text="${item.title}">Vải thiều Lục Ngạn</h3>
+        <p class="catalog-origin"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${item.origin}">Lục Ngạn</span></p>
+        <p class="catalog-season" th:if="${profile.hasText(profile.seasonWindow())}">
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            <span th:text="${profile.seasonWindow()}">Tháng 6 – Tháng 7</span>
+        </p>
+        <p class="catalog-summary" th:text="${item.summary}">Giới thiệu đặc sản.</p>
+        <th:block th:if="${showSpecialtyExcerpt == true}" th:with="reading=${item.readingParagraphs()}, edition=${@specialtyCatalog.readingFor(item)}">
+            <details class="catalog-reading-preview" th:if="${!reading.isEmpty() && reading[0] != item.summary}">
+                <summary>Đọc nhanh<span class="visually-hidden" th:text="' ' + ${item.title}"></span></summary>
+                <strong class="catalog-reading-question" th:if="${edition != null}" th:text="${edition.question}"></strong>
+                <p th:text="${reading[0]}"></p>
+            </details>
+        </th:block>
+        <p class="catalog-price" th:if="${item.hasReferencePrice()}" th:text="${item.priceLabel()}"></p>
+        <a class="text-link catalog-action" th:href="@{/dac-san/{slug}(slug=${item.slug})}"
+           th:aria-label="'Khám phá sản vật ' + ${item.title}">Khám phá sản vật <span aria-hidden="true">→</span></a>
+    </div>
+</article>

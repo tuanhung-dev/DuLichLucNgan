@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Tài khoản', 'accounts', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <h1>Tài khoản</h1>
+        <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/tai-khoan/moi}">Thêm tài khoản</a>
+    </header>
+    <p class="admin-card" th:unless="${ready}">Chạy <code>database/13_admin_workspace.sql</code> để mở phần quản lý tài khoản.</p>
+    <th:block th:if="${ready}">
+        <form class="admin-card admin-form workspace-filter" method="get" th:action="@{/admin/tai-khoan}">
+            <label>Tìm tên hoặc email<input type="search" name="q" maxlength="120" th:value="${query}"></label>
+            <label>Vai trò
+                <select name="vaiTro">
+                    <option value="">Tất cả vai trò</option>
+                    <option th:each="option : ${roles}" th:value="${option.name()}" th:text="${option.label()}"
+                            th:selected="${role == option.name()}"></option>
+                </select>
+            </label>
+            <label>Trạng thái
+                <select name="trangThai">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="enabled" th:selected="${state == 'enabled'}">Hoạt động</option>
+                    <option value="disabled" th:selected="${state == 'disabled'}">Đã vô hiệu hóa</option>
+                </select>
+            </label>
+            <button class="site-button admin-secondary" type="submit">Lọc tài khoản</button>
+        </form>
+        <p class="workspace-count" th:text="${results.totalItems + ' tài khoản'}">0 tài khoản</p>
+        <p class="admin-card" th:if="${results.items.isEmpty()}">Chưa có tài khoản phù hợp.</p>
+        <div class="admin-card workspace-table-wrap" tabindex="0" role="region" aria-label="Tài khoản" th:unless="${results.items.isEmpty()}">
+            <table class="workspace-table" aria-label="Tài khoản">
+                <thead><tr><th scope="col">Tên và email</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th></tr></thead>
+                <tbody>
+                    <tr th:each="user : ${results.items}">
+                        <td><a class="text-link" th:text="${user.name}" th:href="@{/admin/tai-khoan/{id}(id=${user.id})}"></a>
+                            <small th:text="${user.email}"></small></td>
+                        <td th:text="${user.role.label()}"></td>
+                        <td><span class="workspace-badge" th:attr="data-status=${user.enabled ? 'ENABLED' : 'DISABLED'}"
+                                  th:text="${user.statusLabel()}"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="admin-filters admin-publish" th:if="${results.totalPages > 1}" aria-label="Phân trang tài khoản">
+            <a th:if="${results.number > 1}"
+               th:href="@{/admin/tai-khoan(q=${query},vaiTro=${role},trangThai=${state},trang=${results.number - 1})}">Trang trước</a>
+            <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1 / 2</span>
+            <a th:if="${results.number < results.totalPages}"
+               th:href="@{/admin/tai-khoan(q=${query},vaiTro=${role},trangThai=${state},trang=${results.number + 1})}">Trang sau</a>
+        </nav>
+    </th:block>
+</section>
+</body>
+</html>

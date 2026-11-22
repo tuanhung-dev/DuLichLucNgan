@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Đăng ký tham quan', 'Gửi yêu cầu tham quan Lục Ngạn theo tour, địa điểm hoặc hỏi tư vấn.', 'bookings', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width booking-page" tabindex="-1">
+    <nav class="breadcrumb-nav booking-path" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Đăng ký tham quan</span>
+    </nav>
+    <header class="booking-heading">
+        <h1>Đăng ký tham quan</h1>
+        <p>Chọn nơi muốn ghé, ngày dự kiến và quy mô đoàn để gửi yêu cầu.</p>
+    </header>
+
+    <div class="booking-layout">
+        <form class="booking-form" method="post" th:action="@{/dang-ky-tham-quan}" th:object="${form}">
+            <input type="hidden" th:field="*{token}">
+            <p class="booking-notice" th:unless="${ready}" role="status">
+                Chế độ xem trước. Khởi động với profile <strong>sqlserver</strong> và chạy script 12 để gửi yêu cầu.
+            </p>
+            <p class="booking-error booking-message" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" role="alert"></p>
+            <p class="booking-error booking-message" th:if="${#fields.hasErrors('token')}" th:errors="*{token}" role="alert"></p>
+
+            <fieldset>
+                <legend>Chuyến tham quan</legend>
+                <label for="visit-target">Tour hoặc địa điểm</label>
+                <select id="visit-target" th:field="*{target}">
+                    <option value="">Tư vấn chung</option>
+                    <option th:if="${unavailableTarget}" th:value="${form.target}">Lựa chọn đã tạm dừng</option>
+                    <optgroup label="Tour" th:unless="${choices.tours.isEmpty()}">
+                        <option th:each="choice : ${choices.tours}" th:value="${choice.value}"
+                                th:text="${choice.label}">Một buổi ghé vườn vải</option>
+                    </optgroup>
+                    <optgroup label="Địa điểm" th:unless="${choices.destinations.isEmpty()}">
+                        <option th:each="choice : ${choices.destinations}" th:value="${choice.value}"
+                                th:text="${choice.label}">Hồ Khuôn Thần</option>
+                    </optgroup>
+                </select>
+                <p class="booking-error" th:if="${#fields.hasErrors('target')}" th:errors="*{target}"></p>
+                <p class="booking-hint" th:if="${unavailableTarget && !#fields.hasErrors('target')}">
+                    Tour hoặc địa điểm đã chọn đang tạm dừng. Hãy chọn mục khác hoặc gửi tư vấn chung.
+                </p>
+
+                <div class="booking-fields">
+                    <div>
+                        <label for="visit-date">Ngày dự kiến</label>
+                        <input id="visit-date" type="date" th:field="*{visitDate}" th:min="${today}" required>
+                        <p class="booking-error" th:if="${#fields.hasErrors('visitDate')}" th:errors="*{visitDate}"></p>
+                    </div>
+                    <div>
+                        <label for="visit-group">Số người</label>
+                        <input id="visit-group" type="number" th:field="*{groupSize}" min="1" step="1" required>
+                        <p class="booking-error" th:if="${#fields.hasErrors('groupSize')}" th:errors="*{groupSize}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Thông tin liên hệ</legend>
+                <div class="booking-fields">
+                    <div>
+                        <label for="visit-name">Họ và tên</label>
+                        <input id="visit-name" th:field="*{fullName}" autocomplete="name" maxlength="120" required>
+                        <p class="booking-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                    </div>
+                    <div>
+                        <label for="visit-phone">Số điện thoại</label>
+                        <input id="visit-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="32" required>
+                        <p class="booking-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+                    </div>
+                </div>
+                <label for="visit-email">Email <span class="booking-optional">(tùy chọn)</span></label>
+                <input id="visit-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254">
+                <p class="booking-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+
+                <label for="visit-note">Ghi chú <span class="booking-optional">(tùy chọn)</span></label>
+                <textarea id="visit-note" th:field="*{note}" rows="4" maxlength="1500"
+                          placeholder="Ví dụ đi cùng trẻ nhỏ hoặc muốn tìm hiểu thêm một điểm dừng"></textarea>
+                <p class="booking-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></p>
+            </fieldset>
+
+            <button class="site-button site-button-primary" type="submit" th:disabled="${!ready}">Gửi yêu cầu tham quan</button>
+        </form>
+
+        <aside class="booking-guide" aria-labelledby="booking-guide-title">
+            <figure>
+                <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
+                     width="1536" height="864" alt="Minh họa vùng đồi và vườn cây Lục Ngạn" loading="lazy">
+                <figcaption>Ảnh minh họa</figcaption>
+            </figure>
+            <div>
+                <h2 id="booking-guide-title">Sau khi gửi</h2>
+                <p>Yêu cầu được ghi nhận ở trạng thái chờ xác nhận. Hãy giữ mã yêu cầu để đối chiếu khi quản trị viên liên hệ.</p>
+                <a href="/tour" th:href="@{/tour}" class="text-link">Xem các tour <span aria-hidden="true">→</span></a>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

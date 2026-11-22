@@ -1,0 +1,259 @@
+package vn.edu.lucngan.service;
+
+import java.io.IOException;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.multipart.MultipartFile;
+import vn.edu.lucngan.dto.Destination;
+import vn.edu.lucngan.dto.DestinationForm;
+import vn.edu.lucngan.dto.ManagedDestination;
+import vn.edu.lucngan.dto.Specialty;
+import vn.edu.lucngan.entity.PublicationStatus;
+import vn.edu.lucngan.repository.DestinationRepository;
+
+@Service
+public class DestinationEditor {
+    private static final LocalImageStorage.Folder FOLDER = LocalImageStorage.Folder.DESTINATIONS;
+    private final DestinationRepository repository;
+    private final LocalImageStorage images;
+    private final ObjectProvider<PlatformTransactionManager> transactions;
+
+    public DestinationEditor(DestinationRepository repository, LocalImageStorage images,
+                             ObjectProvider<PlatformTransactionManager> transactions) {
+        this.repository = repository;
+        this.images = images;
+        this.transactions = transactions;
+    }
+
+    public boolean available() {
+        return repository.available();
+    }
+
+    public boolean richProfileAvailable() {
+        return repository.richProfileAvailable();
+    }
+
+    public boolean coordinatesAvailable() {
+        return repository.coordinatesAvailable();
+    }
+
+    public List<ManagedDestination> search(String query, Optional<PublicationStatus> status) {
+        var search = SpecialtyCatalog.normalize(query);
+        return repository.list(status).stream()
+                .filter(item -> DestinationCatalog.searchText(item.slug(), item.editing()).contains(search))
+                .toList();
+    }
+
+    public Optional<ManagedDestination> find(int id) {
+        return repository.find(id);
+    }
+
+    public List<ManagedDestination.Photo> photos(int id) {
+        return repository.photos(id);
+    }
+
+    public int create(DestinationForm form) {
+        var slug = clean(form.slug());
+        if (slug == null) {
+            slug = SpecialtyCatalog.normalize(form.title()).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+        }
+        if (slug.length() > 100 || !slug.matches("[a-z0-9]+(?:-[a-z0-9]+)*")) {
+            throw new IllegalArgumentException("Đường dẫn cần tối đa 100 ký tự, dùng chữ thường, số và dấu gạch nối.");
+        }
+        return repository.create(slug, content(form));
+    }
+
+    public void saveDraft(int id, int revision, DestinationForm form) {
+        var copy = content(form);
+        write(() -> {
+            lockEditable(id, revision);
+            repository.saveDraft(id, copy);
+        });
+    }
+
+    public void publish(int id, int revision) {
+        write(() -> {
+            var place = lockEditable(id, revision);
+            var selected = repository.photos(id).stream().filter(ManagedDestination.Photo::selected)
+                    .map(ManagedDestination.Photo::image).toList();
+            var cover = selected.stream().filter(photo -> Long.valueOf(photo.id()).equals(place.draftCoverId()))
+                    .findFirst().orElse(selected.isEmpty() ? null : selected.get(0));
+            if (selected.stream().anyMatch(photo -> photo.uploaded() && images.read(FOLDER, photo.asset()).isEmpty())) {
+                throw new IllegalArgumentException("Có ảnh không tìm thấy trong thư mục tải lên. Hãy bỏ ảnh đó khỏi album hoặc khôi phục tệp.");
+            }
+            repository.publish(id, place.editing(), cover == null ? null : cover.id());
+        });
+    }
+
+    public void changeStatus(int id, int revision, PublicationStatus target) {
+        write(() -> {
+            var place = lock(id, revision);
+            if (target == PublicationStatus.PUBLISHED || place.status() == target
+                    || (place.status() == PublicationStatus.ARCHIVED && target != PublicationStatus.DRAFT)) {
+                throw new IllegalArgumentException("Trạng thái địa điểm đã thay đổi. Hãy tải lại trang.");
+            }
+            repository.changeStatus(id, target);
+        });
+    }
+
+    public void upload(int id, int revision, MultipartFile image, String alt, String caption,
+                       int order, boolean illustrative) throws IOException {
+        var description = clean(alt);
+        var note = clean(caption);
+        if (description == null || description.length() > 180 || (note != null && note.length() > 260)
+                || order < 0 || order > 10000) {
+            throw new IllegalArgumentException("Nhập mô tả ảnh tối đa 180 ký tự, chú thích tối đa 260 ký tự và thứ tự từ 0 đến 10.000.");
+        }
+        var stored = images.store(FOLDER, image);
+        try {
+            write(() -> {
+                var place = lockEditable(id, revision);
+                repository.addPhoto(id, stored.key(), description, note, order, illustrative);
+                repository.setDraftCover(id, place.draftCoverId());
+            });
+        } catch (RuntimeException failure) {
+            try {
+                images.delete(FOLDER, stored.key());
+            } catch (IOException cleanup) {
+                failure.addSuppressed(cleanup);
+            }
+            throw failure;
+        }
+    }
+
+    public void selectPhoto(int id, int revision, long photoId, boolean include) {
+        write(() -> {
+            var place = lockEditable(id, revision);
+            photo(id, photoId);
+            repository.selectPhoto(id, photoId, include);
+            var cover = !include && Long.valueOf(photoId).equals(place.draftCoverId()) ? null : place.draftCoverId();
+            repository.setDraftCover(id, cover);
+        });
+    }
+
+    public void selectCover(int id, int revision, long photoId) {
+        write(() -> {
+            lockEditable(id, revision);
+            if (!photo(id, photoId).selected()) {
+                throw new IllegalArgumentException("Chọn ảnh vào album trước khi đặt làm ảnh đại diện.");
+            }
+            repository.setDraftCover(id, photoId);
+        });
+    }
+
+    public Optional<LocalImageStorage.ImageFile> uploadedPreview(int id, long photoId) {
+        return repository.findPhoto(id, photoId).map(ManagedDestination.Photo::image)
+                .filter(Destination.Photo::uploaded).flatMap(photo -> images.read(FOLDER, photo.asset()));
+    }
+
+    private ManagedDestination.Photo photo(int id, long photoId) {
+        return repository.findPhoto(id, photoId)
+                .orElseThrow(() -> new IllegalArgumentException("Ảnh này không thuộc địa điểm đang chỉnh sửa."));
+    }
+
+    private ManagedDestination lockEditable(int id, int revision) {
+        var place = lock(id, revision);
+        if (!place.editable()) {
+            throw new IllegalArgumentException("Khôi phục địa điểm về bản nháp trước khi chỉnh sửa.");
+        }
+        return place;
+    }
+
+    private ManagedDestination lock(int id, int revision) {
+        var place = repository.lock(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy địa điểm."));
+        if (place.revision() != revision) {
+            throw new OptimisticLockingFailureException("Địa điểm vừa được cập nhật. Hãy xem bản mới nhất rồi thử lại.");
+        }
+        return place;
+    }
+
+    private void write(Runnable action) {
+        var transaction = new TransactionTemplate(transactions.getObject());
+        transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        transaction.executeWithoutResult(status -> action.run());
+    }
+
+    private static Destination.Content content(DestinationForm form) {
+        var source = clean(form.sourceUrl());
+        var map = clean(form.mapUrl());
+        if (source != null && Specialty.httpsUrl(source) == null) {
+            throw new IllegalArgumentException("Nguồn thông tin cần là đường dẫn HTTPS hợp lệ.");
+        }
+        if (map != null && DestinationForm.googleMapsUrl(map) == null) {
+            throw new IllegalArgumentException("Chỉ dùng liên kết HTTPS tới Google Maps đã xác minh.");
+        }
+        var specialtySlugs = normalizeSlugs(clean(form.specialtySlugs()));
+        var latText = clean(form.latitude());
+        var lngText = clean(form.longitude());
+        if ((latText == null) != (lngText == null)) {
+            throw new IllegalArgumentException("Nhập đầy đủ cả vĩ độ và kinh độ, hoặc để trống cả hai.");
+        }
+        Double latitude = latText == null ? null : parseCoordinate(latText, -90.0, 90.0, "Vĩ độ cần là số thực hợp lệ trong khoảng -90 đến 90.");
+        Double longitude = lngText == null ? null : parseCoordinate(lngText, -180.0, 180.0, "Kinh độ cần là số thực hợp lệ trong khoảng -180 đến 180.");
+        var profile = new Destination.Profile(
+                clean(form.bestSeason()),
+                clean(form.idealHours()),
+                clean(form.suggestedDuration()),
+                clean(form.distanceFromCenter()),
+                clean(form.landscapeStory()),
+                clean(form.highlights()),
+                clean(form.gettingThere()),
+                clean(form.visitorNotes()),
+                specialtySlugs,
+                latitude,
+                longitude
+        );
+        return new Destination.Content(form.title().strip(), form.category(), form.area().strip(), form.summary().strip(),
+                form.description().strip(), lowercaseHttps(source), lowercaseHttps(map), form.sortOrder(),
+                Boolean.TRUE.equals(form.featured()), profile);
+    }
+
+    private static Double parseCoordinate(String raw, double min, double max, String message) {
+        try {
+            double value = Double.parseDouble(raw.replace(',', '.'));
+            if (!Double.isFinite(value) || value < min || value > max) {
+                throw new IllegalArgumentException(message);
+            }
+            return Math.round(value * 1_000_000.0) / 1_000_000.0;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    private static String normalizeSlugs(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        var slugs = new LinkedHashSet<String>();
+        for (String token : raw.split("[,\\s]+")) {
+            if (token.isEmpty()) {
+                continue;
+            }
+            if (token.length() > 100 || !token.matches("[a-z0-9]+(?:-[a-z0-9]+)*")) {
+                throw new IllegalArgumentException("Slug đặc sản liên kết chỉ dùng chữ thường không dấu, số và dấu gạch nối (ngăn cách bằng dấu phẩy).");
+            }
+            slugs.add(token);
+        }
+        if (slugs.isEmpty()) {
+            return null;
+        }
+        return slugs.stream().collect(Collectors.joining(","));
+    }
+
+    private static String lowercaseHttps(String url) {
+        return url == null ? null : "https" + url.substring(5);
+    }
+
+    private static String clean(String text) {
+        return text == null || text.isBlank() ? null : text.strip();
+    }
+}

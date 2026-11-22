@@ -1,0 +1,13 @@
+<dialog xmlns:th="http://www.thymeleaf.org" th:fragment="lightbox"
+        class="landing-lightbox" data-gallery-dialog aria-label="Xem ảnh">
+    <button class="gallery-close" type="button" data-gallery-close aria-label="Đóng ảnh" autofocus>×</button>
+    <figure>
+        <img data-gallery-image alt="">
+        <figcaption id="gallery-photo-caption" data-gallery-caption aria-live="polite"></figcaption>
+    </figure>
+    <nav class="gallery-controls" data-gallery-controls aria-label="Ảnh trong bộ" hidden>
+        <button type="button" data-gallery-previous aria-label="Ảnh trước">←</button>
+        <span data-gallery-counter></span>
+        <button type="button" data-gallery-next aria-label="Ảnh sau">→</button>
+    </nav>
+</dialog>

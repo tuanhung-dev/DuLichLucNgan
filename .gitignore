@@ -1,0 +1,13 @@
+target/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+application-local.properties
+uploads/
+*.log
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/*.part
+.DS_Store
+Thumbs.db

@@ -1,0 +1,293 @@
+/* The first paint contains every heading, metric and link. */
+html { scroll-behavior: auto; }
+.reading-progress {
+    position: absolute; height: 2px; background: var(--red); inset: auto 0 -1px;
+    transform-origin: left; pointer-events: none;
+}
+.reading-progress[hidden] { display: none; }
+@keyframes orchard-cover { from { transform: scale(1.02); } to { transform: none; } }
+@keyframes orchard-heading { from { transform: translateY(8px); } to { transform: none; } }
+@keyframes state-in { from { opacity: .68; } to { opacity: 1; } }
+@keyframes panel-in { from { opacity: .7; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+    [data-story-image].in-view { animation: state-in 300ms ease-out; }
+    .landing-cover h1 { animation: orchard-heading 300ms cubic-bezier(.2,.65,.25,1); }
+    .destination-map-preview.is-updating { animation: state-in 180ms ease-out; }
+    .four-seasons-panel.is-entering { animation: state-in 200ms ease-out; }
+    .travel-site summary::after { transition: transform 120ms ease; }
+    .travel-site details[open] > summary::after { transform: rotate(180deg); }
+
+    /* Phase 1.1: Spring Top Dock Navigation (from ThreeUI AnimatedTopDock) */
+    @media (min-width: 58.01rem) and (hover: hover) and (pointer: fine) {
+        .travel-site .site-nav[data-top-dock] {
+            position: relative;
+            align-items: center;
+            gap: clamp(.2rem, .75vw, .55rem);
+        }
+        .travel-site .site-nav[data-top-dock] a[data-dock-item] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: .46rem .78rem;
+            border-radius: 999px;
+            border-bottom: 0;
+            will-change: width, height, transform;
+            transition:
+                color 180ms ease,
+                background-color 180ms ease,
+                box-shadow 220ms ease;
+        }
+        .travel-site .site-nav[data-top-dock] a[data-dock-item]::after {
+            content: "";
+            position: absolute;
+            bottom: .22rem;
+            left: 50%;
+            width: calc(36% + var(--dock-influence, 0) * 32%);
+            height: 2px;
+            border-radius: 999px;
+            background: var(--red);
+            transform: translateX(-50%) scaleX(var(--dock-influence, 0));
+            opacity: calc(var(--dock-influence, 0) * 0.95);
+            transition: opacity 160ms ease;
+            pointer-events: none;
+        }
+        .travel-site .site-nav[data-top-dock] a[data-dock-item][aria-current="page"] {
+            background: rgba(164, 43, 54, 0.09);
+            color: var(--red-deep);
+        }
+        .travel-site .site-nav[data-top-dock] a[data-dock-item][aria-current="page"]::after {
+            transform: translateX(-50%) scaleX(1);
+            opacity: 0.9;
+        }
+        .travel-site .site-nav[data-top-dock] a[data-dock-item][data-dock-near="true"] {
+            color: var(--red-deep);
+            background: rgba(164, 43, 54, calc(0.05 + var(--dock-influence, 0) * 0.09));
+            box-shadow:
+                0 8px 20px rgba(164, 43, 54, calc(var(--dock-influence, 0) * 0.16)),
+                inset 0 1px 0 rgba(255, 255, 255, 0.82);
+        }
+    }
+
+    /* Phase 1.2: Tactile CTA Buttons (from ThreeUI TactileButton, without text sliding) */
+    .travel-site .site-button[data-cta-enhanced="true"],
+    .site-button[data-cta-enhanced="true"] {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+            transform 420ms cubic-bezier(0.15, 0.83, 0.66, 1),
+            box-shadow 420ms cubic-bezier(0.15, 0.83, 0.66, 1),
+            background-color var(--ease),
+            border-color var(--ease),
+            color var(--ease);
+    }
+    .travel-site .site-button[data-cta-enhanced="true"]:hover,
+    .site-button[data-cta-enhanced="true"]:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(130, 29, 39, 0.24), 0 3px 8px rgba(34, 31, 26, 0.1);
+    }
+    .travel-site .site-button[data-cta-enhanced="true"]:active,
+    .site-button[data-cta-enhanced="true"]:active {
+        transform: translateY(1px) scale(0.985);
+        transition-duration: 90ms;
+    }
+    .site-button__sheen {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0;
+        background:
+            radial-gradient(120px circle at var(--btn-x, 50%) var(--btn-y, 100%), rgba(255, 255, 255, 0.26), transparent 70%),
+            linear-gradient(0deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 55%, transparent 100%);
+        transition: opacity 420ms cubic-bezier(0.15, 0.83, 0.66, 1);
+    }
+    .site-button__glow {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        z-index: 1;
+        width: 56%;
+        height: 1.5px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        opacity: 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, rgba(255, 248, 236, 0.95), transparent);
+        filter: blur(0.5px);
+        transition:
+            opacity 420ms cubic-bezier(0.15, 0.83, 0.66, 1),
+            width 420ms cubic-bezier(0.15, 0.83, 0.66, 1);
+    }
+    .travel-site .site-button[data-cta-enhanced="true"]:hover .site-button__sheen,
+    .travel-site .site-button[data-cta-enhanced="true"]:focus-visible .site-button__sheen,
+    .site-button[data-cta-enhanced="true"]:hover .site-button__sheen,
+    .site-button[data-cta-enhanced="true"]:focus-visible .site-button__sheen {
+        opacity: 1;
+    }
+    .travel-site .site-button[data-cta-enhanced="true"]:hover .site-button__glow,
+    .travel-site .site-button[data-cta-enhanced="true"]:focus-visible .site-button__glow,
+    .site-button[data-cta-enhanced="true"]:hover .site-button__glow,
+    .site-button[data-cta-enhanced="true"]:focus-visible .site-button__glow {
+        opacity: 0.92;
+        width: 78%;
+    }
+
+    /* Phase 1.4: Laptop Tactile 3D Cards (from ThreeUI Tactile / Carousel) */
+    @media (min-width: 58.01rem) and (hover: hover) and (pointer: fine) {
+        .travel-site [data-tactile-card="true"],
+        .story-index > article[data-tactile-card="true"] {
+            position: relative;
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition:
+                transform 360ms cubic-bezier(0.15, 0.83, 0.66, 1),
+                box-shadow 360ms cubic-bezier(0.15, 0.83, 0.66, 1);
+        }
+        .travel-site [data-tactile-card="true"][data-card-active="true"],
+        .travel-site [data-tactile-card="true"][data-card-active="true"]:hover,
+        .story-index > article[data-tactile-card="true"][data-card-active="true"]:hover {
+            transform:
+                perspective(1050px)
+                rotateX(var(--card-rx, 0deg))
+                rotateY(var(--card-ry, 0deg))
+                translateY(-4px);
+            box-shadow: 0 14px 32px rgba(27, 46, 31, 0.10);
+        }
+    }
+
+    /* Phase 4: ThinkingButton Orbiting Comet Trace for Form Submit Buttons */
+    @keyframes thinking-comet-spin {
+        to { transform: rotate(360deg); }
+    }
+    .site-button[data-thinking-button="true"]::before {
+        content: "";
+        position: absolute;
+        inset: -120%;
+        z-index: 0;
+        background: conic-gradient(
+            from 0deg,
+            transparent 0deg 260deg,
+            rgba(255, 232, 179, 0.35) 295deg,
+            rgba(255, 255, 255, 0.95) 348deg,
+            transparent 360deg
+        );
+        opacity: 0;
+        pointer-events: none;
+        animation: thinking-comet-spin 2.4s linear infinite;
+        transition: opacity 280ms ease;
+    }
+    .site-button[data-thinking-button="true"]::after {
+        content: "";
+        position: absolute;
+        inset: 1.5px;
+        z-index: 1;
+        border-radius: calc(var(--radius-sm, .3rem) - 1px);
+        background: inherit;
+        pointer-events: none;
+    }
+    .site-button[data-thinking-button="true"]:hover::before,
+    .site-button[data-thinking-button="true"]:focus-visible::before,
+    .site-button[data-thinking-button="true"][data-thinking-active="true"]::before {
+        opacity: 1;
+    }
+    .site-button[data-thinking-button="true"][data-thinking-active="true"]::before {
+        animation-duration: 1.15s;
+    }
+
+    /* Phase 5: Page-Specific Scenic Animations (Landscape, Koi Lake Ripple, Verlet Woven Cloth, Emerald Horizon, 3D Guidebook Cards) */
+    .season-cover,
+    .destination-hero,
+    .specialty-cover,
+    .about-cover,
+    .editorial-masthead {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+    .scenic-backdrop-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        display: block;
+    }
+    .season-cover > *:not(.scenic-backdrop-canvas),
+    .destination-hero > *:not(.scenic-backdrop-canvas),
+    .specialty-cover > *:not(.scenic-backdrop-canvas),
+    .about-cover > *:not(.scenic-backdrop-canvas),
+    .editorial-masthead > *:not(.scenic-backdrop-canvas) {
+        position: relative;
+        z-index: 2;
+    }
+    .season-daylight-switcher {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .35rem;
+        margin-top: .85rem;
+        padding: .28rem;
+        border: 1px solid rgba(35, 68, 51, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 254, 251, 0.78);
+        backdrop-filter: blur(6px);
+    }
+    .season-daylight-switcher button {
+        border: 0;
+        border-radius: 999px;
+        padding: .34rem .78rem;
+        background: transparent;
+        color: var(--leaf);
+        font: 600 .8rem/1 var(--body-font);
+        cursor: pointer;
+        transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+    }
+    .season-daylight-switcher button:hover {
+        background: rgba(35, 68, 51, 0.08);
+    }
+    .season-daylight-switcher button.is-active {
+        background: var(--leaf);
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(26, 51, 38, 0.22);
+    }
+
+    /* 3D Travel Guidebook / Sketchbook Dossier Cards (from ThreeUI BookshelfScene & Sketchbook) */
+    @media (min-width: 58.01rem) and (hover: hover) and (pointer: fine) {
+        .travel-site [data-guidebook-card="true"] {
+            position: relative;
+            padding-left: .55rem;
+            border-radius: .35rem;
+            background: linear-gradient(90deg, rgba(35, 68, 51, 0.08) 0, rgba(35, 68, 51, 0.02) .45rem, transparent .55rem);
+            box-shadow:
+                inset 3px 0 0 var(--leaf),
+                3px 3px 0 #ebe4d4,
+                6px 6px 0 #ded5c1,
+                0 10px 24px rgba(27, 46, 31, 0.06);
+            transform-origin: left center;
+            transition:
+                transform 420ms cubic-bezier(0.15, 0.83, 0.66, 1),
+                box-shadow 420ms cubic-bezier(0.15, 0.83, 0.66, 1);
+        }
+        .travel-site [data-guidebook-card="true"]:hover {
+            transform: perspective(1200px) rotateY(-5.5deg) translateY(-4px);
+            box-shadow:
+                inset 4px 0 0 var(--red),
+                5px 5px 0 #ebe4d4,
+                9px 9px 0 #d8ceb8,
+                14px 18px 34px rgba(27, 46, 31, 0.13);
+        }
+    }
+}
+@media (min-width: 47.51rem) and (prefers-reduced-motion: no-preference) {
+    .landing-cover-image img { animation: orchard-cover 520ms cubic-bezier(.2,.65,.25,1); }
+}
+@media (max-width: 58rem) and (prefers-reduced-motion: no-preference) {
+    [data-menu-ready] .nav-toggle[aria-expanded="true"] + .site-nav { animation: panel-in 160ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .reading-progress { display: none; }
+    .travel-site *:hover img, .travel-site .site-button:hover { transform: none; }
+}

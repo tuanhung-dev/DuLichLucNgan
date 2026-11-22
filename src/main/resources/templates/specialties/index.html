@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site(${page.title}, ${page.description}, 'specialties', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width specialties-page" tabindex="-1">
+    <nav class="breadcrumb-nav specialty-breadcrumb" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Đặc sản</span>
+    </nav>
+
+    <section class="specialty-cover" aria-labelledby="specialty-title">
+        <div class="specialty-cover-copy">
+            <span class="specialty-eyebrow">Bách khoa sản vật địa phương · Vùng đồi Lục Ngạn</span>
+            <h1 id="specialty-title" th:text="${page.title}">Đặc sản Lục Ngạn</h1>
+            <p th:text="${page.description}">Khám phá hương vị địa phương.</p>
+            <div class="specialty-cover-actions">
+                <a class="site-button site-button-primary" href="#danh-muc-dac-san">Khám phá đặc sản <span aria-hidden="true">↓</span></a>
+                <a class="site-button specialty-button-outline" href="#chuyen-de-dac-san"
+                   th:if="${unfiltered && !topicPages.isEmpty()}">
+                    <span th:text="${topicPages.size()} + ' trang chuyên đề'">Các trang chuyên đề</span> <span aria-hidden="true">↓</span>
+                </a>
+                <a class="site-button specialty-button-outline" href="#bi-quyet-chon-qua"
+                   th:if="${unfiltered && topicPages.isEmpty()}">
+                    Cẩm nang chọn quà <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+        </div>
+        <div class="specialty-cover-photos">
+            <figure class="cover-photo-main">
+                <img src="/images/ro-vai.webp" th:src="@{/images/ro-vai.webp}" alt="Vải tươi trong rổ tre"
+                     width="1440" height="960" fetchpriority="high">
+                <figcaption>Ảnh minh họa</figcaption>
+            </figure>
+            <figure class="cover-photo-side">
+                <img src="/images/mi-gao.webp" th:src="@{/images/mi-gao.webp}" alt="Mì gạo khô trên mẹt tre"
+                     width="1440" height="960">
+            </figure>
+        </div>
+    </section>
+
+    <section class="specialty-facts-strip" th:if="${unfiltered}" aria-label="Tổng quan sản vật Lục Ngạn">
+        <dl class="specialty-facts-grid">
+            <div>
+                <dt><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> 5 nhóm đặc trưng</dt>
+                <dd>Trái cây tươi · Mì gạo · Chế biến · Mật ong · Ẩm thực dân tộc</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-certificate" aria-hidden="true"></i> Bảo hộ &amp; Chuẩn hóa</dt>
+                <dd>Vải thiều Lục Ngạn có chỉ dẫn địa lý. Với hàng đóng gói, hãy đối chiếu tên cơ sở và tên sản phẩm trên nhãn.</dd>
+            </div>
+            <div>
+                <dt><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Theo mùa cây trong vườn</dt>
+                <dd>Mùa hoa có mật, sang hè có vải, cuối năm là dịp tìm hiểu vườn cam và bưởi.</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-gift" aria-hidden="true"></i> Quà mang đi xa</dt>
+                <dd>Mì Chũ, vải sấy và mật ong đều có cách đóng gói riêng. Hạn dùng ghi trên từng sản phẩm.</dd>
+            </div>
+        </dl>
+    </section>
+
+    <nav class="specialty-shortcuts" th:if="${unfiltered}" aria-label="Khám phá đặc sản">
+        <a href="#kham-pha-san-vat" th:if="${!featuredReadings.isEmpty()}">Khám phá sản vật</a>
+        <a href="#danh-muc-dac-san">Danh mục đặc sản</a>
+        <a href="#chuyen-de-dac-san" th:if="${!topicPages.isEmpty()}" th:text="${topicPages.size()} + ' trang thông tin'">Các trang thông tin</a>
+        <a href="#lich-dac-san-4-mua">Mùa nào thức nấy</a>
+        <a href="#vung-nguyen-lieu-htx" th:if="${fieldHubs != null && !fieldHubs.isEmpty()}">HTX &amp; Vùng nguyên liệu</a>
+        <a href="#bi-quyet-chon-qua">Cẩm nang chọn quà</a>
+        <a href="#cam-nang-bai-viet" th:if="${!specialtyArticles.isEmpty()}">Bài viết liên quan</a>
+        <a href="#hoi-dap-dac-san">Hỏi đáp nhanh</a>
+    </nav>
+
+    <section id="kham-pha-san-vat" class="specialty-section reading-picks" th:if="${!featuredReadings.isEmpty()}"
+             aria-labelledby="reading-picks-title">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="reading-picks-title">Khám phá sản vật</h2>
+                <p>Mỗi sản vật mở ra từ một câu hỏi thực tế tại nhà vườn, làng nghề hoặc phiên chợ vùng cao, đi kèm các mục phân tích chuyên sâu và nguồn tư liệu báo chí đối chiếu.</p>
+            </div>
+        </div>
+        <div class="reading-picks-grid">
+            <article class="reading-pick-card" th:each="item : ${featuredReadings}" th:with="edition=${@specialtyCatalog.readingFor(item)}">
+                <div class="reading-pick-head">
+                    <span class="catalog-category" th:text="${item.title}"></span>
+                    <span class="reading-pick-meta" th:text="${edition.chapters.size() + ' mục · ' + edition.sources.size() + ' nguồn tư liệu'}">3 mục · 2 nguồn tư liệu</span>
+                </div>
+                <h3><a th:href="@{/dac-san/{slug}#chi-tiet-san-pham(slug=${item.slug})}"
+                       th:text="${edition.question}"></a></h3>
+                <p th:text="${item.summary}"></p>
+                <div class="reading-pick-chapters" aria-label="Các mục trong bài đọc">
+                    <a class="reading-pick-chapter-chip"
+                       th:each="chapter : ${edition.chapters}"
+                       th:href="@{/dac-san/{slug}(slug=${item.slug})} + '#' + ${chapter.anchor}"
+                       th:text="${chapter.title}">Mục bài đọc</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="danh-muc-dac-san" class="specialty-section" aria-labelledby="catalog-title">
+        <div class="specialty-toolbar">
+            <div>
+                <h2 id="catalog-title">Danh mục đặc sản</h2>
+                <p class="specialty-count" th:text="${totalItems} + ' đặc sản'">9 đặc sản</p>
+            </div>
+            <form class="specialty-search" action="/dac-san#danh-muc-dac-san"
+                  th:action="@{/dac-san#danh-muc-dac-san}" method="get">
+                <label for="specialty-search">Tìm theo tên, vùng trồng hoặc chứng nhận</label>
+                <div>
+                    <input id="specialty-search" type="search" name="q" th:value="${query}"
+                           maxlength="100" placeholder="Ví dụ: mi chu, vai thieu, tan lap">
+                    <input type="hidden" name="nhom" th:value="${selectedGroup}">
+                    <button class="site-button site-button-primary" type="submit">Tìm kiếm</button>
+                </div>
+            </form>
+        </div>
+        <nav class="specialty-filters" aria-label="Nhóm đặc sản">
+            <a th:href="@{/dac-san#danh-muc-dac-san(q=${query})}"
+               th:attr="aria-current=${selectedGroup.isEmpty() ? 'page' : null}">Tất cả</a>
+            <a th:each="category : ${categories}"
+               th:href="@{/dac-san#danh-muc-dac-san(q=${query},nhom=${category.code()})}"
+               th:text="${category.label()}"
+               th:attr="aria-current=${selectedGroup == category.code() ? 'page' : null}">Trái cây</a>
+            <a class="specialty-reset" th:if="${!query.isEmpty() || !selectedGroup.isEmpty()}"
+               th:href="@{/dac-san#danh-muc-dac-san}">Xóa bộ lọc</a>
+        </nav>
+        <div class="specialty-empty" th:if="${items.isEmpty()}">
+            <h3 th:text="${query.isEmpty() && selectedGroup.isEmpty() ? 'Chưa có đặc sản được công bố' : 'Chưa tìm thấy đặc sản phù hợp'}">Chưa tìm thấy đặc sản</h3>
+            <p th:if="${!query.isEmpty() || !selectedGroup.isEmpty()}">Thử tên ngắn hơn hoặc chọn nhóm khác.</p>
+        </div>
+        <div class="specialty-catalog" th:unless="${items.isEmpty()}" th:with="showSpecialtyExcerpt=true">
+            <th:block th:each="item : ${items}">
+                <article th:replace="~{specialties/card :: card(${item})}"></article>
+            </th:block>
+        </div>
+        <nav class="specialty-pagination" aria-label="Phân trang đặc sản" th:if="${totalPages > 1}">
+            <a th:if="${pageNumber > 1}" class="text-link"
+               th:href="@{/dac-san#danh-muc-dac-san(q=${query},nhom=${selectedGroup},trang=${pageNumber - 1})}">Trang trước</a>
+            <span th:text="'Trang ' + ${pageNumber} + ' / ' + ${totalPages}">Trang 1 / 2</span>
+            <a th:if="${pageNumber < totalPages}" class="text-link"
+               th:href="@{/dac-san#danh-muc-dac-san(q=${query},nhom=${selectedGroup},trang=${pageNumber + 1})}">Trang sau</a>
+        </nav>
+    </section>
+
+    <section id="chuyen-de-dac-san" class="specialty-section" aria-labelledby="specialty-topics-title"
+             th:if="${unfiltered && !topicPages.isEmpty()}">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="specialty-topics-title">Các trang thông tin chuyên sâu về Đặc sản Lục Ngạn</h2>
+                <p>Mỗi chuyên đề là một trang hồ sơ riêng biệt gồm thông số nhanh, phân tích chi tiết, bảng kiểm chọn mua – bảo quản, nguồn tư liệu chính thức và điểm đến – đặc sản liên kết.</p>
+            </div>
+        </div>
+        <div class="specialty-topic-grid story-index">
+            <article class="specialty-topic-card" th:each="tp : ${topicPages}">
+                <a class="specialty-topic-card-link" th:href="@{/dac-san/chuyen-de/{slug}(slug=${tp.slug})}">
+                    <figure class="specialty-topic-media">
+                        <img th:src="@{${tp.coverPath()}}" th:alt="${tp.coverAlt}" width="720" height="480" loading="lazy">
+                    </figure>
+                    <div class="specialty-topic-body">
+                        <span class="specialty-topic-eyebrow" th:text="${tp.eyebrow}">Chuyên đề đặc sản</span>
+                        <h3 th:text="${tp.title}">Tiêu đề chuyên đề</h3>
+                        <p class="specialty-topic-summary" th:text="${tp.subtitle}">Mô tả ngắn.</p>
+                        <p class="specialty-topic-meta" th:if="${!tp.factItems().isEmpty()}"
+                           th:text="${tp.factItems().get(0).hasLabel() ? (tp.factItems().get(0).label() + ': ' + tp.factItems().get(0).detail()) : tp.factItems().get(0).detail()}">
+                            Thông số chính
+                        </p>
+                        <span class="specialty-topic-cta">Đọc trang thông tin đầy đủ <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <section id="lich-dac-san-4-mua" class="specialty-section" th:if="${unfiltered}" aria-labelledby="specialty-calendar-title">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="specialty-calendar-title">Mùa nào thức nấy trên vùng đất Lục Ngạn</h2>
+                <p>Theo mùa hoa để tìm hiểu nghề nuôi ong, theo mùa quả để ghé vườn. Thời điểm thu hoạch thực tế tùy từng năm và từng vườn.</p>
+            </div>
+            <a class="text-link" th:if="${topicLinksByKey.containsKey('SEASONAL_MAP')}"
+               th:href="@{${topicLinksByKey.get('SEASONAL_MAP')}}">
+                Mở trang thông tin đầy đủ <span aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="specialty-season-cards">
+            <article class="specialty-season-card">
+                <span class="specialty-season-tag">Mùa xuân</span>
+                <h3>Hoa vải nở trắng &amp; Mật ong, ẩm thực vùng cao</h3>
+                <p>Khi vải nở hoa, người nuôi ong theo đàn vào vườn. Trong tư liệu về hội cuối xuân ở Lục Ngạn còn có món bánh trứng kiến.</p>
+                <a class="text-link specialty-season-topic-link" th:if="${topicLinksByKey.containsKey('HIGHLAND_CUISINE')}"
+                   th:href="@{${topicLinksByKey.get('HIGHLAND_CUISINE')}}">
+                    Chuyên đề Ẩm thực vùng cao <span aria-hidden="true">→</span>
+                </a>
+                <div class="specialty-season-links" th:unless="${springSpecialties.isEmpty()}">
+                    <a th:each="product : ${springSpecialties}" th:href="@{/dac-san/{slug}(slug=${product.slug})}"
+                       th:text="${product.title}">Mật ong hoa vải</a>
+                </div>
+            </article>
+            <article class="specialty-season-card specialty-season-highlight">
+                <span class="specialty-season-tag">Mùa hạ</span>
+                <h3>Vải chín sớm &amp; Vải thiều chính vụ</h3>
+                <p>Đọc câu chuyện vải U Hồng đầu vụ ở Tân Lập, rồi tìm những đặc điểm của quả chín trong hồ sơ vải thiều Lục Ngạn.</p>
+                <a class="text-link specialty-season-topic-link" th:href="@{/mua-vai-chin}">
+                    Trang chuyên đề Mùa vải chín <span aria-hidden="true">→</span>
+                </a>
+                <div class="specialty-season-links" th:unless="${summerSpecialties.isEmpty()}">
+                    <a th:each="product : ${summerSpecialties}" th:href="@{/dac-san/{slug}(slug=${product.slug})}"
+                       th:text="${product.title}">Vải thiều Lục Ngạn</a>
+                </div>
+            </article>
+            <article class="specialty-season-card">
+                <span class="specialty-season-tag">Mùa thu</span>
+                <h3>Chuyện phên mì &amp; vườn bưởi</h3>
+                <p>Sau mùa vải tươi, có thể khám phá nghề làm mì gạo hoặc tìm hiểu các giống bưởi trước vụ hái.</p>
+                <a class="text-link specialty-season-topic-link" th:if="${topicLinksByKey.containsKey('MI_CHU_CRAFT')}"
+                   th:href="@{${topicLinksByKey.get('MI_CHU_CRAFT')}}">
+                    Chuyên đề Làng nghề mì Chũ <span aria-hidden="true">→</span>
+                </a>
+                <div class="specialty-season-links" th:unless="${autumnSpecialties.isEmpty()}">
+                    <a th:each="product : ${autumnSpecialties}" th:href="@{/dac-san/{slug}(slug=${product.slug})}"
+                       th:text="${product.title}">Mì Chũ</a>
+                </div>
+            </article>
+            <article class="specialty-season-card">
+                <span class="specialty-season-tag">Mùa đông</span>
+                <h3>Cam lòng vàng, Cam ngọt &amp; Quà biếu cuối năm</h3>
+                <p>Vườn cây có múi cho một lý do trở lại vùng đồi sau mùa hè. Hỏi người trồng giống cam, bưởi nào đang đến kỳ hái.</p>
+                <a class="text-link specialty-season-topic-link" th:if="${topicLinksByKey.containsKey('CITRUS_ORCHARDS')}"
+                   th:href="@{${topicLinksByKey.get('CITRUS_ORCHARDS')}}">
+                    Chuyên đề Thung lũng cam bưởi <span aria-hidden="true">→</span>
+                </a>
+                <div class="specialty-season-links" th:unless="${winterSpecialties.isEmpty()}">
+                    <a th:each="product : ${winterSpecialties}" th:href="@{/dac-san/{slug}(slug=${product.slug})}"
+                       th:text="${product.title}">Cam Lục Ngạn</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="vung-nguyen-lieu-htx" class="specialty-section"
+             th:if="${unfiltered && fieldHubs != null && !fieldHubs.isEmpty()}"
+             aria-labelledby="specialty-hubs-title">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="specialty-hubs-title">Vùng nguyên liệu, Hợp tác xã &amp; Làng nghề tiêu biểu</h2>
+                <p>Danh sách các hợp tác xã sản xuất, xóm nghề truyền thống và vùng cây ăn quả đạt chuẩn tại Lục Ngạn có nguồn tư liệu kiểm chứng giúp bạn dễ dàng đối chiếu nhãn mác và ghé thăm tận gốc.</p>
+            </div>
+        </div>
+        <div class="field-hub-grid">
+            <article class="field-hub-card" th:each="hub : ${fieldHubs}"
+                     th:if="${hub.primarySpecialtySlug() != null}">
+                <div class="field-hub-head">
+                    <span class="field-hub-badge" th:text="${hub.roleBadge}">HTX &amp; Vùng trồng</span>
+                    <span class="field-hub-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${hub.location}">Nam Dương</span></span>
+                </div>
+                <h3 th:text="${hub.name}">Tên hợp tác xã / vùng nguyên liệu</h3>
+                <p class="field-hub-highlight" th:text="${hub.highlight}">Đặc điểm sản xuất.</p>
+                <p class="field-hub-guide"><strong>Cách chọn mua &amp; tham quan:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn thực tế.</span></p>
+                <div class="field-hub-links">
+                    <a class="text-link" th:if="${hub.primarySpecialtySlug() != null}"
+                       th:href="@{/dac-san/{slug}(slug=${hub.primarySpecialtySlug()})}">
+                        Hồ sơ sản vật <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="text-link" th:if="${hub.primaryDestinationSlug() != null}"
+                       th:href="@{/dia-diem/{slug}(slug=${hub.primaryDestinationSlug()})}">
+                        Điểm đến gắn liền <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="text-link field-hub-source" th:if="${hub.verifiedSourceUrl() != null}"
+                       th:href="${hub.verifiedSourceUrl()}" target="_blank" rel="noopener noreferrer">
+                        <span th:text="${hub.sourceLabel}">Nguồn tư liệu</span> <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="bi-quyet-chon-qua" class="specialty-section" th:if="${unfiltered}" aria-labelledby="specialty-gift-title">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="specialty-gift-title">Cẩm nang chọn đặc sản làm quà &amp; bảo quản</h2>
+                <p>Phân nhóm theo thời gian giữ tươi và quãng đường di chuyển để bạn chọn đúng sản vật cho người thân, bạn bè.</p>
+            </div>
+            <a class="text-link" th:if="${topicLinksByKey.containsKey('GIFT_AND_QUALITY_GUIDE')}"
+               th:href="@{${topicLinksByKey.get('GIFT_AND_QUALITY_GUIDE')}}">
+                Mở trang hướng dẫn chi tiết <span aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="specialty-gift-grid">
+            <article class="specialty-gift-card">
+                <h3><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> Quà mang đi xa</h3>
+                <p>Chọn quy cách đóng gói theo quãng đường, rồi đọc hướng dẫn bảo quản của cơ sở.</p>
+                <ul>
+                    <li><strong>Mì Chũ Thủ Dương:</strong> Đọc tên cơ sở, thành phần và hướng dẫn nấu trên gói mì.</li>
+                    <li><strong>Vải thiều sấy khô &amp; Long vải:</strong> Xem quy cách đóng gói, còn nguyên quả hay đã tách cùi, để chọn đúng món quà.</li>
+                    <li><strong>Mật ong hoa vải &amp; Rượu men lá:</strong> Giữ nhãn và kiểm tra nắp chai trước khi mang đi.</li>
+                </ul>
+                <a class="text-link specialty-card-more" th:if="${topicLinksByKey.containsKey('HONEY_AND_PROCESSED')}"
+                   th:href="@{${topicLinksByKey.get('HONEY_AND_PROCESSED')}}">
+                    Đọc chuyên đề Mật ong &amp; Đồ khô <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            <article class="specialty-gift-card">
+                <h3><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Trái cây tươi theo mùa</h3>
+                <p>Hỏi ngày hái và cho nhà vườn biết quãng đường dự định mang quả đi.</p>
+                <ul>
+                    <li><strong>Vải thiều &amp; Vải chín sớm:</strong> Chọn chùm nguyên vẹn, hỏi giống và lứa đang thu hoạch.</li>
+                    <li><strong>Cam lòng vàng, cam ngọt:</strong> Nếu được mời dùng thử, nếm riêng từng giống trước khi chọn.</li>
+                    <li><strong>Bưởi ngọt &amp; Bưởi da xanh:</strong> Hỏi quả nào có thể bổ ngay và quả nào hợp với chuyến đi xa.</li>
+                </ul>
+                <a class="text-link specialty-card-more" th:if="${topicLinksByKey.containsKey('CITRUS_ORCHARDS')}"
+                   th:href="@{${topicLinksByKey.get('CITRUS_ORCHARDS')}}">
+                    Đọc chuyên đề Cam &amp; Bưởi <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            <article class="specialty-gift-card">
+                <h3><i class="fa-solid fa-fire-burner" aria-hidden="true"></i> Ẩm thực thưởng thức ngay tại chỗ</h3>
+                <p>Khi ghé chợ hoặc điểm đón khách, hỏi người nấu món gì có trong ngày và nguyên liệu nào được dùng.</p>
+                <ul>
+                    <li><strong>Xôi ngũ sắc:</strong> Tìm hiểu cách người nấu tạo màu cho gạo nếp và bày xôi lên mâm lễ.</li>
+                    <li><strong>Bánh trứng kiến:</strong> Tư liệu vùng Tây Yên Tử ghi nhận một cách trộn trứng kiến với bột gạo rồi hấp bánh.</li>
+                    <li><strong>Mì Chũ nấu gà đồi:</strong> Hỏi quán đang nấu mì theo cách nào và mì đến từ cơ sở nào.</li>
+                </ul>
+                <a class="text-link specialty-card-more" th:if="${topicLinksByKey.containsKey('HIGHLAND_CUISINE')}"
+                   th:href="@{${topicLinksByKey.get('HIGHLAND_CUISINE')}}">
+                    Đọc chuyên đề Ẩm thực vùng cao <span aria-hidden="true">→</span>
+                </a>
+            </article>
+        </div>
+
+        <aside class="specialty-label-checklist" aria-label="4 lưu ý khi đọc nhãn và mua đặc sản">
+            <h3><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> 4 điều nên kiểm tra trên bao bì trước khi mua về làm quà</h3>
+            <ol>
+                <li><strong>Tên cơ sở / Hợp tác xã:</strong> Ưu tiên sản phẩm ghi rõ địa chỉ sản xuất tại các xã, làng nghề Lục Ngạn.</li>
+                <li><strong>Tem truy xuất nguồn gốc &amp; OCOP:</strong> Với vải đóng hộp, mì Chũ hay mật ong, kiểm tra tem/mã QR nếu có.</li>
+                <li><strong>Ngày đóng gói &amp; Hạn dùng:</strong> Đặc biệt lưu ý với hàng sấy khô và sản phẩm chế biến truyền thống.</li>
+                <li><strong>Hướng dẫn bảo quản riêng:</strong> Giữ hướng dẫn của cơ sở về cách bảo quản và thời điểm dùng sau khi mở gói.</li>
+            </ol>
+        </aside>
+    </section>
+
+    <section id="cam-nang-bai-viet" class="specialty-section" th:if="${unfiltered && !specialtyArticles.isEmpty()}" aria-labelledby="specialty-guides-title">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="specialty-guides-title">Bài viết &amp; Cẩm nang về đặc sản Lục Ngạn</h2>
+                <p>Kinh nghiệm chọn mua, kết hợp tham quan vườn cây và làng nghề trong cùng hành trình.</p>
+            </div>
+            <a class="text-link" th:href="@{/bai-viet}">Xem tất cả bài viết <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="editorial-grid">
+            <th:block th:each="entry : ${specialtyArticles}">
+                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section id="hoi-dap-dac-san" class="specialty-section specialty-faq" th:if="${unfiltered}" aria-labelledby="specialty-faq-title">
+        <div class="specialty-section-header">
+            <div>
+                <h2 id="specialty-faq-title">Hỏi đáp nhanh về Đặc sản Lục Ngạn</h2>
+                <p>Giải đáp những thắc mắc thường gặp khi tìm hiểu và chọn mua sản vật địa phương.</p>
+            </div>
+        </div>
+        <div class="specialty-faq-list">
+            <details><summary>Khi nào có thể ghé vườn để nếm vải tươi?</summary><p>Tư liệu chỉ dẫn địa lý ghi vụ thu hoạch trong khoảng tháng 5 đến tháng 7. Xem lịch trên trang Mùa vải chín rồi hỏi vườn định ghé về lứa quả trong ngày.</p></details>
+            <details><summary>Ngoài vụ vải tươi, có thể tìm hiểu món quà nào?</summary><p>Đọc về lò sấy ở vùng Chũ, phên mì Thủ Dương hoặc nghề lấy mật mùa hoa. Khi mua, xem ngày đóng gói và hướng dẫn của đúng sản phẩm mình chọn.</p></details>
+            <details><summary>Làm sao tìm hiểu một cơ sở làm mì?</summary><p>Xem tên và địa chỉ cơ sở trên gói mì. Trong bài về Mì Chũ có phóng sự ảnh chụp tại xưởng để bạn nhìn rõ tấm bánh trước và sau khi thái sợi.</p></details>
+            <details><summary>Nên hỏi gì khi chọn một chai mật ong hoa vải?</summary><p>Hỏi nơi đặt đàn, thời điểm lấy mật và tên người nuôi hoặc cơ sở đóng chai. Các thông tin ấy giúp bạn lần theo nguồn gốc của chai mật.</p></details>
+            <details><summary>Tìm nơi làm ra sản vật ở đâu?</summary><p>Hồ sơ từng sản vật dẫn tới các điểm liên quan đã công bố. Bạn cũng có thể tra cứu tên vườn hoặc làng nghề trong <a class="text-link" th:href="@{/dia-diem}">danh mục địa điểm</a>.</p></details>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Chi tiết yêu cầu tham quan', 'bookings', ~{::section})}">
+<body>
+<section class="admin-section">
+    <header class="booking-admin-heading">
+        <div>
+            <h1>Chi tiết yêu cầu</h1>
+            <p class="booking-reference" th:text="${booking.reference}">LN-0123456789ABCDEF0123</p>
+            <span class="booking-admin-status" th:attr="data-state=${booking.status.name()}" th:text="${booking.status.label()}">Chờ xác nhận</span>
+            <span class="booking-admin-status" th:if="${booking.archived()}">Đã lưu trữ</span>
+        </div>
+        <a class="text-link" th:href="@{/admin/dang-ky-tham-quan(luuTru=${booking.archived()})}">Về danh sách</a>
+    </header>
+
+    <div class="admin-content-grid">
+        <div class="admin-card">
+            <h2>Thông tin liên hệ</h2>
+            <dl class="booking-admin-data">
+                <div><dt>Họ tên</dt><dd th:text="${booking.fullName}"></dd></div>
+                <div><dt>Điện thoại</dt><dd th:text="${booking.phone}"></dd></div>
+                <div th:if="${booking.email != null}"><dt>Email</dt><dd th:text="${booking.email}"></dd></div>
+            </dl>
+        </div>
+        <div class="admin-card">
+            <h2>Chuyến tham quan</h2>
+            <dl class="booking-admin-data">
+                <div><dt>Lựa chọn khi gửi</dt><dd th:text="${booking.targetTitle}"></dd></div>
+                <div th:if="${booking.tourId != null || booking.destinationId != null}"><dt>Loại</dt><dd th:text="${booking.targetKind()}"></dd></div>
+                <div><dt>Ngày đi</dt><dd th:text="${booking.visitDateLabel()}"></dd></div>
+                <div><dt>Số người</dt><dd th:text="${booking.groupSize}"></dd></div>
+                <div><dt>Gửi lúc</dt><dd th:text="${booking.createdLabel()}"></dd></div>
+                <div th:if="${booking.archived()}"><dt>Lưu trữ lúc</dt><dd th:text="${booking.archivedLabel()}"></dd></div>
+                <div th:if="${booking.note != null}"><dt>Ghi chú của khách</dt><dd class="admin-prose" th:text="${booking.note}"></dd></div>
+            </dl>
+            <a class="text-link" th:if="${target != null && target.published()}"
+               th:href="${booking.tourId != null} ? @{/tour/{slug}(slug=${target.slug})} : @{/dia-diem/{slug}(slug=${target.slug})}">Xem lựa chọn hiện tại <span aria-hidden="true">↗</span></a>
+            <p class="admin-hint" th:if="${confirmationIssue == null && booking.hasTarget() && (target == null || !target.published())}">
+                Lựa chọn khi gửi hiện không hiển thị trên trang khách.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-card booking-admin-section" th:if="${!actions.isEmpty() || booking.canArchive()}">
+        <h2>Xử lý yêu cầu</h2>
+        <p class="admin-hint" th:if="${confirmationIssue != null}" th:text="${confirmationIssue}"></p>
+        <p class="admin-hint" th:if="${booking.status.name() == 'PENDING' && booking.visitDate.isBefore(today)}">
+            Ngày tham quan đã qua. Yêu cầu này có thể hủy.
+        </p>
+        <p class="admin-hint" th:if="${booking.status.name() == 'CONFIRMED' && booking.visitDate.isAfter(today)}">
+            Có thể đánh dấu hoàn thành từ ngày tham quan.
+        </p>
+        <div class="booking-admin-actions" th:each="next : ${actions}">
+            <form class="admin-form" method="post" th:unless="${next.name() == 'CANCELLED'}"
+                  th:action="@{/admin/dang-ky-tham-quan/{id}/trang-thai(id=${booking.id})}">
+                <input type="hidden" name="revision" th:value="${booking.revision}">
+                <input type="hidden" name="target" th:value="${next.name()}">
+                <label>Ghi chú xử lý (tùy chọn)<input name="note" maxlength="400"></label>
+                <button class="site-button site-button-primary" type="submit" th:text="${next.actionLabel()}">Xác nhận yêu cầu</button>
+            </form>
+            <details th:if="${next.name() == 'CANCELLED'}">
+                <summary>Hủy yêu cầu</summary>
+                <form class="admin-form" method="post" th:action="@{/admin/dang-ky-tham-quan/{id}/trang-thai(id=${booking.id})}">
+                    <input type="hidden" name="revision" th:value="${booking.revision}">
+                    <input type="hidden" name="target" th:value="${next.name()}">
+                    <label>Lý do hủy (tùy chọn)<input name="note" maxlength="400"></label>
+                    <button class="site-button admin-secondary" type="submit">Xác nhận hủy</button>
+                </form>
+            </details>
+        </div>
+        <details class="booking-admin-actions" th:if="${booking.canArchive()}">
+            <summary>Lưu trữ yêu cầu</summary>
+            <form class="admin-form" method="post" th:action="@{/admin/dang-ky-tham-quan/{id}/luu-tru(id=${booking.id})}">
+                <input type="hidden" name="revision" th:value="${booking.revision}">
+                <label>Ghi chú lưu trữ (tùy chọn)<input name="note" maxlength="400"></label>
+                <button class="site-button admin-secondary" type="submit">Xác nhận lưu trữ</button>
+            </form>
+        </details>
+    </div>
+
+    <div class="admin-card booking-admin-section">
+        <h2>Lịch sử xử lý</h2>
+        <ol class="booking-admin-history">
+            <li th:each="event : ${history}">
+                <strong th:text="${event.label()}">Đã tiếp nhận yêu cầu</strong>
+                <p><span th:text="${event.timeLabel()}"></span><span aria-hidden="true"> · </span>
+                    <span th:text="${event.actorEmail == null ? 'Khách gửi yêu cầu' : event.actorEmail}"></span></p>
+                <p class="admin-prose" th:if="${event.note != null}" th:text="${event.note}"></p>
+            </li>
+        </ol>
+    </div>
+</section>
+</body>
+</html>

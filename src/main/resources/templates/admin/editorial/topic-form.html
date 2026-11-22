@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Sửa trang thông tin cẩm nang', 'article-topics', ~{::section})}">
+<body>
+<section class="admin-section">
+    <div class="admin-actions" style="margin-bottom: .9rem;">
+        <a class="text-link" th:href="@{/admin/bai-viet/chuyen-de}"><span aria-hidden="true">←</span> Danh sách 6 trang thông tin</a>
+        <a class="text-link" th:href="@{/bai-viet/chuyen-de/{slug}(slug=${topicPage.slug})}"
+           th:if="${topicPage.status.name() == 'PUBLISHED'}">Mở trang công khai <span aria-hidden="true">↗</span></a>
+    </div>
+    <h1 th:text="${topicPage.title}">Chỉnh sửa trang thông tin</h1>
+
+    <div class="admin-card">
+        <form method="post" class="admin-form" th:object="${form}"
+              th:action="@{/admin/bai-viet/chuyen-de/{slug}(slug=${topicPage.slug})}">
+            <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+
+            <div class="admin-form-columns">
+                <label>Nhãn chuyên đề
+                    <input th:field="*{eyebrow}" maxlength="120" required>
+                    <span class="season-form-error" th:if="${#fields.hasErrors('eyebrow')}" th:errors="*{eyebrow}"></span>
+                </label>
+                <label>Trạng thái công bố
+                    <select th:field="*{status}">
+                        <option th:each="item : ${statuses}" th:value="${item}"
+                                th:text="${item.name() == 'PUBLISHED' ? 'Công bố (PUBLISHED)' : (item.name() == 'DRAFT' ? 'Bản nháp (DRAFT)' : 'Lưu trữ (ARCHIVED)')}">
+                        </option>
+                    </select>
+                </label>
+            </div>
+
+            <label>Tiêu đề trang
+                <input th:field="*{title}" maxlength="180" required>
+                <span class="season-form-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </label>
+
+            <label>Mô tả dẫn nhập
+                <textarea th:field="*{subtitle}" rows="3" maxlength="500" required></textarea>
+                <span class="season-form-error" th:if="${#fields.hasErrors('subtitle')}" th:errors="*{subtitle}"></span>
+            </label>
+
+            <label>Thông số nhanh (mỗi dòng 1 mục dạng <code>Nhãn: Nội dung</code>)
+                <textarea th:field="*{keyFacts}" rows="5" maxlength="1200"></textarea>
+                <span class="season-form-error" th:if="${#fields.hasErrors('keyFacts')}" th:errors="*{keyFacts}"></span>
+            </label>
+
+            <label>Tiêu đề phần phân tích chi tiết
+                <input th:field="*{deepDiveTitle}" maxlength="180" required>
+                <span class="season-form-error" th:if="${#fields.hasErrors('deepDiveTitle')}" th:errors="*{deepDiveTitle}"></span>
+            </label>
+
+            <label>Nội dung phân tích chi tiết (tách đoạn bằng 1 dòng trống)
+                <textarea th:field="*{deepDiveBody}" rows="10" maxlength="8000" required></textarea>
+                <span class="season-form-error" th:if="${#fields.hasErrors('deepDiveBody')}" th:errors="*{deepDiveBody}"></span>
+            </label>
+
+            <label>Tiêu đề bảng kiểm thực tế
+                <input th:field="*{checklistTitle}" maxlength="180" required>
+                <span class="season-form-error" th:if="${#fields.hasErrors('checklistTitle')}" th:errors="*{checklistTitle}"></span>
+            </label>
+
+            <label>Các mục bảng kiểm (mỗi dòng 1 bước dạng <code>Tiêu đề: Hướng dẫn</code>)
+                <textarea th:field="*{checklistItems}" rows="6" maxlength="2000" required></textarea>
+                <span class="season-form-error" th:if="${#fields.hasErrors('checklistItems')}" th:errors="*{checklistItems}"></span>
+            </label>
+
+            <div class="admin-form-columns">
+                <label>Slug địa điểm liên kết (ngăn cách bằng dấu phẩy)
+                    <input th:field="*{linkedDestinations}" maxlength="300" placeholder="vuon-vai-luc-ngan,ho-khuon-than">
+                    <span class="admin-hint" th:if="${!destinationSuggestions.isEmpty()}">
+                        Gợi ý: <span th:each="d, st : ${destinationSuggestions}" th:text="${d.slug + (st.last ? '' : ', ')}"></span>
+                    </span>
+                </label>
+                <label>Slug đặc sản liên kết (ngăn cách bằng dấu phẩy)
+                    <input th:field="*{linkedSpecialties}" maxlength="300" placeholder="vai-thieu,mi-chu,mat-ong">
+                    <span class="admin-hint" th:if="${!specialtySuggestions.isEmpty()}">
+                        Gợi ý: <span th:each="s, st : ${specialtySuggestions}" th:text="${s.slug + (st.last ? '' : ', ')}"></span>
+                    </span>
+                </label>
+            </div>
+
+            <label>Slug bài viết liên kết (ngăn cách bằng dấu phẩy)
+                <input th:field="*{linkedArticles}" maxlength="400" placeholder="chuan-bi-cho-chuyen-di-trong-ngay,tu-vuon-vai-den-ho-khuon-than">
+                <span class="admin-hint" th:if="${!articleSuggestions.isEmpty()}">
+                    Gợi ý: <span th:each="a, st : ${articleSuggestions}" th:text="${a.slug + (st.last ? '' : ', ')}"></span>
+                </span>
+            </label>
+
+            <div class="admin-actions">
+                <button class="site-button site-button-primary" type="submit">Lưu thay đổi</button>
+                <a class="site-button admin-secondary" th:href="@{/admin/bai-viet/chuyen-de}">Quay lại danh sách</a>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

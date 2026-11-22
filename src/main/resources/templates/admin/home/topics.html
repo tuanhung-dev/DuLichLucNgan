@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Trang thông tin trang chủ', 'home-topics', ~{::section})}">
+<body>
+<section class="admin-section">
+    <h1>Trang thông tin chuyên đề Trang chủ</h1>
+    <div class="admin-card" th:if="${!ready}">
+        <h2>Cần khởi tạo bảng dữ liệu</h2>
+        <p>Chạy script <code>database/27_home_info_pages.sql</code> trên SQL Server rồi khởi động ứng dụng với hồ sơ <code>sqlserver</code> để chỉnh sửa 6 trang thông tin chuyên đề trang chủ.</p>
+    </div>
+
+    <div th:if="${ready}">
+        <p class="admin-hint">Quản lý nội dung chi tiết, thông số nhanh, bảng kiểm và liên kết chéo cho 6 trang thông tin con mở từ Trang chủ.</p>
+        <div class="admin-records" th:if="${!topics.isEmpty()}">
+            <article class="admin-card admin-record" th:each="item : ${topics}">
+                <div>
+                    <p th:text="${item.eyebrow}">Chuyên đề</p>
+                    <h2 th:text="${item.title}">Tiêu đề chuyên đề</h2>
+                    <p th:text="${item.subtitle}">Mô tả dẫn nhập</p>
+                    <p>
+                        <strong>Đường dẫn:</strong> <code th:text="${item.detailPath()}">/trang-chu/chuyen-de/tong-quan-vung-dat-luc-ngan</code>
+                        · <strong>Trạng thái:</strong>
+                        <span th:text="${item.status.name() == 'PUBLISHED' ? 'Đang công bố' : (item.status.name() == 'DRAFT' ? 'Bản nháp' : 'Đã lưu trữ')}">Đang công bố</span>
+                    </p>
+                </div>
+                <div class="admin-actions">
+                    <a class="site-button admin-secondary" th:href="@{/trang-chu/chuyen-de/{slug}(slug=${item.slug})}"
+                       th:if="${item.status.name() == 'PUBLISHED'}">Xem trang <span aria-hidden="true">↗</span></a>
+                    <a class="site-button site-button-primary"
+                       th:href="@{/admin/trang-chu/chuyen-de/{slug}(slug=${item.slug})}">Chỉnh sửa</a>
+                </div>
+            </article>
+        </div>
+        <div class="admin-card admin-empty" th:if="${topics.isEmpty()}">
+            <p>Chưa có trang thông tin trang chủ nào trong cơ sở dữ liệu. Hãy chạy lại <code>database/27_home_info_pages.sql</code>.</p>
+        </div>
+    </div>
+</section>
+</body>
+</html>
