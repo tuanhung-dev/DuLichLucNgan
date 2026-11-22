@@ -832,3 +832,80 @@
     .season-phase-peak { border-left-color: var(--red); }
     .season-window { padding-inline: 0; }
 }
+
+.travel-site .season-cover.season-visit-cover {
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+    grid-template-areas: "photo copy";
+    gap: clamp(1.15rem, 3.25vw, 3.8rem);
+    padding: clamp(.7rem, 2.05vw, 1.65rem);
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    background: var(--paper-strong);
+}
+.travel-site .season-visit-cover:not(:has(.season-cover-photo)) {
+    grid-template-areas: "copy";
+    grid-template-columns: minmax(0, 1fr);
+}
+.season-page .season-visit-cover .season-cover-copy {
+    grid-area: copy;
+    padding: clamp(1.15rem, 2.9vw, 3rem) clamp(.45rem, 2vw, 1.55rem) clamp(1.15rem, 2.9vw, 3rem) 0;
+}
+.season-visit-cover h1 { font-size: clamp(2.1rem, 4.7vw, 4.4rem); }
+.season-visit-cover .season-cover-photo {
+    grid-area: photo;
+    overflow: hidden;
+    border-radius: .2rem .2rem .2rem clamp(1.15rem, 4vw, 3.25rem);
+}
+.season-visit-cover:has(figure) .season-cover-photo { min-height: clamp(15rem, 28.5vw, 30rem); }
+.season-visit-cover .season-actions { margin-top: 1.15rem; }
+.season-visit-cover .season-outline, .season-visit-actions .season-outline { white-space: normal; }
+
+.travel-site .season-window.season-visit-window {
+    margin-top: clamp(.85rem, 2vw, 1.5rem);
+    padding: clamp(.95rem, 2.4vw, 1.7rem);
+    border: 1px solid var(--line);
+    border-inline-start: .22rem solid var(--red);
+    border-radius: .3rem;
+    background: var(--paper-strong);
+}
+.travel-site .season-visit-window.has-published-schedule {
+    border-inline-start-color: var(--leaf);
+    background: var(--leaf-soft);
+}
+.season-visit-window .season-window-icon {
+    align-self: start;
+    width: 2.85rem;
+    height: 2.85rem;
+    background: var(--surface);
+    color: var(--lychee-red);
+    font-size: 1.15rem;
+}
+.season-visit-window.has-published-schedule .season-window-icon { color: var(--leaf); }
+.season-visit-actions { display: grid; justify-items: start; gap: .55rem; }
+.season-visit-actions .text-link { padding-block: .25rem; }
+.season-visit-window:target { outline: 1px solid var(--line-strong); outline-offset: .25rem; }
+.season-orchard-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+}
+
+@media (max-width: 60rem) {
+    .season-visit-window { grid-template-columns: auto minmax(0, 1fr); }
+    .season-visit-actions { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+}
+@media (max-width: 47.5rem) {
+    .season-page .season-visit-cover .season-cover-copy { padding: 0 .3rem .55rem; }
+    .season-visit-cover:has(figure) .season-cover-photo { min-height: clamp(10.25rem, 46vw, 20rem); }
+    .season-visit-cover .season-cover-copy::before { margin-bottom: .75rem; }
+}
+@media (max-width: 32rem) {
+    .season-visit-cover .season-cover-copy::before { display: none; }
+    .season-visit-cover p { font-size: .98rem; line-height: 1.57; margin-bottom: .8rem; }
+    .season-visit-window .season-window-icon { width: 2.3rem; height: 2.3rem; }
+    .season-visit-actions { grid-column: 1 / -1; }
+    .season-visit-cover .season-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-top: .8rem; }
+    .season-visit-cover .season-actions a { justify-content: space-between; }
+}

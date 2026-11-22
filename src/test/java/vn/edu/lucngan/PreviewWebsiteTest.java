@@ -786,6 +786,9 @@ class PreviewWebsiteTest {
         mvc.perform(get("/bai-viet"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Lục Ngạn 4 Mùa Hương Sắc")))
+                .andExpect(content().string(containsString("href=\"#panel-ha\"")))
+                .andExpect(content().string(containsString("href=\"/mua-vai-chin#lich-mua-vai\"")))
+                .andExpect(content().string(containsString("href=\"/mua-vai-chin#ghe-vuon-vai\"")))
                 .andExpect(content().string(containsString("/js/four-seasons.js")));
     }
 

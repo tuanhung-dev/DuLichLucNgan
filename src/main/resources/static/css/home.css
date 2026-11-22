@@ -1,14 +1,14 @@
 /* Trang chủ · lời dẫn và ảnh bìa */
 .landing-page { min-width: 0; overflow-wrap: break-word; }
-.landing-page [id] { scroll-margin-top: 5.5rem; }
+.landing-page [id] { scroll-margin-block-start: calc(var(--site-header-height) + .85rem); }
 .landing-section { margin-block: clamp(3.3rem, 7vw, 7.5rem); }
 
 .landing-cover {
     display: grid;
-    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
     grid-template-areas: "copy photo";
     align-items: stretch;
-    min-height: clamp(32rem, 44vw, 47rem);
+    min-height: clamp(31rem, 39vw, 44rem);
     background: #173423;
     color: #fffbef;
 }
@@ -19,7 +19,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    padding: clamp(2rem, 4.85vw, 5.7rem);
+    padding: clamp(1.85rem, 3.55vw, 4.2rem);
     padding-inline-start: max(var(--page-gutter), calc((100vw - 80rem) / 2));
 }
 
@@ -57,7 +57,26 @@
 .landing-actions .site-button { min-height: 3.15rem; font-size: .92rem; justify-content: space-between; }
 .landing-button-light { background: transparent; border: 1px solid #a6ba9c; color: #fffbef; }
 .landing-button-light:hover { border-color: #fffbef; background: #fffbef; color: var(--leaf-deep); }
-.landing-actions a:focus-visible { outline-color: #ffefb1; }
+.landing-cover a:focus-visible { outline-color: #ffefb1; }
+.landing-cover-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: clamp(.85rem, 2vw, 1.75rem);
+    gap: .6rem;
+    color: #e3ebd8;
+    font-size: .88rem;
+    text-decoration: none;
+}
+.landing-cover-jump span {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border: 1px solid #a6ba9c;
+    border-radius: 50%;
+}
+.landing-cover-jump:hover { color: #fffaf0; text-decoration: underline; text-underline-offset: .22em; }
 
 .landing-cover-image {
     grid-area: photo;
@@ -92,26 +111,32 @@
     font-size: .76rem;
 }
 
+.landing-discovery { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
 .landing-season {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+    grid-template-columns: minmax(0, 1.23fr) minmax(0, .77fr);
     align-items: center;
-    gap: clamp(1.3rem, 4vw, 4rem);
-    margin-top: clamp(1.4rem, 3vw, 2.65rem);
-    padding: clamp(1.25rem, 3vw, 2.25rem);
-    border-inline-start: .22rem solid var(--red);
-    background: var(--paper-strong);
+    gap: clamp(1rem, 3vw, 3rem);
+    padding-bottom: clamp(1.25rem, 3vw, 2.4rem);
 }
 .landing-season h2, .landing-about h2 {
     color: var(--leaf); font-size: clamp(1.7rem, 3vw, 2.6rem); margin: 0 0 .48rem;
 }
 .landing-season p, .landing-about p { max-width: 61ch; margin: 0; color: var(--muted); }
-.landing-season-calendar { border-inline-start: 1px solid var(--line-strong); padding-inline-start: clamp(1rem, 3vw, 2.75rem); }
-.landing-season-calendar p { color: var(--leaf); font-weight: 650; }
-.landing-season-calendar p span { display: block; color: var(--muted); font-size: .94rem; font-weight: 500; }
-.landing-season-links { align-items: flex-start; gap: .45rem 1.2rem; margin-top: .35rem; }
+.landing-season-calendar {
+    padding: clamp(.85rem, 2vw, 1.35rem);
+    border: 1px solid var(--line);
+    border-inline-start: .22rem solid var(--red);
+    background: var(--paper-strong);
+}
+.landing-season-calendar.has-published-schedule { border-inline-start-color: var(--leaf); background: var(--leaf-soft); }
+.landing-season-calendar .landing-season-date { display: flex; align-items: baseline; gap: .55rem; color: var(--leaf); }
+.landing-season-date i { color: var(--red-deep); }
+.has-published-schedule .landing-season-date i { color: var(--leaf); }
+.landing-season-date small { display: block; color: var(--muted); font-weight: 500; }
+.landing-season-links { align-items: flex-start; gap: .35rem 1.2rem; margin-top: .35rem; }
 .landing-season-links a { padding-block: .32rem; }
-.landing-calendar { margin-top: clamp(2.8rem, 6vw, 6rem); }
+.landing-calendar { min-width: 0; }
 
 @media (max-width: 52rem) {
     .landing-cover {
@@ -119,13 +144,12 @@
         grid-template-areas: "photo" "copy";
         min-height: 0;
     }
-    .landing-cover-image { height: clamp(13.5rem, 57vw, 24rem); border-end-start-radius: clamp(2rem, 8vw, 4.2rem); }
+    .landing-cover-image { height: clamp(12rem, 53vw, 22rem); border-end-start-radius: clamp(2rem, 8vw, 4.2rem); }
     .landing-cover-image img { object-position: center 51%; }
-    .landing-cover-copy { padding: clamp(1.25rem, 5vw, 2.4rem) var(--page-gutter) clamp(1.85rem, 5vw, 2.85rem); }
+    .landing-cover-copy { padding: clamp(1.25rem, 5vw, 2.4rem) var(--page-gutter) clamp(1.2rem, 4vw, 2.2rem); }
     .landing-cover h1 { font-size: clamp(2.2rem, 8.7vw, 3.85rem); }
     .landing-cover-copy > p { margin-block: .75rem 1.25rem; }
     .landing-season { grid-template-columns: minmax(0, 1fr); align-items: start; }
-    .landing-season-calendar { padding: .85rem 0 0; border: 0; border-top: 1px solid var(--line-strong); }
 }
 @media (max-width: 30rem) {
     .landing-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }

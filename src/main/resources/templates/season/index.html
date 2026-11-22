@@ -8,7 +8,7 @@
         <span aria-hidden="true">/</span><span aria-current="page">Mùa vải chín</span>
     </nav>
 
-    <section class="season-cover" aria-labelledby="season-title">
+    <section class="season-cover season-visit-cover" aria-labelledby="season-title">
         <div class="season-cover-copy">
             <span class="season-eyebrow">Niên vụ mùa hè · Vùng cây ăn quả Lục Ngạn</span>
             <h1 id="season-title" th:text="${page.title}">Trải nghiệm mùa vải chín</h1>
@@ -21,11 +21,6 @@
                     Tìm vườn tham quan <span aria-hidden="true">↓</span>
                 </a>
             </div>
-            <div class="season-daylight-switcher" data-daylight-switcher aria-label="Chọn khung giờ ngắm cảnh đồi vải">
-                <button type="button" class="is-active" data-daylight-mode="sunrise">Bình minh 05:30</button>
-                <button type="button" data-daylight-mode="noon">Trưa nắng 11:00</button>
-                <button type="button" data-daylight-mode="sunset">Hoàng hôn 17:00</button>
-            </div>
         </div>
         <figure class="season-cover-photo" data-cover-image th:if="${season.cover != null}">
             <img th:src="@{${season.cover.publicUrl()}}" th:alt="${season.cover.altText}"
@@ -35,7 +30,8 @@
         </figure>
     </section>
 
-    <section id="lich-mua-vai" class="season-window" aria-labelledby="season-window-title">
+    <section id="lich-mua-vai" class="season-window season-visit-window" aria-labelledby="season-window-title"
+             th:classappend="${schedule != null ? 'has-published-schedule' : ''}" tabindex="-1">
         <div class="season-window-icon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></div>
         <div class="season-window-body">
             <h2 id="season-window-title">Khi nào nên đi?</h2>
@@ -55,8 +51,22 @@
                 </a>
             </div>
         </div>
-        <a class="site-button season-outline" href="#hoi-tu-van">Hỏi trước khi đi <span aria-hidden="true">→</span></a>
+        <div class="season-visit-actions">
+            <a class="site-button season-outline" href="#ghe-vuon-vai">Tìm vườn tham quan <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="#hoi-tu-van">Hỏi trước khi đi <span aria-hidden="true">→</span></a>
+        </div>
     </section>
+
+    <nav class="season-shortcuts" aria-label="Khám phá mùa vải">
+        <a href="#lich-mua-vai">Khi nào nên đi?</a>
+        <a href="#ghe-vuon-vai">Ghé đâu?</a>
+        <a href="#trai-nghiem" th:if="${!season.experiences.isEmpty()}">Trải nghiệm gì?</a>
+        <a href="#dac-san-mua-vai" th:if="${season.specialtiesPublished}">Đặc sản mang về</a>
+        <a href="#goi-y-lich-trinh" th:if="${!season.itinerary.isEmpty()}">Gợi ý lịch trình</a>
+        <a href="#cam-nang-mua-vai" th:if="${!season.guide.isEmpty()}">Cẩm nang mùa vải</a>
+        <a href="#trong-va-thu-hoach" th:if="${!season.cultivation.isEmpty()}">Từ cây giống đến mùa thu hái</a>
+        <a href="#chuyen-de-mua-vai" th:if="${!topicPages.isEmpty()}">6 trang thông tin</a>
+    </nav>
 
     <section class="season-facts-strip" aria-label="Thông số nhanh mùa vải Lục Ngạn">
         <dl class="season-facts-grid">
@@ -78,17 +88,6 @@
             </div>
         </dl>
     </section>
-
-    <nav class="season-shortcuts" aria-label="Khám phá mùa vải">
-        <a href="#lich-mua-vai">Khi nào nên đi?</a>
-        <a href="#chuyen-de-mua-vai" th:if="${!topicPages.isEmpty()}">6 trang thông tin</a>
-        <a href="#ghe-vuon-vai">Ghé đâu?</a>
-        <a href="#trai-nghiem" th:if="${!season.experiences.isEmpty()}">Trải nghiệm gì?</a>
-        <a href="#goi-y-lich-trinh" th:if="${!season.itinerary.isEmpty()}">Gợi ý lịch trình</a>
-        <a href="#dac-san-mua-vai" th:if="${season.specialtiesPublished}">Đặc sản mang về</a>
-        <a href="#cam-nang-mua-vai" th:if="${!season.guide.isEmpty()}">Cẩm nang mùa vải</a>
-        <a href="#trong-va-thu-hoach" th:if="${!season.cultivation.isEmpty()}">Từ cây giống đến mùa thu hái</a>
-    </nav>
 
     <section class="season-phases" aria-labelledby="season-phases-title">
         <div class="season-section-heading">
@@ -117,37 +116,14 @@
         </div>
     </section>
 
-    <section id="chuyen-de-mua-vai" class="season-section" aria-labelledby="season-topics-title"
-             th:if="${!topicPages.isEmpty()}">
-        <div class="season-section-heading">
-            <h2 id="season-topics-title">Các trang thông tin chuyên sâu về Mùa vải chín</h2>
-            <p>Mỗi chuyên đề là một trang hồ sơ riêng biệt gồm thông số nhanh, phân tích chi tiết, bảng kiểm thực tế, nguồn tư liệu chính thức và điểm đến – đặc sản liên kết.</p>
-        </div>
-        <div class="season-topic-grid story-index">
-            <article class="season-topic-card" th:each="tp : ${topicPages}">
-                <a class="season-topic-card-link" th:href="@{/mua-vai-chin/{slug}(slug=${tp.slug})}">
-                    <figure class="season-topic-media">
-                        <img th:src="@{${tp.coverPath()}}" th:alt="${tp.coverAlt}" width="720" height="480" loading="lazy">
-                    </figure>
-                    <div class="season-topic-body">
-                        <span class="season-topic-eyebrow" th:text="${tp.eyebrow}">Chuyên đề mùa vải</span>
-                        <h3 th:text="${tp.title}">Tiêu đề chuyên đề</h3>
-                        <p class="season-topic-summary" th:text="${tp.subtitle}">Mô tả ngắn.</p>
-                        <p class="season-topic-meta" th:if="${!tp.factItems().isEmpty()}"
-                           th:text="${tp.factItems().get(0).hasLabel() ? (tp.factItems().get(0).label() + ': ' + tp.factItems().get(0).detail()) : tp.factItems().get(0).detail()}">
-                            Thông số chính
-                        </p>
-                        <span class="season-topic-cta">Đọc trang thông tin đầy đủ <span aria-hidden="true">→</span></span>
-                    </div>
-                </a>
-            </article>
-        </div>
-    </section>
-
-    <section id="ghe-vuon-vai" class="season-section" aria-labelledby="season-orchard-title">
-        <div class="season-section-heading">
-            <h2 id="season-orchard-title">Ghé đâu vào mùa vải?</h2>
-            <p>Chọn một điểm ghé vườn phù hợp, xem bản đồ đường đi và liên hệ xác nhận trước về tình trạng quả chín trong ngày.</p>
+    <section id="ghe-vuon-vai" class="season-section" aria-labelledby="season-orchard-title" tabindex="-1">
+        <div class="season-section-heading season-orchard-heading">
+            <div>
+                <h2 id="season-orchard-title">Ghé đâu vào mùa vải?</h2>
+                <p>Chọn một điểm ghé vườn phù hợp, xem bản đồ đường đi và liên hệ xác nhận trước về tình trạng quả chín trong ngày.</p>
+            </div>
+            <a class="text-link" th:href="@{/dia-diem}"
+               href="/dia-diem">Xem toàn bộ bản đồ &amp; địa điểm ở Lục Ngạn <span aria-hidden="true">→</span></a>
         </div>
         <div class="destination-grid season-orchards" th:if="${!orchards.isEmpty()}">
             <th:block th:each="place : ${orchards}">
@@ -182,9 +158,6 @@
                 </th:block>
             </div>
         </div>
-
-        <a class="text-link season-section-link" th:href="@{/dia-diem}"
-           href="/dia-diem">Xem toàn bộ bản đồ &amp; địa điểm ở Lục Ngạn <span aria-hidden="true">→</span></a>
     </section>
 
     <section id="trai-nghiem" class="season-section" aria-labelledby="season-experience-title"
@@ -224,6 +197,41 @@
                     <li><strong>Nếm thử cùi quả:</strong> Khi bóc vỏ thấy lớp cùi khô ráo không dính tay, vị ngọt thanh không gắt cổ và hương thơm nhẹ đặc trưng.</li>
                 </ul>
             </article>
+        </div>
+    </section>
+
+    <section id="dac-san-mua-vai" class="season-section season-specialty-wrapper" aria-labelledby="season-specialty-title"
+             th:if="${season.specialtiesPublished}">
+        <div class="season-specialty">
+            <figure>
+                <img src="/images/ro-vai.webp" th:src="@{/images/ro-vai.webp}"
+                     width="720" height="480" loading="lazy" alt="Rổ vải chín với vài quả đã bóc vỏ">
+                <figcaption>Ảnh minh họa</figcaption>
+            </figure>
+            <div>
+                <h2 id="season-specialty-title">Đặc sản mang về</h2>
+                <p>Khi vải còn hoa, người nuôi ong đã vào vườn. Theo tiếp câu chuyện qua vải đầu vụ, quả chính vụ rồi đến những mẻ sấy sau thu hoạch.</p>
+                <a class="text-link" href="/dac-san" th:href="@{/dac-san}">Khám phá đặc sản Lục Ngạn <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+
+        <div class="season-subblock" th:unless="${seasonSpecialties.isEmpty()}">
+            <h3>Sản vật gắn với mùa vải &amp; mùa hoa vải</h3>
+            <div class="specialty-catalog" th:with="showSpecialtyExcerpt=true">
+                <th:block th:each="product : ${seasonSpecialties}">
+                    <article th:replace="~{specialties/card :: card(${product})}"></article>
+                </th:block>
+            </div>
+        </div>
+
+        <div class="season-preserve-bar">
+            <h3><i class="fa-solid fa-box-open" aria-hidden="true"></i> 4 nguyên tắc giữ vải tươi khi mang đi xa</h3>
+            <ol>
+                <li><strong>Giữ nguyên cành nhỏ:</strong> Cắt chừa cuống cành dài 10–15 cm và tỉa bớt lá già để giảm thoát hơi nước cho quả.</li>
+                <li><strong>Lót giấy hút ẩm khi đóng thùng:</strong> Xếp thành bó gọn vào thùng xốp hoặc hộp carton thoáng, lót giấy báo/giấy thấm ẩm ở đáy và thành thùng.</li>
+                <li><strong>Làm mát cách nhiệt:</strong> Nếu đi xa trên 4 tiếng, đặt túi đá gel đã bọc kín giấy ở lớp riêng, tránh để đá chạm trực tiếp làm thâm vỏ vải.</li>
+                <li><strong>Bảo quản sau khi về:</strong> Bỏ khỏi túi nilon kín hơi và cất ngăn mát tủ lạnh (4–8°C) để giữ vị ngọt giòn 5–7 ngày.</li>
+            </ol>
         </div>
     </section>
 
@@ -276,38 +284,30 @@
         </div>
     </section>
 
-    <section id="dac-san-mua-vai" class="season-section season-specialty-wrapper" aria-labelledby="season-specialty-title"
-             th:if="${season.specialtiesPublished}">
-        <div class="season-specialty">
-            <figure>
-                <img src="/images/ro-vai.webp" th:src="@{/images/ro-vai.webp}"
-                     width="720" height="480" loading="lazy" alt="Rổ vải chín với vài quả đã bóc vỏ">
-                <figcaption>Ảnh minh họa</figcaption>
-            </figure>
-            <div>
-                <h2 id="season-specialty-title">Đặc sản mang về</h2>
-                <p>Khi vải còn hoa, người nuôi ong đã vào vườn. Theo tiếp câu chuyện qua vải đầu vụ, quả chính vụ rồi đến những mẻ sấy sau thu hoạch.</p>
-                <a class="text-link" href="/dac-san" th:href="@{/dac-san}">Khám phá đặc sản Lục Ngạn <span aria-hidden="true">→</span></a>
-            </div>
+    <section id="chuyen-de-mua-vai" class="season-section" aria-labelledby="season-topics-title"
+             th:if="${!topicPages.isEmpty()}">
+        <div class="season-section-heading">
+            <h2 id="season-topics-title">Các trang thông tin chuyên sâu về Mùa vải chín</h2>
+            <p>Mỗi chuyên đề là một trang hồ sơ riêng biệt gồm thông số nhanh, phân tích chi tiết, bảng kiểm thực tế, nguồn tư liệu chính thức và điểm đến – đặc sản liên kết.</p>
         </div>
-
-        <div class="season-subblock" th:unless="${seasonSpecialties.isEmpty()}">
-            <h3>Sản vật gắn với mùa vải &amp; mùa hoa vải</h3>
-            <div class="specialty-catalog" th:with="showSpecialtyExcerpt=true">
-                <th:block th:each="product : ${seasonSpecialties}">
-                    <article th:replace="~{specialties/card :: card(${product})}"></article>
-                </th:block>
-            </div>
-        </div>
-
-        <div class="season-preserve-bar">
-            <h3><i class="fa-solid fa-box-open" aria-hidden="true"></i> 4 nguyên tắc giữ vải tươi khi mang đi xa</h3>
-            <ol>
-                <li><strong>Giữ nguyên cành nhỏ:</strong> Cắt chừa cuống cành dài 10–15 cm và tỉa bớt lá già để giảm thoát hơi nước cho quả.</li>
-                <li><strong>Lót giấy hút ẩm khi đóng thùng:</strong> Xếp thành bó gọn vào thùng xốp hoặc hộp carton thoáng, lót giấy báo/giấy thấm ẩm ở đáy và thành thùng.</li>
-                <li><strong>Làm mát cách nhiệt:</strong> Nếu đi xa trên 4 tiếng, đặt túi đá gel đã bọc kín giấy ở lớp riêng, tránh để đá chạm trực tiếp làm thâm vỏ vải.</li>
-                <li><strong>Bảo quản sau khi về:</strong> Bỏ khỏi túi nilon kín hơi và cất ngăn mát tủ lạnh (4–8°C) để giữ vị ngọt giòn 5–7 ngày.</li>
-            </ol>
+        <div class="season-topic-grid story-index">
+            <article class="season-topic-card" th:each="tp : ${topicPages}">
+                <a class="season-topic-card-link" th:href="@{/mua-vai-chin/{slug}(slug=${tp.slug})}">
+                    <figure class="season-topic-media">
+                        <img th:src="@{${tp.coverPath()}}" th:alt="${tp.coverAlt}" width="720" height="480" loading="lazy">
+                    </figure>
+                    <div class="season-topic-body">
+                        <span class="season-topic-eyebrow" th:text="${tp.eyebrow}">Chuyên đề mùa vải</span>
+                        <h3 th:text="${tp.title}">Tiêu đề chuyên đề</h3>
+                        <p class="season-topic-summary" th:text="${tp.subtitle}">Mô tả ngắn.</p>
+                        <p class="season-topic-meta" th:if="${!tp.factItems().isEmpty()}"
+                           th:text="${tp.factItems().get(0).hasLabel() ? (tp.factItems().get(0).label() + ': ' + tp.factItems().get(0).detail()) : tp.factItems().get(0).detail()}">
+                            Thông số chính
+                        </p>
+                        <span class="season-topic-cta">Đọc trang thông tin đầy đủ <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
         </div>
     </section>
 

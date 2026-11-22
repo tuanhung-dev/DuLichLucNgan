@@ -19,11 +19,19 @@
                 th:id="${'tab-' + season.id}"
                 th:attr="data-season=${season.id},data-season-tab=${season.id},data-current=${season.current},aria-controls=${'panel-' + season.id}"
                 th:classappend="${season.current ? 'is-active' : ''}">
-            <span class="four-seasons-tab-top">
-                <strong th:text="${season.name}">Mùa Hạ</strong>
-                <span class="four-seasons-badge" th:if="${season.current}">Đang vào mùa</span>
+            <span class="four-seasons-tab-icon" th:switch="${season.id}" aria-hidden="true">
+                <i th:case="'xuan'" class="fa-solid fa-seedling"></i>
+                <i th:case="'ha'" class="fa-regular fa-sun"></i>
+                <i th:case="'thu'" class="fa-solid fa-leaf"></i>
+                <i th:case="*" class="fa-solid fa-basket-shopping"></i>
             </span>
-            <span class="four-seasons-months" th:text="${season.monthsLabel}">Tháng 5 – Tháng 7</span>
+            <span class="four-seasons-tab-copy">
+                <span class="four-seasons-tab-top">
+                    <strong th:text="${season.name}">Mùa Hạ</strong>
+                    <span class="four-seasons-badge" th:if="${season.current}">Đang vào mùa</span>
+                </span>
+                <span class="four-seasons-months" th:text="${season.monthsLabel}">Tháng 5 – Tháng 7</span>
+            </span>
         </a>
     </nav>
 
@@ -49,12 +57,18 @@
                 <p class="four-seasons-panel-meta" th:text="${season.name + ' · ' + season.monthsLabel}">Mùa Hạ · Tháng 5 – Tháng 7</p>
                 <h3 data-article-heading th:text="${season.headline}">Cao điểm mùa vải chín</h3>
                 <p th:text="${season.summary}">Tóm tắt mùa.</p>
+                <div class="four-seasons-actions">
+                    <a class="site-button site-button-primary" th:href="@{${season.primaryPath}}">
+                        <span th:text="${season.primaryLabel}">Xem thêm</span> <span aria-hidden="true">→</span>
+                    </a>
+                    <div class="four-seasons-season-links" th:if="${season.primaryPath == '/mua-vai-chin'}">
+                        <a class="text-link" th:href="@{/mua-vai-chin#lich-mua-vai}">Xem lịch mùa vải</a>
+                        <a class="text-link" th:href="@{/mua-vai-chin#ghe-vuon-vai}">Tìm điểm ghé vườn</a>
+                    </div>
+                </div>
                 <ul class="four-seasons-highlights">
                     <li th:each="item : ${season.highlights}" th:text="${item}">Trải nghiệm nổi bật</li>
                 </ul>
-                <a class="site-button site-button-primary" th:href="@{${season.primaryPath}}">
-                    <span th:text="${season.primaryLabel}">Xem thêm</span> <span aria-hidden="true">→</span>
-                </a>
                 <aside class="four-seasons-links-box" aria-label="Gợi ý địa điểm và đặc sản theo mùa"
                        th:unless="${season.places.isEmpty() && season.specialties.isEmpty()}">
                     <div class="four-seasons-links-group" th:unless="${season.places.isEmpty()}">

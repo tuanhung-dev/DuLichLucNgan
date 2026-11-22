@@ -1,18 +1,18 @@
 .four-seasons-section {
     scroll-margin-top: 5.5rem;
-    --season-accent: #55724a;
+    --season-accent: #3b6040;
+    --season-tint: #edf2e7;
 }
-.four-seasons-section[data-active-season="ha"], .four-seasons-tab[data-season="ha"] { --season-accent: #a42b36; }
-.four-seasons-section[data-active-season="thu"], .four-seasons-tab[data-season="thu"] { --season-accent: #876323; }
-.four-seasons-section[data-active-season="dong"], .four-seasons-tab[data-season="dong"] { --season-accent: #7e4e25; }
-.four-seasons-tab[data-season="xuan"] { --season-accent: #55724a; }
+:is([data-season="ha"], [data-season-panel="ha"]) { --season-accent: #922b37; --season-tint: #f6ebe6; }
+:is([data-season="thu"], [data-season-panel="thu"]) { --season-accent: #725016; --season-tint: #f3ecd8; }
+:is([data-season="dong"], [data-season-panel="dong"]) { --season-accent: #774525; --season-tint: #f5ebdc; }
 .four-seasons-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: end;
     gap: .8rem 2rem;
-    padding: clamp(1.25rem, 2.5vw, 2rem) 0 clamp(1.25rem, 3vw, 2.4rem);
+    padding: clamp(1.1rem, 2.3vw, 1.75rem) 0 clamp(1rem, 2.25vw, 1.75rem);
     border-top: 1px solid var(--line-strong);
 }
 .four-seasons-eyebrow {
@@ -38,26 +38,39 @@
 }
 .four-seasons-tab {
     display: grid;
-    align-content: center;
-    gap: .2rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(.45rem, 1vw, .75rem);
     min-width: 0;
-    min-height: 4.6rem;
+    min-height: 4.5rem;
     text-decoration: none;
     padding: .65rem clamp(.65rem, 1.8vw, 1.5rem);
-    border-bottom: .18rem solid transparent;
-    border-radius: .25rem .25rem 0 0;
+    border: 1px solid var(--line);
+    border-bottom: .18rem solid var(--line);
+    border-radius: .3rem .3rem 0 0;
     color: var(--leaf-deep);
-    background: var(--paper-strong);
+    background: var(--surface);
 }
-.four-seasons-tab:is(:hover, .is-active) { border-bottom-color: var(--season-accent); color: var(--leaf-deep); background: var(--leaf-soft); }
+.four-seasons-tab:is(:hover, .is-active) { border-bottom-color: var(--season-accent); color: var(--leaf-deep); background: var(--season-tint); }
 .four-seasons-tab.is-active .four-seasons-tab-top strong { color: var(--season-accent); }
+.four-seasons-tab-icon {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--season-accent);
+    font-size: .82rem;
+}
+.four-seasons-tab-copy { display: grid; gap: .2rem; }
 .four-seasons-tab-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
 .four-seasons-tab-top strong { font-family: var(--title-font); font-size: clamp(1.05rem, 1.8vw, 1.5rem); line-height: 1.2; }
 .four-seasons-badge {
     padding: .11rem .42rem;
     border-radius: 100vmax;
     color: var(--leaf-deep);
-    background: #d9e4d3;
+    background: var(--leaf-soft);
     font-size: .7rem;
     font-weight: 600;
 }
@@ -65,12 +78,12 @@
 
 .four-seasons-panel {
     display: grid;
-    grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     margin: 0 0 1rem;
     overflow: hidden;
-    border: 1px solid #cdd9c8;
+    border: 1px solid var(--line);
     border-radius: .35rem;
-    background: #edf2e7;
+    background: var(--season-tint);
     scroll-margin-top: 5.25rem;
 }
 .four-seasons-panel[hidden] { display: none; }
@@ -78,20 +91,24 @@
     position: relative;
     margin: 0;
     overflow: hidden;
-    min-height: 22rem;
+    min-height: 20rem;
     background: #314833;
 }
 .four-seasons-photo img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.four-seasons-panel[data-season-panel="ha"] .four-seasons-photo img { object-position: 59% center; }
 .four-seasons-photo figcaption {
     position: absolute; inset: auto auto .75rem .85rem;
     padding: .2rem .5rem; border-radius: .2rem;
     background: rgba(23, 45, 25, .92); color: #fffbef; font-size: .74rem;
 }
-.four-seasons-panel-copy { min-width: 0; padding: clamp(1.25rem, 3.2vw, 3.5rem); }
+.four-seasons-panel-copy { min-width: 0; padding: clamp(1.15rem, 2.7vw, 2.9rem); }
 .four-seasons-panel-meta { color: var(--season-accent); font-size: .8rem; letter-spacing: .06em; font-weight: 650; margin: 0 0 .55rem; }
 .four-seasons-panel h3 { color: var(--leaf-deep); font-size: clamp(1.65rem, 3vw, 3.2rem); margin: 0 0 .75rem; line-height: 1.15; }
-.four-seasons-panel-copy > p:not(.four-seasons-panel-meta) { margin-bottom: .8rem; }
-.four-seasons-highlights { padding-inline-start: 1.1rem; margin-bottom: 1.2rem; }
+.four-seasons-panel-copy > p:not(.four-seasons-panel-meta) { margin-bottom: .9rem; }
+.four-seasons-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .65rem 1rem; margin-bottom: 1.05rem; }
+.four-seasons-season-links { display: flex; flex-wrap: wrap; gap: .3rem .85rem; }
+.four-seasons-season-links a { display: inline-flex; align-items: center; min-height: 2.6rem; }
+.four-seasons-highlights { padding-inline-start: 1.1rem; margin-bottom: 0; }
 .four-seasons-highlights li + li { margin-top: .28rem; }
 .four-seasons-highlights li::marker { color: var(--season-accent); }
 .four-seasons-links-box {
@@ -100,7 +117,7 @@
     gap: .85rem 1.15rem;
     margin-top: 1.35rem;
     padding-top: 1.2rem;
-    border-top: 1px solid #c4d1be;
+    border-top: 1px solid var(--line-strong);
 }
 .four-seasons-links-group h4 { margin-bottom: .35rem; color: var(--leaf); font-size: .87rem; font-weight: 650; }
 .four-seasons-chip-list { display: flex; flex-wrap: wrap; gap: .15rem .75rem; }
@@ -109,9 +126,13 @@
 
 @media (max-width: 53rem) {
     .four-seasons-panel { grid-template-columns: minmax(0, 1fr); }
-    .four-seasons-photo { min-height: 0; height: clamp(12rem, 49vw, 21rem); }
+    .four-seasons-photo { min-height: 0; height: clamp(10.5rem, 47vw, 20rem); }
 }
 @media (max-width: 36rem) {
     .four-seasons-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .four-seasons-panel-copy .site-button { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 23rem) {
+    .four-seasons-tab { padding-inline: .5rem; }
+    .four-seasons-tab-icon { width: 1.55rem; height: 1.55rem; }
 }

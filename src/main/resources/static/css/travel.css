@@ -13,6 +13,7 @@
     --red: #a32c38;
     --red-deep: #82212d;
     --page-gutter: clamp(1.15rem, 5vw, 5rem);
+    --site-header-height: 4.65rem;
     --forest: var(--leaf);
     --radius-sm: .3rem;
     --radius-md: .4rem;
@@ -32,7 +33,7 @@
 .travel-site .site-button-primary:not(:disabled):hover { background: var(--red-deep); }
 .travel-site .brand { color: var(--leaf); font-size: clamp(1.55rem, 2.6vw, 2rem); }
 .travel-site .site-header { background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: none; }
-.travel-site .header-inner { min-height: 4.65rem; }
+.travel-site .header-inner { min-height: var(--site-header-height); }
 .travel-site .site-nav { gap: clamp(.25rem, 1.4vw, 1.5rem); }
 .travel-site .site-nav a {
     color: var(--leaf); border-radius: 0; padding: .55rem .1rem;
@@ -48,7 +49,9 @@
 .travel-site .text-link { text-underline-offset: .22em; }
 .travel-site :where(main h1, main h2, [data-article-heading]) { text-wrap: balance; }
 .travel-site :where([aria-current="page"], [aria-selected="true"]) { font-weight: 650; }
-.travel-site :where(main section[id], main article[id]) { scroll-margin-block-start: 5.5rem; }
+.travel-site :where(main[id], main section[id], main article[id]) {
+    scroll-margin-block-start: calc(var(--site-header-height) + .85rem);
+}
 
 /* A lead spread and smaller entries all use the original published list order. */
 .story-index {
@@ -140,8 +143,13 @@
     .story-index > article:first-child h3 { font-size: clamp(2.05rem, 3.1vw, 3rem); }
 }
 @media (max-width: 58rem) {
-    .travel-site .header-inner { min-height: 4rem; }
+    .travel-site { --site-header-height: 4rem; }
     .travel-site .site-nav a { padding-inline: .65rem; }
+    .travel-site [data-menu-ready] .site-nav {
+        background: var(--paper);
+        box-shadow: 0 .45rem 1rem rgb(23 52 35 / 11%);
+    }
+    .travel-site .site-nav a[aria-current="page"] { background: var(--leaf-soft); }
     .story-index { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 @media (max-width: 40rem) {

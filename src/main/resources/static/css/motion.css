@@ -6,6 +6,9 @@
     .landing-cover-copy {
         animation: cover-copy-in 480ms cubic-bezier(.22, 1, .36, 1) both;
     }
+    .landing-cover-jump > span { transition: transform 180ms ease-out; }
+    .landing-cover-jump:is(:hover, :focus-visible) > span { transform: translateY(.15rem); }
+    .four-seasons-tab { transition: background-color 170ms ease-out, border-color 170ms ease-out; }
     [data-cover-image] > img {
         animation: cover-photo-in 580ms ease-out both;
     }
