@@ -18,8 +18,13 @@
             <p class="destination-area"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                 <span th:text="${info.area}">Vùng Lục Ngạn</span></p>
             <p th:text="${info.summary}">Gợi ý ngắm cảnh vùng hồ và đồi xanh.</p>
-            <a class="site-button site-button-primary" th:if="${info.verifiedMap() != null}"
-               th:href="${info.verifiedMap()}">Mở Google Maps <span aria-hidden="true">↗</span></a>
+            <div class="destination-detail-actions" th:if="${info.verifiedMap() != null || info.verifiedSource() != null}">
+                <a class="site-button site-button-primary" th:if="${info.verifiedMap() != null}"
+                   th:href="${info.verifiedMap()}">Mở Google Maps <span aria-hidden="true">↗</span></a>
+                <a class="text-link" th:if="${info.verifiedSource() != null}" th:href="${info.verifiedSource()}">
+                    Nguồn tham khảo <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>
+            </div>
         </div>
         <figure data-cover-image th:if="${cover != null && cover.publicPath(destination.slug) != null}">
             <img th:src="@{${cover.publicPath(destination.slug)}}" th:alt="${cover.alt}"
@@ -27,6 +32,18 @@
             <figcaption class="destination-image-credit" th:if="${cover.illustrative}">Ảnh minh họa</figcaption>
         </figure>
     </header>
+
+    <nav class="destination-product-nav" th:unless="${linkedSpecialties.isEmpty()}"
+         aria-labelledby="destination-product-nav-title">
+        <p id="destination-product-nav-title">Sản vật gắn với điểm đến</p>
+        <ul>
+            <li th:each="product : ${linkedSpecialties}">
+                <a th:href="@{/dac-san/{slug}(slug=${product.slug})}" class="destination-product-link">
+                    <span th:text="${product.title}">Tên sản vật</span> <span aria-hidden="true">→</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
 
     <section class="destination-facts" th:if="${profile.hasQuickFacts()}" aria-label="Thông tin thực địa nhanh">
         <dl class="destination-facts-grid">
@@ -52,11 +69,25 @@
     <section class="destination-description" aria-labelledby="destination-description-title">
         <h2 id="destination-description-title">Tổng quan địa điểm</h2>
         <p th:text="${info.description}">Thông tin tham quan.</p>
-        <div class="destination-detail-links">
-            <a class="text-link" th:if="${info.verifiedSource() != null}" th:href="${info.verifiedSource()}">
-                Nguồn tham khảo <span aria-hidden="true">↗</span></a>
+        <div class="destination-detail-links" th:if="${showSeason || showSpecialties}">
             <a class="text-link" th:if="${showSeason}" th:href="@{/mua-vai-chin}">Xem mùa vải chín <span aria-hidden="true">→</span></a>
             <a class="text-link" th:if="${showSpecialties}" th:href="@{/dac-san}">Khám phá đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <section class="destination-specialties destination-featured-products" th:unless="${linkedSpecialties.isEmpty()}"
+             aria-labelledby="destination-specialties-title">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="destination-specialties-title">Đặc sản gắn với vùng đất này</h2>
+                <p>Tìm hiểu các sản vật nổi tiếng bạn có thể thưởng thức hoặc chọn làm quà khi ghé thăm.</p>
+            </div>
+            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="specialty-catalog" th:with="showSpecialtyExcerpt=true">
+            <th:block th:each="product : ${linkedSpecialties}">
+                <article th:replace="~{specialties/card :: card(${product})}"></article>
+            </th:block>
         </div>
     </section>
 
@@ -115,7 +146,7 @@
                     <p class="field-hub-highlight" th:text="${hub.highlight}">Mô tả nổi bật.</p>
                     <p class="field-hub-guide"><strong>Lưu ý đón tiếp:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn liên hệ.</span></p>
                     <div class="field-hub-links">
-                        <a class="text-link" th:if="${hub.primarySpecialtySlug() != null}"
+                        <a class="text-link" th:if="${hub.primarySpecialtySlug() != null && publishedHubSpecialtySlugs.contains(hub.primarySpecialtySlug())}"
                            th:href="@{/dac-san/{slug}(slug=${hub.primarySpecialtySlug()})}">
                             Khám phá sản vật <span aria-hidden="true">→</span>
                         </a>
@@ -165,21 +196,6 @@
             </figure>
         </div>
         <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
-    </section>
-
-    <section class="destination-specialties" th:unless="${linkedSpecialties.isEmpty()}" aria-labelledby="destination-specialties-title">
-        <div class="destination-results-heading">
-            <div>
-                <h2 id="destination-specialties-title">Đặc sản gắn với vùng đất này</h2>
-                <p>Tìm hiểu các sản vật nổi tiếng bạn có thể thưởng thức hoặc chọn làm quà khi ghé thăm.</p>
-            </div>
-            <a class="text-link" th:href="@{/dac-san}">Xem tất cả đặc sản <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="specialty-catalog" th:with="showSpecialtyExcerpt=true">
-            <th:block th:each="product : ${linkedSpecialties}">
-                <article th:replace="~{specialties/card :: card(${product})}"></article>
-            </th:block>
-        </div>
     </section>
 
     <section class="destination-articles" th:unless="${relatedArticles.isEmpty()}" aria-labelledby="destination-articles-title">

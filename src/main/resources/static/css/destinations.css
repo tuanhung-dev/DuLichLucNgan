@@ -190,6 +190,67 @@
 
 /* Detail Field Facts & Dossier */
 .destination-detail-hero:not(:has(figure)) { grid-template-columns: 1fr; min-height: 0; }
+.destination-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem 1.1rem;
+}
+.destination-detail-actions .text-link { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.65rem; }
+.destination-detail-actions .text-link i { font-size: .78em; }
+.destination-product-nav {
+    display: grid;
+    grid-template-columns: minmax(11rem, .28fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: .55rem 1.3rem;
+    margin-top: .95rem;
+    padding: clamp(.75rem, 2vw, 1.35rem);
+    border: 1px solid #cdd9c8;
+    border-inline-start: .2rem solid var(--leaf);
+    background: var(--leaf-soft);
+    color: var(--leaf);
+}
+.destination-product-nav p { margin: 0; font-size: .94rem; font-weight: 700; }
+.destination-product-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .65rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.destination-product-nav li { max-width: 100%; min-width: 0; }
+.destination-product-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.65rem;
+    padding: .3rem .65rem;
+    border: 1px solid #c6d3c1;
+    border-radius: .25rem;
+    background: var(--surface);
+    color: var(--leaf);
+    font-size: .88rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-decoration: none;
+}
+.destination-product-link:hover, .destination-product-link > span:last-child { color: var(--red-deep); }
+.destination-product-link:hover { border-color: var(--red); }
+.destination-product-link:hover > span:first-child { text-decoration: underline; text-underline-offset: .18em; }
+.destination-featured-products .specialty-catalog > .catalog-item:first-child:not(:only-child) {
+    display: flex;
+    grid-column: auto;
+    padding-bottom: 0;
+    border: 0;
+}
+.destination-featured-products .specialty-catalog > .catalog-item:first-child:not(:only-child) img { aspect-ratio: 3 / 2; }
+.destination-featured-products .specialty-catalog > .catalog-item:first-child:not(:only-child) h3 {
+    font-size: clamp(1.4rem, 2.3vw, 2rem);
+}
+@media (max-width: 47.5rem) {
+    .destination-product-nav { grid-template-columns: minmax(0, 1fr); }
+}
 .destination-category-link { margin-bottom: .6rem; color: #ffe0ad; font-weight: 700; text-underline-offset: .2rem; }
 .destination-area { display: flex; align-items: baseline; gap: .5rem; font-weight: 650; }
 

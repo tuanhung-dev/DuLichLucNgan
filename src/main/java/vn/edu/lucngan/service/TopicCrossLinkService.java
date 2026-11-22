@@ -1,7 +1,9 @@
 package vn.edu.lucngan.service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import vn.edu.lucngan.dto.Destination;
 import vn.edu.lucngan.dto.EditorialEntry;
@@ -28,6 +30,12 @@ public class TopicCrossLinkService {
                 .flatMap(slug -> destinations.detail(slug).stream())
                 .map(Destination.Detail::place)
                 .toList();
+    }
+
+    public Set<String> publishedDestinationSlugs() {
+        return destinations.references().stream()
+                .map(Destination.Reference::slug)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public List<Specialty> resolveSpecialties(List<String> slugs, boolean published) {

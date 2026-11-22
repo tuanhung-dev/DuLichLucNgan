@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -96,6 +97,7 @@ public class SpecialtyController {
         model.addAttribute("categories", SpecialtyCategory.values());
         model.addAttribute("selectedGroup", category.map(SpecialtyCategory::code).orElse(""));
         model.addAttribute("unfiltered", unfiltered);
+        model.addAttribute("showSeason", unfiltered && content.findPublished("SEASON").isPresent());
         model.addAttribute("springSpecialties", unfiltered ? findAll(publishedBySlug, "mat-ong", "xoi-ngu-sac-banh-trung-kien", "mi-chu") : List.<Specialty>of());
         model.addAttribute("summerSpecialties", unfiltered ? findAll(publishedBySlug, "vai-chin-som", "vai-thieu") : List.<Specialty>of());
         model.addAttribute("autumnSpecialties", unfiltered ? findAll(publishedBySlug, "mi-chu", "buoi-ngot-luc-ngan", "vai-thieu-say-kho") : List.<Specialty>of());
@@ -107,7 +109,10 @@ public class SpecialtyController {
                 ? matches.stream()
                         .filter(item -> catalog.readingFor(item) != null).toList()
                 : List.<Specialty>of());
-        model.addAttribute("fieldHubs", unfiltered ? fieldHubs.allHubs() : List.of());
+        var hubs = unfiltered ? fieldHubs.allHubs() : List.of();
+        model.addAttribute("fieldHubs", hubs);
+        model.addAttribute("publishedSpecialtySlugs", publishedBySlug.keySet());
+        model.addAttribute("publishedDestinationSlugs", hubs.isEmpty() ? Set.of() : crossLinks.publishedDestinationSlugs());
         return "specialties/index";
     }
 
@@ -173,12 +178,15 @@ public class SpecialtyController {
                 .filter(place -> tours.hasPublishedItinerary(place.slug()))
                 .findFirst()
                 .orElse(null);
+        var hubs = fieldHubs.forSpecialty(item.slug());
 
         model.addAttribute("item", item);
         model.addAttribute("profile", item.effectiveProfile());
         model.addAttribute("readingEdition", catalog.readingFor(item));
         model.addAttribute("inSeasonNow", item.effectiveProfile().isMonthActive(visits.today().getMonthValue()));
-        model.addAttribute("specialtyHubs", fieldHubs.forSpecialty(item.slug()));
+        model.addAttribute("specialtyHubs", hubs);
+        model.addAttribute("publishedDestinationSlugs", hubs.isEmpty() ? Set.of() : crossLinks.publishedDestinationSlugs());
+        model.addAttribute("showSeason", content.findPublished("SEASON").isPresent());
         model.addAttribute("priceAndQualityNote", fieldHubs.priceAndQualityNoteFor(item));
         model.addAttribute("related", related);
         model.addAttribute("sameCategoryRelated", related.stream().anyMatch(other -> other.category() == item.category()));

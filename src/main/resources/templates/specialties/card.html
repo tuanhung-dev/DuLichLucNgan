@@ -20,8 +20,14 @@
         <th:block th:if="${showSpecialtyExcerpt == true}" th:with="reading=${item.readingParagraphs()}, edition=${@specialtyCatalog.readingFor(item)}">
             <details class="catalog-reading-preview" th:if="${!reading.isEmpty() && reading[0] != item.summary}">
                 <summary>Đọc nhanh<span class="visually-hidden" th:text="' ' + ${item.title}"></span></summary>
-                <strong class="catalog-reading-question" th:if="${edition != null}" th:text="${edition.question}"></strong>
-                <p th:text="${reading[0]}"></p>
+                <div class="catalog-reading-body">
+                    <strong class="catalog-reading-question" th:if="${edition != null}" th:text="${edition.question}"></strong>
+                    <p th:text="${reading[0]}"></p>
+                    <a class="text-link" th:href="@{/dac-san/{slug}#chi-tiet-san-pham(slug=${item.slug})}"
+                       th:aria-label="${'Đọc chi tiết sản phẩm ' + item.title}">
+                        Đọc chi tiết sản phẩm <span aria-hidden="true">→</span>
+                    </a>
+                </div>
             </details>
         </th:block>
         <p class="catalog-price" th:if="${item.hasReferencePrice()}" th:text="${item.priceLabel()}"></p>

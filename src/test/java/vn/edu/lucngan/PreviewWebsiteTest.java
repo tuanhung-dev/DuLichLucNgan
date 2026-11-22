@@ -629,6 +629,10 @@ class PreviewWebsiteTest {
 
         mvc.perform(get("/dac-san/vai-thieu"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"#chi-tiet-san-pham\"")))
+                .andExpect(content().string(containsString("href=\"#nguon-tu-lieu-san-vat\"")))
+                .andExpect(content().string(containsString("id=\"nguon-tu-lieu-san-vat\"")))
+                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
                 .andExpect(content().string(containsString("Điểm đến khác gắn với đặc sản này")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
                 .andExpect(content().string(containsString("href=\"/tour?diem=vuon-vai-luc-ngan\"")))
@@ -648,11 +652,20 @@ class PreviewWebsiteTest {
 
         mvc.perform(get("/dia-diem/vuon-vai-luc-ngan"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"destination-product-nav-title\"")))
                 .andExpect(content().string(containsString("Đặc sản gắn với vùng đất này")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-chin-som\"")))
                 .andExpect(content().string(containsString("Bài viết và cẩm nang liên quan")))
                 .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-chuyen-tham-vuon-vai\"")));
+
+        mvc.perform(get("/dac-san/mi-chu"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/dia-diem/lang-nghe-mi-chu\"")));
+
+        mvc.perform(get("/dia-diem/lang-nghe-mi-chu"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/dac-san/mi-chu#chi-tiet-san-pham\"")));
 
         mvc.perform(get("/dia-diem/chua-am-vai"))
                 .andExpect(status().isOk())

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -125,8 +126,10 @@ public class DestinationController {
         var place = detail.place();
         var profile = place.content().effectiveProfile();
         var category = place.content().category();
+        var hubs = fieldHubs.forDestination(place.slug());
+        boolean specialtiesPublished = content.findPublished("SPECIALTIES").isPresent();
         List<Specialty> linkedSpecialties = List.of();
-        if (content.findPublished("SPECIALTIES").isPresent()) {
+        if (specialtiesPublished) {
             var uniqueSpecialties = new LinkedHashMap<String, Specialty>();
             profile.linkedSpecialtySlugs().stream()
                     .flatMap(itemSlug -> specialties.find(itemSlug).stream())
@@ -141,14 +144,16 @@ public class DestinationController {
         model.addAttribute("singleMapPinJson", profile.hasCoordinates() ? toPinJson(List.of(place)) : "[]");
         model.addAttribute("photos", detail.photos());
         model.addAttribute("linkedSpecialties", linkedSpecialties);
-        model.addAttribute("destinationHubs", fieldHubs.forDestination(place.slug()));
+        model.addAttribute("destinationHubs", hubs);
+        var hubProductSlugs = hubs.stream().map(hub -> hub.primarySpecialtySlug()).filter(Objects::nonNull).distinct().toList();
+        model.addAttribute("publishedHubSpecialtySlugs", crossLinks.resolveSpecialties(hubProductSlugs, specialtiesPublished)
+                .stream().map(Specialty::slug).toList());
         model.addAttribute("timeSlots", fieldHubs.timeSlotsFor(category));
         model.addAttribute("relatedArticles", editorial.articlesForDestination(place.slug()));
         model.addAttribute("nearbyPlaces", catalog.nearby(place));
         model.addAttribute("hasItineraries", tours.hasPublishedItinerary(slug));
         model.addAttribute("showSeason", category == DestinationCategory.ORCHARD && content.findPublished("SEASON").isPresent());
-        model.addAttribute("showSpecialties",
-                category == DestinationCategory.CRAFT && content.findPublished("SPECIALTIES").isPresent());
+        model.addAttribute("showSpecialties", category == DestinationCategory.CRAFT && specialtiesPublished);
         return "destinations/detail";
     }
 

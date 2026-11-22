@@ -11,7 +11,10 @@
 
     <article class="specialty-detail"
              th:with="reading=${item.readingParagraphs()},
-                      hasDossier=${profile.hasText(profile.characteristics()) || !profile.steps().isEmpty() || profile.hasText(profile.culinaryUses()) || profile.hasText(profile.storageGuide())}">
+                      hasDossier=${profile.hasText(profile.characteristics()) || !profile.steps().isEmpty() || profile.hasText(profile.culinaryUses()) || profile.hasText(profile.storageGuide())},
+                      lychee=${item.slug == 'vai-thieu' || item.slug == 'vai-chin-som'},
+                      originalSource=${item.verifiedSource()},
+                      hasSources=${originalSource != null || (readingEdition != null && !readingEdition.sources().isEmpty())}">
         <figure class="detail-specialty-image" data-cover-image>
             <img th:if="${item.imagePath() != null}" th:src="@{${item.imagePath()}}"
                  th:alt="${item.imageAlt()}"
@@ -31,6 +34,36 @@
             </div>
             <h1 th:text="${item.title}">Tên đặc sản</h1>
             <p class="detail-specialty-summary" th:text="${item.summary}">Mô tả đặc sản.</p>
+            <nav class="detail-specialty-actions" aria-label="Đọc về sản vật"
+                 th:if="${!reading.isEmpty() || hasDossier || hasSources || profile.hasHarvestCalendar() || (lychee && showSeason)}">
+                <a class="site-button site-button-primary" href="#chi-tiet-san-pham" th:unless="${reading.isEmpty()}">
+                    Đọc chi tiết sản phẩm <span aria-hidden="true">↓</span>
+                </a>
+                <a class="site-button site-button-primary" href="#ho-so-san-vat" th:if="${reading.isEmpty() && hasDossier}">
+                    Hồ sơ sản vật <span aria-hidden="true">↓</span>
+                </a>
+                <a class="text-link" href="#nguon-tu-lieu-san-vat" th:if="${!reading.isEmpty() && hasSources}">
+                    Xem nguồn tư liệu <span aria-hidden="true">↓</span>
+                </a>
+                <a class="text-link" th:if="${reading.isEmpty() && originalSource != null}" th:href="${originalSource}">
+                    Xem nguồn tư liệu <span aria-hidden="true">↗</span>
+                </a>
+                <a class="text-link" href="#lich-mua-vu" th:if="${profile.hasHarvestCalendar()}">Lịch mùa vụ <span aria-hidden="true">↓</span></a>
+                <a class="text-link" th:if="${lychee && showSeason}" th:href="@{/mua-vai-chin}">
+                    Khám phá mùa vải <span aria-hidden="true">→</span>
+                </a>
+            </nav>
+            <a class="specialty-visit-link" th:if="${relatedDestination != null}"
+               th:href="@{/dia-diem/{slug}(slug=${relatedDestination.slug})}">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>
+                    <span class="specialty-visit-label" th:text="${lychee ? 'Địa điểm gắn liền' : 'Ghé nơi làm ra sản vật'}">Địa điểm gắn liền</span>
+                    <strong th:text="${relatedDestination.content.title}">Vườn vải Lục Ngạn</strong>
+                </span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a class="text-link specialty-extra-place-link" th:if="${relatedDestination == null && !extraDestinations.isEmpty()}"
+               href="#diem-den-lien-quan">Điểm đến khác gắn với đặc sản này <span aria-hidden="true">↓</span></a>
             <dl class="detail-specialty-meta">
                 <div>
                     <dt>Vùng sản xuất / Nguồn gốc</dt>
@@ -53,21 +86,12 @@
                     </dd>
                 </div>
             </dl>
-            <div class="detail-specialty-actions">
-                <a class="site-button specialty-button-outline" href="/dac-san#danh-muc-dac-san"
-                   th:href="@{/dac-san#danh-muc-dac-san}"><span aria-hidden="true">←</span> Về danh mục</a>
-                <a class="site-button site-button-primary" th:if="${item.slug == 'vai-thieu' || item.slug == 'vai-chin-som'}"
-                   th:href="@{/mua-vai-chin}">Khám phá mùa vải <span aria-hidden="true">→</span></a>
-                <a class="site-button site-button-primary" th:if="${relatedDestination != null && item.slug != 'vai-thieu' && item.slug != 'vai-chin-som'}"
-                   th:href="@{/dia-diem/{slug}(slug=${relatedDestination.slug})}">
-                    Ghé nơi làm ra sản vật <span aria-hidden="true">→</span>
-                </a>
-            </div>
+            <a class="text-link specialty-back-link" href="/dac-san#danh-muc-dac-san"
+               th:href="@{/dac-san#danh-muc-dac-san}"><span aria-hidden="true">←</span> Về danh mục</a>
         </div>
 
         <nav class="specialty-detail-shortcuts" aria-label="Điều hướng nhanh hồ sơ đặc sản">
             <a href="#chi-tiet-san-pham" th:unless="${reading.isEmpty()}">Chi tiết sản phẩm</a>
-            <a href="#lich-mua-vu" th:if="${profile.hasHarvestCalendar()}">Lịch mùa vụ</a>
             <a href="#ho-so-san-vat" th:if="${hasDossier}">Hồ sơ sản vật</a>
             <a href="#co-so-va-vung-nguyen-lieu" th:if="${specialtyHubs != null && !specialtyHubs.isEmpty()}">HTX &amp; Vùng nguyên liệu</a>
             <a href="#luu-y-du-khach">Lưu ý cho du khách</a>
@@ -75,7 +99,7 @@
         </nav>
 
         <section id="chi-tiet-san-pham" class="product-reading" th:unless="${reading.isEmpty()}"
-                 aria-labelledby="product-reading-title">
+                 aria-labelledby="product-reading-title" tabindex="-1">
             <div class="product-reading-copy">
                 <h2 id="product-reading-title">Chi tiết sản phẩm</h2>
                 <th:block th:if="${readingEdition != null}">
@@ -100,24 +124,57 @@
                         th:id="${!hasDossier ? 'ho-so-san-vat' : null}">Câu chuyện sản vật &amp; Thổ nhưỡng</h3>
                     <p th:each="paragraph : ${reading}" th:text="${paragraph}"></p>
                 </th:block>
-                <a class="text-link reading-original-source" th:if="${item.verifiedSource() != null}" th:href="${item.verifiedSource()}">
-                    Xem nguồn thông tin tham khảo của hồ sơ <span aria-hidden="true">↗</span>
-                </a>
             </div>
-            <aside class="product-reading-topics" th:unless="${readingTopics.isEmpty()}"
-                   aria-labelledby="product-reading-topics-title">
-                <h3 id="product-reading-topics-title">Chuyên đề liên quan</h3>
-                <ul>
-                    <li th:each="topic : ${readingTopics}">
-                        <a th:href="@{/dac-san/chuyen-de/{slug}(slug=${topic.slug})}">
-                            <span th:text="${topic.title}"></span><span aria-hidden="true">→</span>
-                        </a>
-                    </li>
-                </ul>
-            </aside>
+            <div class="product-reading-context" th:if="${hasSources || !readingTopics.isEmpty()}">
+                <aside id="nguon-tu-lieu-san-vat" class="product-reading-sources" th:if="${hasSources}"
+                       aria-labelledby="product-sources-title" tabindex="-1">
+                    <h3 id="product-sources-title">Nguồn tư liệu</h3>
+                    <a class="text-link reading-original-source" th:if="${originalSource != null}" th:href="${originalSource}">
+                        Xem nguồn thông tin tham khảo của hồ sơ <span aria-hidden="true">↗</span>
+                    </a>
+                    <ul th:if="${readingEdition != null && !readingEdition.sources().isEmpty()}">
+                        <li th:each="source : ${readingEdition.sources()}" th:unless="${source.url == originalSource}">
+                            <a class="reading-reference" th:href="${source.url}">
+                                <span th:text="${source.publisher}"></span>
+                                <span th:text="${source.title}"></span><span aria-hidden="true"> ↗</span>
+                            </a>
+                        </li>
+                    </ul>
+                </aside>
+                <aside class="product-reading-topics" th:unless="${readingTopics.isEmpty()}"
+                       aria-labelledby="product-reading-topics-title">
+                    <h3 id="product-reading-topics-title">Chuyên đề liên quan</h3>
+                    <ul>
+                        <li th:each="topic : ${readingTopics}">
+                            <a th:href="@{/dac-san/chuyen-de/{slug}(slug=${topic.slug})}">
+                                <span th:text="${topic.title}"></span><span aria-hidden="true">→</span>
+                            </a>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
         </section>
 
-        <section id="lich-mua-vu" class="specialty-calendar-band" th:if="${profile.hasHarvestCalendar()}" aria-labelledby="harvest-calendar-title">
+        <aside id="dia-diem-gan-lien" class="specialty-destination-link" th:if="${relatedDestination != null}"
+               th:with="cover=${relatedDestination.cover}, path=${cover == null ? null : cover.publicPath(relatedDestination.slug)}"
+               aria-labelledby="specialty-place-title">
+            <figure class="specialty-destination-media" th:if="${path != null}">
+                <img th:src="@{${path}}" th:alt="${cover.alt}" width="720" height="480" loading="lazy">
+            </figure>
+            <div class="specialty-destination-copy">
+                <span class="specialty-destination-eyebrow">Khám phá địa điểm gắn liền</span>
+                <h2 id="specialty-place-title" th:text="${relatedDestination.content.title}">Vườn vải Lục Ngạn</h2>
+                <p class="specialty-destination-area"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span th:text="${relatedDestination.content.area}">Lục Ngạn</span></p>
+                <p th:text="${relatedDestination.content.summary}">Thông tin điểm đến.</p>
+                <a class="text-link" th:href="@{/dia-diem/{slug}(slug=${relatedDestination.slug})}">
+                    Xem hồ sơ địa điểm <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </aside>
+
+        <section id="lich-mua-vu" class="specialty-calendar-band" th:if="${profile.hasHarvestCalendar()}"
+                 aria-labelledby="harvest-calendar-title" tabindex="-1">
             <div class="specialty-calendar-head">
                 <div>
                     <h2 id="harvest-calendar-title">Lịch mùa vụ trong năm</h2>
@@ -137,7 +194,7 @@
 
         <section id="ho-so-san-vat" class="specialty-dossier"
                  th:if="${hasDossier}"
-                 aria-label="Hồ sơ sản vật chi tiết">
+                 aria-label="Hồ sơ sản vật chi tiết" tabindex="-1">
             <div class="specialty-dossier-grid">
                 <article class="specialty-dossier-card" th:if="${profile.hasText(profile.characteristics())}">
                     <h2><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Đặc điểm nhận diện &amp; Cách chọn</h2>
@@ -186,7 +243,7 @@
                     <p class="field-hub-highlight" th:text="${hub.highlight}">Đặc điểm thực tế.</p>
                     <p class="field-hub-guide"><strong>Cách tìm hiểu &amp; chọn mua tại gốc:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn thực tế.</span></p>
                     <div class="field-hub-links">
-                        <a class="text-link" th:if="${hub.primaryDestinationSlug() != null}"
+                        <a class="text-link" th:if="${hub.primaryDestinationSlug() != null && publishedDestinationSlugs.contains(hub.primaryDestinationSlug())}"
                            th:href="@{/dia-diem/{slug}(slug=${hub.primaryDestinationSlug()})}">
                             Ghé điểm đến gắn liền <span aria-hidden="true">→</span>
                         </a>
@@ -205,26 +262,10 @@
             <p th:unless="${profile.hasText(profile.story())}">Khi ghé thăm hoặc chọn quà, bạn có thể hỏi người làm về nguồn gốc và cách dùng sản vật.</p>
         </section>
 
-        <aside id="dia-diem-gan-lien" class="specialty-destination-link" th:if="${relatedDestination != null}"
-               th:with="cover=${relatedDestination.cover}, path=${cover == null ? null : cover.publicPath(relatedDestination.slug)}"
-               aria-labelledby="specialty-place-title">
-            <figure class="specialty-destination-media" th:if="${path != null}">
-                <img th:src="@{${path}}" th:alt="${cover.alt}" width="720" height="480" loading="lazy">
-            </figure>
-            <div class="specialty-destination-copy">
-                <span class="specialty-destination-eyebrow">Khám phá địa điểm gắn liền</span>
-                <h2 id="specialty-place-title" th:text="${relatedDestination.content.title}">Vườn vải Lục Ngạn</h2>
-                <p class="specialty-destination-area"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                    <span th:text="${relatedDestination.content.area}">Lục Ngạn</span></p>
-                <p th:text="${relatedDestination.content.summary}">Thông tin điểm đến.</p>
-                <a class="text-link" th:href="@{/dia-diem/{slug}(slug=${relatedDestination.slug})}">
-                    Xem hồ sơ địa điểm <span aria-hidden="true">→</span>
-                </a>
-            </div>
-        </aside>
     </article>
 
-    <section class="specialty-section" th:unless="${extraDestinations.isEmpty()}" aria-labelledby="extra-destinations-title">
+    <section id="diem-den-lien-quan" class="specialty-section" th:unless="${extraDestinations.isEmpty()}"
+             aria-labelledby="extra-destinations-title" tabindex="-1">
         <div class="editorial-topic-heading">
             <h2 id="extra-destinations-title">Điểm đến khác gắn với đặc sản này</h2>
             <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>

@@ -14,7 +14,9 @@
             <p th:text="${page.description}">Khám phá hương vị địa phương.</p>
             <div class="specialty-cover-actions">
                 <a class="site-button site-button-primary" href="#danh-muc-dac-san">Khám phá đặc sản <span aria-hidden="true">↓</span></a>
-                <a class="site-button specialty-button-outline" href="#chuyen-de-dac-san"
+                <a class="site-button specialty-button-outline" href="#kham-pha-san-vat"
+                   th:unless="${featuredReadings.isEmpty()}">Đọc về sản vật <span aria-hidden="true">↓</span></a>
+                <a class="text-link specialty-cover-secondary" href="#chuyen-de-dac-san"
                    th:if="${unfiltered && !topicPages.isEmpty()}">
                     <span th:text="${topicPages.size()} + ' trang chuyên đề'">Các trang chuyên đề</span> <span aria-hidden="true">↓</span>
                 </a>
@@ -37,27 +39,6 @@
         </div>
     </section>
 
-    <section class="specialty-facts-strip" th:if="${unfiltered}" aria-label="Tổng quan sản vật Lục Ngạn">
-        <dl class="specialty-facts-grid">
-            <div>
-                <dt><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> 5 nhóm đặc trưng</dt>
-                <dd>Trái cây tươi · Mì gạo · Chế biến · Mật ong · Ẩm thực dân tộc</dd>
-            </div>
-            <div>
-                <dt><i class="fa-solid fa-certificate" aria-hidden="true"></i> Bảo hộ &amp; Chuẩn hóa</dt>
-                <dd>Vải thiều Lục Ngạn có chỉ dẫn địa lý. Với hàng đóng gói, hãy đối chiếu tên cơ sở và tên sản phẩm trên nhãn.</dd>
-            </div>
-            <div>
-                <dt><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Theo mùa cây trong vườn</dt>
-                <dd>Mùa hoa có mật, sang hè có vải, cuối năm là dịp tìm hiểu vườn cam và bưởi.</dd>
-            </div>
-            <div>
-                <dt><i class="fa-solid fa-gift" aria-hidden="true"></i> Quà mang đi xa</dt>
-                <dd>Mì Chũ, vải sấy và mật ong đều có cách đóng gói riêng. Hạn dùng ghi trên từng sản phẩm.</dd>
-            </div>
-        </dl>
-    </section>
-
     <nav class="specialty-shortcuts" th:if="${unfiltered}" aria-label="Khám phá đặc sản">
         <a href="#kham-pha-san-vat" th:if="${!featuredReadings.isEmpty()}">Khám phá sản vật</a>
         <a href="#danh-muc-dac-san">Danh mục đặc sản</a>
@@ -70,7 +51,7 @@
     </nav>
 
     <section id="kham-pha-san-vat" class="specialty-section reading-picks" th:if="${!featuredReadings.isEmpty()}"
-             aria-labelledby="reading-picks-title">
+             aria-labelledby="reading-picks-title" tabindex="-1">
         <div class="specialty-section-header">
             <div>
                 <h2 id="reading-picks-title">Khám phá sản vật</h2>
@@ -78,7 +59,8 @@
             </div>
         </div>
         <div class="reading-picks-grid">
-            <article class="reading-pick-card" th:each="item, position : ${featuredReadings}" th:with="edition=${@specialtyCatalog.readingFor(item)}"
+            <article class="reading-pick-card" th:each="item, position : ${featuredReadings}"
+                     th:with="edition=${@specialtyCatalog.readingFor(item)}, paragraphs=${item.readingParagraphs()}"
                      th:classappend="${position.first && item.imagePath() != null ? 'reading-pick-featured' : ''}">
                 <figure class="reading-pick-photo" th:if="${position.first && item.imagePath() != null}" data-story-image>
                     <img th:src="@{${item.imagePath()}}" th:alt="${item.imageAlt()}" width="720" height="480" loading="lazy">
@@ -91,12 +73,22 @@
                     <h3><a th:href="@{/dac-san/{slug}#chi-tiet-san-pham(slug=${item.slug})}"
                            th:text="${edition.question}"></a></h3>
                     <p th:text="${item.summary}"></p>
-                    <div class="reading-pick-chapters" aria-label="Các mục trong bài đọc">
-                        <a class="reading-pick-chapter-chip"
-                           th:each="chapter : ${edition.chapters}"
-                           th:href="@{/dac-san/{slug}(slug=${item.slug})} + '#' + ${chapter.anchor}"
-                           th:text="${chapter.title}">Mục bài đọc</a>
-                    </div>
+                    <a class="text-link reading-pick-action" th:href="@{/dac-san/{slug}#chi-tiet-san-pham(slug=${item.slug})}"
+                       th:aria-label="${'Đọc chi tiết sản phẩm ' + item.title}">
+                        Đọc chi tiết sản phẩm <span aria-hidden="true">→</span>
+                    </a>
+                    <details class="catalog-reading-preview reading-pick-preview" th:unless="${paragraphs.isEmpty()}">
+                        <summary>Đọc thử và xem các mục<span class="visually-hidden" th:text="${' ' + item.title}"></span></summary>
+                        <div class="catalog-reading-body">
+                            <p th:text="${paragraphs[0]}"></p>
+                            <nav class="reading-pick-chapters" aria-label="Các mục trong bài đọc">
+                                <a class="reading-pick-chapter-chip"
+                                   th:each="chapter : ${edition.chapters}"
+                                   th:href="@{/dac-san/{slug}(slug=${item.slug})} + '#' + ${chapter.anchor}"
+                                   th:text="${chapter.title}">Mục bài đọc</a>
+                            </nav>
+                        </div>
+                    </details>
                 </div>
             </article>
         </div>
@@ -145,6 +137,27 @@
             <a th:if="${pageNumber < totalPages}" class="text-link"
                th:href="@{/dac-san#danh-muc-dac-san(q=${query},nhom=${selectedGroup},trang=${pageNumber + 1})}">Trang sau</a>
         </nav>
+    </section>
+
+    <section class="specialty-facts-strip" th:if="${unfiltered}" aria-label="Tổng quan sản vật Lục Ngạn">
+        <dl class="specialty-facts-grid">
+            <div>
+                <dt><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> 5 nhóm đặc trưng</dt>
+                <dd>Trái cây tươi · Mì gạo · Chế biến · Mật ong · Ẩm thực dân tộc</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-certificate" aria-hidden="true"></i> Bảo hộ &amp; Chuẩn hóa</dt>
+                <dd>Vải thiều Lục Ngạn có chỉ dẫn địa lý. Với hàng đóng gói, hãy đối chiếu tên cơ sở và tên sản phẩm trên nhãn.</dd>
+            </div>
+            <div>
+                <dt><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Theo mùa cây trong vườn</dt>
+                <dd>Mùa hoa có mật, sang hè có vải, cuối năm là dịp tìm hiểu vườn cam và bưởi.</dd>
+            </div>
+            <div>
+                <dt><i class="fa-solid fa-gift" aria-hidden="true"></i> Quà mang đi xa</dt>
+                <dd>Mì Chũ, vải sấy và mật ong đều có cách đóng gói riêng. Hạn dùng ghi trên từng sản phẩm.</dd>
+            </div>
+        </dl>
     </section>
 
     <section id="chuyen-de-dac-san" class="specialty-section" aria-labelledby="specialty-topics-title"
@@ -205,7 +218,7 @@
                 <span class="specialty-season-tag">Mùa hạ</span>
                 <h3>Vải chín sớm &amp; Vải thiều chính vụ</h3>
                 <p>Đọc câu chuyện vải U Hồng đầu vụ ở Tân Lập, rồi tìm những đặc điểm của quả chín trong hồ sơ vải thiều Lục Ngạn.</p>
-                <a class="text-link specialty-season-topic-link" th:href="@{/mua-vai-chin}">
+                <a class="text-link specialty-season-topic-link" th:if="${showSeason}" th:href="@{/mua-vai-chin}">
                     Trang chuyên đề Mùa vải chín <span aria-hidden="true">→</span>
                 </a>
                 <div class="specialty-season-links" th:unless="${summerSpecialties.isEmpty()}">
@@ -262,11 +275,11 @@
                 <p class="field-hub-highlight" th:text="${hub.highlight}">Đặc điểm sản xuất.</p>
                 <p class="field-hub-guide"><strong>Cách chọn mua &amp; tham quan:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn thực tế.</span></p>
                 <div class="field-hub-links">
-                    <a class="text-link" th:if="${hub.primarySpecialtySlug() != null}"
+                    <a class="text-link" th:if="${hub.primarySpecialtySlug() != null && publishedSpecialtySlugs.contains(hub.primarySpecialtySlug())}"
                        th:href="@{/dac-san/{slug}(slug=${hub.primarySpecialtySlug()})}">
                         Hồ sơ sản vật <span aria-hidden="true">→</span>
                     </a>
-                    <a class="text-link" th:if="${hub.primaryDestinationSlug() != null}"
+                    <a class="text-link" th:if="${hub.primaryDestinationSlug() != null && publishedDestinationSlugs.contains(hub.primaryDestinationSlug())}"
                        th:href="@{/dia-diem/{slug}(slug=${hub.primaryDestinationSlug()})}">
                         Điểm đến gắn liền <span aria-hidden="true">→</span>
                     </a>

@@ -24,6 +24,9 @@
     .destination-map-preview.is-updating {
         animation: map-preview-in 200ms ease-out both;
     }
+    .catalog-reading-preview[open] > .catalog-reading-body {
+        animation: cover-copy-in 180ms ease-out both;
+    }
     .landing-lightbox[open] {
         animation: album-open 230ms cubic-bezier(.22, 1, .36, 1) both;
     }
