@@ -27,7 +27,8 @@ public class SeasonAdminAccountController {
     @GetMapping("/admin/login")
     public String login(Model model, Principal principal) {
         if (principal instanceof Authentication session
-                && session.getAuthorities().stream().anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN"))) {
+                && session.getAuthorities().stream().anyMatch(role ->
+                "ROLE_ADMIN".equals(role.getAuthority()) || "ROLE_OPERATOR".equals(role.getAuthority()))) {
             return "redirect:/admin";
         }
         model.addAttribute("accountsAvailable", repository.available());
@@ -54,5 +55,29 @@ public class SeasonAdminAccountController {
 
         new SecurityContextLogoutHandler().logout(request, response, authentication);
         return "redirect:/admin/login?changed";
+    }
+
+    @GetMapping({"/admin/logout", "/admin/dang-xuat"})
+    public String logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        if (authentication != null) {
+            new SecurityContextLogoutHandler().logout(request, response, authentication);
+        }
+        var session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return "redirect:/admin/login?logout";
+    }
+
+    @PostMapping({"/admin/logout", "/admin/dang-xuat"})
+    public String postLogout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        if (authentication != null) {
+            new SecurityContextLogoutHandler().logout(request, response, authentication);
+        }
+        var session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return "redirect:/admin/login?logout";
     }
 }

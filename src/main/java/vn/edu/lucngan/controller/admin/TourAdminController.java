@@ -46,6 +46,7 @@ public class TourAdminController {
                        @RequestParam(name = "trang", defaultValue = "1") int page, Model model) {
         boolean ready = editor.available();
         model.addAttribute("ready", ready);
+        model.addAttribute("databaseReady", editor.databaseReady());
         if (ready) {
             var query = q.strip();
             if (query.length() > 100) {

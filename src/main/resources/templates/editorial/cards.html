@@ -1,30 +1,41 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
-<article class="editorial-card" th:fragment="article(entry)">
-    <a class="editorial-card-image" th:if="${entry.publicImage() != null}"
+<article class="editorial-card" th:fragment="article(entry)"
+         th:with="fullImg=${entry.publicImage()}, thumbImg=${@imageVariants.thumbPath(fullImg)}">
+    <a class="editorial-card-image" th:if="${fullImg != null}"
        th:href="@{${entry.detailPath()}}" th:aria-label="${entry.content.title}">
-        <img th:src="@{${entry.publicImage()}}" th:alt="${entry.content.imageAlt}" loading="lazy" width="720" height="480">
+        <img th:src="@{${thumbImg}}" th:alt="${entry.content.imageAlt}" loading="lazy" decoding="async" width="720" height="480">
+        <span class="card-floating-badge" th:text="${entry.content.topic.label()}">Cẩm nang</span>
     </a>
     <div class="editorial-card-copy">
         <p class="editorial-meta"><span th:text="${entry.content.topic.label()}">Cẩm nang</span>
             <span th:text="${entry.publishedDate()}"></span></p>
         <h3 data-article-heading><a th:href="@{${entry.detailPath()}}" th:text="${entry.content.title}">Chọn nơi dừng chân</a></h3>
         <p th:text="${entry.content.summary}"></p>
+        <a class="editorial-card-action" th:href="@{${entry.detailPath()}}">
+            Đọc bài viết <span class="card-action-arrow" aria-hidden="true">→</span>
+        </a>
     </div>
 </article>
-<figure class="editorial-card" th:fragment="photo(entry)">
-    <a class="editorial-card-image" th:href="@{${entry.publicImage()}}" data-gallery-link
-       th:attr="data-gallery-group=${entry.content.topic.key()},data-caption=${entry.content.summary + ' — ' + entry.content.imageCredit}"
-       th:aria-label="${'Mở ảnh ' + entry.content.title}">
-        <img th:src="@{${entry.publicImage()}}" th:alt="${entry.content.imageAlt}" loading="lazy" width="720" height="480">
+<figure class="editorial-card editorial-photo-card" th:fragment="photo(entry)"
+        th:with="fullImg=${entry.publicImage()}, thumbImg=${@imageVariants.thumbPath(fullImg)}">
+    <a class="editorial-card-image" th:href="@{${fullImg}}" data-gallery-link
+       th:attr="data-gallery-group=${galleryGroupOverride != null ? galleryGroupOverride : entry.content.topic.key()},
+                data-gallery-title=${entry.content.title},
+                data-caption=${entry.content.summary},
+                data-gallery-credit=${entry.content.imageCredit},
+                data-gallery-full-src=${fullImg}"
+       th:aria-label="${'Mở ảnh ' + entry.content.title + ' (' + entry.content.topic.label() + ')'}">
+        <img th:src="@{${thumbImg}}" th:alt="${entry.content.imageAlt}" loading="lazy" decoding="async" width="720" height="480">
+        <span class="card-floating-badge" th:text="${entry.content.topic.label()}">Phong cảnh</span>
         <span class="editorial-enlarge" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
     </a>
     <figcaption class="editorial-card-copy">
         <p class="editorial-meta" th:text="${entry.content.topic.label()}">Phong cảnh</p>
         <h3 data-article-heading th:text="${entry.content.title}">Mặt hồ giữa đồi</h3>
         <p th:text="${entry.content.summary}"></p>
-        <small th:text="${entry.content.imageCredit}"></small>
+        <small class="editorial-photo-credit" th:text="${entry.content.imageCredit}"></small>
     </figcaption>
 </figure>
 </body>

@@ -5,12 +5,13 @@
 <main id="noi-dung" class="landing-page" tabindex="-1"
       th:with="hasCalendar=${fourSeasons != null && !fourSeasons.isEmpty()}">
     <header class="landing-cover" id="hero" aria-labelledby="home-title">
+        <canvas class="hero-ambient-canvas" data-hero-3d aria-hidden="true"></canvas>
         <div class="landing-cover-copy">
             <span class="landing-eyebrow">Bắc Ninh · Vùng cây ăn quả &amp; trải nghiệm miệt vườn Lục Ngạn</span>
             <h1 id="home-title" th:text="${home.hero.title}">Khám phá Lục Ngạn – mùa vải chín</h1>
             <p th:text="${home.hero.description}">Khám phá vườn vải, món quà địa phương và những điểm dừng chân ở Lục Ngạn.</p>
             <div class="landing-actions">
-                <a class="site-button site-button-primary" th:if="${home.season != null}" th:href="@{/mua-vai-chin}">
+                <a class="site-button site-button-primary" data-magnetic th:if="${home.season != null}" th:href="@{/mua-vai-chin}">
                     Khám phá mùa vải chín <span aria-hidden="true">→</span>
                 </a>
                 <a class="site-button landing-button-light" th:if="${home.specialtiesOverview != null}" th:href="@{/dac-san}">
@@ -23,12 +24,37 @@
                 <span aria-hidden="true">↓</span> Khám phá bốn mùa
             </a>
         </div>
-        <figure class="landing-cover-image">
-            <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}" width="1536" height="1024"
-                 alt="Chùm vải đỏ giữa tán lá xanh" fetchpriority="high">
-            <figcaption>Ảnh minh họa</figcaption>
+        <figure class="landing-cover-image" data-curtain-reveal>
+            <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}" width="1200" height="800"
+                 alt="Thu hoạch vải thiều chín đỏ phủ khắp triền đồi Lục Ngạn" fetchpriority="high">
+            <figcaption>Nguyễn Hữu Thông · Cổng Du lịch Bắc Ninh</figcaption>
         </figure>
     </header>
+
+    <section class="landing-heritage-strip" aria-label="Dấu ấn nhận diện Du lịch Lục Ngạn">
+        <div class="page-width landing-heritage-grid">
+            <a class="heritage-stat-card" th:href="@{/dac-san/vai-thieu}">
+                <span class="heritage-stat-eyebrow"><i class="fa-solid fa-certificate" aria-hidden="true"></i> Chỉ dẫn địa lý Quốc gia</span>
+                <strong data-count-to="15" data-count-pad="5">00015</strong>
+                <small>Vải thiều Lục Ngạn (2008) · Hồ sơ 107 tại Nhật Bản &amp; OCOP 5 sao</small>
+            </a>
+            <a class="heritage-stat-card" th:href="@{/dac-san/cam-luc-ngan}">
+                <span class="heritage-stat-eyebrow"><i class="fa-solid fa-award" aria-hidden="true"></i> Chỉ dẫn địa lý mới 2025</span>
+                <strong data-count-to="144" data-count-pad="5">00144</strong>
+                <small>Cam Lục Ngạn (CS1, Đường Canh, V2) · QĐ 252/QĐ-SHTT</small>
+            </a>
+            <a class="heritage-stat-card" th:href="@{/mua-vai-chin}">
+                <span class="heritage-stat-eyebrow"><i class="fa-solid fa-seedling" aria-hidden="true"></i> Miệt vườn trải nghiệm</span>
+                <strong data-count-to="140" data-count-suffix="+">140+</strong>
+                <small>Nhà vườn &amp; HTX chuẩn VietGAP sẵn sàng đón khách tham quan</small>
+            </a>
+            <a class="heritage-stat-card" th:href="@{/dia-diem/ho-cam-son}">
+                <span class="heritage-stat-eyebrow"><i class="fa-solid fa-water" aria-hidden="true"></i> Sinh thái &amp; Di sản</span>
+                <strong data-count-to="2600" data-count-format="vi" data-count-suffix=" ha">2.600 ha</strong>
+                <small>Mặt nước Hồ Cấm Sơn cùng 9 điểm đến &amp; 9 đặc sản bản địa</small>
+            </a>
+        </div>
+    </section>
 
     <div class="page-width landing-discovery" th:if="${home.season != null || hasCalendar}">
         <section id="mua-vai" class="landing-season" th:if="${home.season != null}" aria-labelledby="home-season-title">
@@ -87,11 +113,13 @@
                              th:alt="${item.imageAlt()}" width="720" height="480" loading="lazy"
                              onerror="this.hidden=true;this.nextElementSibling.hidden=false">
                         <span class="landing-product-placeholder" th:hidden="${item.imagePath() != null}">Ảnh đang cập nhật</span>
+                        <span class="card-floating-badge" th:text="${item.category.label()}">Đặc sản</span>
+                        <span class="card-floating-price" th:if="${item.hasReferencePrice()}" th:text="${item.priceLabel()}"></span>
                     </div>
                     <div class="landing-product-copy">
                         <h3 th:text="${item.title}">Vải thiều Lục Ngạn</h3>
                         <p th:text="${item.summary}"></p>
-                        <span class="landing-product-action"><span th:text="${edition != null ? edition.question : 'Tìm hiểu đặc sản'}">Tìm hiểu đặc sản</span> <span aria-hidden="true">→</span></span>
+                        <span class="landing-product-action"><span th:text="${edition != null ? edition.question : 'Tìm hiểu đặc sản'}">Tìm hiểu đặc sản</span> <span class="card-action-arrow" aria-hidden="true">→</span></span>
                     </div>
                 </a>
             </article>
@@ -122,7 +150,7 @@
             <h2 id="gallery-title" data-article-heading>Thư viện ảnh</h2>
             <a class="text-link" th:href="@{/thu-vien}">Khám phá các bộ ảnh <span aria-hidden="true">→</span></a>
         </div>
-        <div class="editorial-grid landing-album">
+        <div class="editorial-grid landing-album" th:with="galleryGroupOverride='trang-chu-noi-bat'">
             <th:block th:each="entry : ${home.featuredPhotos}">
                 <figure th:replace="~{editorial/cards :: photo(${entry})}"></figure>
             </th:block>
@@ -163,6 +191,7 @@
         <nav class="landing-shortcuts" aria-label="Khám phá nhanh trang chủ">
             <a href="#mua-vai" th:if="${home.season != null}">Mùa vải chín</a>
             <a href="#luc-ngan-bon-mua" th:if="${fourSeasons != null && !fourSeasons.isEmpty()}">Lịch 4 mùa</a>
+            <a href="#le-hoi-mua-vu">Lễ hội &amp; Mùa vụ</a>
             <a href="#chuyen-de-trang-chu" th:if="${topicPages != null && !topicPages.isEmpty()}">6 trang thông tin</a>
             <a href="#dac-san" th:if="${home.specialtiesOverview != null}">Đặc sản nổi bật</a>
             <a href="#diem-den" th:unless="${home.destinations.isEmpty()}">Địa điểm nổi bật</a>
@@ -170,6 +199,82 @@
             <a href="#hoi-dap-trang-chu">Hỏi đáp nhanh</a>
         </nav>
     </div>
+
+    <section id="le-hoi-mua-vu" class="page-width landing-section landing-festivals" aria-labelledby="home-festivals-title">
+        <div class="landing-section-heading">
+            <div>
+                <h2 id="home-festivals-title" data-article-heading>Lịch Lễ hội &amp; Mùa vụ đặc trưng Lục Ngạn quanh năm</h2>
+                <p>Mỗi chặng trong năm ở Lục Ngạn đều gắn với một sắc thái văn hóa bản địa và mùa nông sản rực rỡ khác nhau.</p>
+            </div>
+            <a class="text-link" th:href="@{/tour}">Xem lịch trình theo mùa <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="festival-timeline-grid" data-scroll-timeline>
+            <li class="festival-card">
+                <figure class="festival-card-media">
+                    <img src="/images/den-ha-le-hoi.webp" th:src="@{/images/den-ha-le-hoi.webp}"
+                         alt="Nghi thức rước kiệu truyền thống trong lễ hội Đền Hả đầu xuân tại Lục Ngạn"
+                         width="720" height="480" loading="lazy" decoding="async">
+                    <span class="festival-month">Tháng 1 – Tháng 3</span>
+                </figure>
+                <div class="festival-card-body">
+                    <h3>Lễ hội Đền Hả &amp; Hội hát Sloong hao Tân Sơn</h3>
+                    <p>Hành hương đầu xuân tại Đền Từ Hả (Hồng Giang), du xuân Chùa Am Vãi và hòa mình vào phiên chợ hát đối đáp dân ca Sloong hao của đồng bào Nùng vùng cao Tân Sơn.</p>
+                    <div class="festival-links">
+                        <a class="text-link" th:href="@{/dia-diem/den-ha-hong-giang}">Đền Hả →</a>
+                        <a class="text-link" th:href="@{/dia-diem/cho-phien-tan-son}">Chợ phiên Tân Sơn →</a>
+                    </div>
+                </div>
+            </li>
+            <li class="festival-card">
+                <figure class="festival-card-media">
+                    <img src="/images/hoa-vai-thang-3.webp" th:src="@{/images/hoa-vai-thang-3.webp}"
+                         alt="Chùm hoa vải trắng nở rộ tháng 3 trên sườn đồi Lục Ngạn"
+                         width="720" height="480" loading="lazy" decoding="async">
+                    <span class="festival-month">Tháng 3 – Tháng 4</span>
+                </figure>
+                <div class="festival-card-body">
+                    <h3>Mùa hoa vải trắng đồi &amp; Khai mật ong hoa vải</h3>
+                    <p>Những triền đồi Phượng Sơn, Tân Sơn, Biên Sơn phủ trắng hoa vải thơm dịu — thời điểm người nuôi ong đặt thùng dưới tán cây thu hoạch dòng mật ong đơn hoa vàng óng.</p>
+                    <div class="festival-links">
+                        <a class="text-link" th:href="@{/dac-san/mat-ong}">Mật ong hoa vải →</a>
+                        <a class="text-link" th:href="@{/dia-diem/ho-khuon-than}">Hồ Khuôn Thần →</a>
+                    </div>
+                </div>
+            </li>
+            <li class="festival-card">
+                <figure class="festival-card-media">
+                    <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}"
+                         alt="Thu hoạch vải thiều chín đỏ phủ khắp triền đồi Lục Ngạn"
+                         width="720" height="480" loading="lazy" decoding="async">
+                    <span class="festival-month">Tháng 5 – Tháng 7</span>
+                </figure>
+                <div class="festival-card-body">
+                    <h3>Chính vụ Vải thiều chín đỏ &amp; Du lịch Miệt vườn</h3>
+                    <p>Mở màn từ vải chín sớm U Hồng – Thanh Hà (giữa tháng 5) đến chính vụ vải thiều Lục Ngạn đỏ rực khắp sườn đồi (tháng 6 – đầu tháng 7), tự tay hái quả tại vườn VietGAP.</p>
+                    <div class="festival-links">
+                        <a class="text-link" th:href="@{/mua-vai-chin}">Lịch mùa vải chín →</a>
+                        <a class="text-link" th:href="@{/dia-diem/vuon-vai-luc-ngan}">Vườn vải Lục Ngạn →</a>
+                    </div>
+                </div>
+            </li>
+            <li class="festival-card">
+                <figure class="festival-card-media">
+                    <img src="/images/vuon-cam-tan-moc.webp" th:src="@{/images/vuon-cam-tan-moc.webp}"
+                         alt="Nhà vườn thu hoạch cam chín vàng trên sườn đồi Tân Mộc Lục Ngạn"
+                         width="720" height="480" loading="lazy" decoding="async">
+                    <span class="festival-month">Tháng 9 – Tháng 1</span>
+                </figure>
+                <div class="festival-card-body">
+                    <h3>Mùa Cam bưởi Xẻ Cũ – Tân Mộc &amp; Nắng phơi Mì Chũ</h3>
+                    <p>Tiết trời hanh vàng lý tưởng để xem phơi phên mì gạo Thủ Dương, cắt cam lòng vàng – cam đường Canh – bưởi ngọt tại vườn và săn mây quanh nhà trình tường Bản Bắc Hoa.</p>
+                    <div class="festival-links">
+                        <a class="text-link" th:href="@{/dac-san/cam-luc-ngan}">Cam Lục Ngạn →</a>
+                        <a class="text-link" th:href="@{/dia-diem/lang-nghe-mi-chu}">Làng nghề Mì Chũ →</a>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </section>
 
     <section id="chuyen-de-trang-chu" class="page-width landing-section"
              th:if="${topicPages != null && !topicPages.isEmpty()}"
@@ -277,9 +382,9 @@
             </div>
         </div>
         <div class="landing-faq-list">
-            <details><summary>Thời điểm nào đẹp nhất để du lịch Lục Ngạn trong năm?</summary><p>Cao điểm rộn ràng nhất là mùa vải chín từ giữa tháng 5 (vải chín sớm) đến cuối tháng 6 – đầu tháng 7 (vải thiều chính vụ) tại mục <a class="text-link" th:href="@{/mua-vai-chin}">Mùa vải chín</a>. Ngoài ra, tháng 1–4 có lễ hội đầu xuân và mùa hoa vải; tháng 8–10 có làng nghề mì Chũ phơi nắng; tháng 11–1 có thung lũng cam bưởi Tân Mộc rực vàng.</p></details>
+            <details><summary>Thời điểm nào đẹp nhất để du lịch Lục Ngạn trong năm?</summary><p>Cao điểm rộn ràng nhất là mùa vải chín từ giữa tháng 5 (vải chín sớm) đến cuối tháng 6 – đầu tháng 7 (vải thiều chính vụ)<th:block th:if="${home.season != null}"> tại mục <a class="text-link" th:href="@{/mua-vai-chin}">Mùa vải chín</a></th:block>. Ngoài ra, tháng 1–4 có lễ hội đầu xuân và mùa hoa vải; tháng 8–10 có làng nghề mì Chũ phơi nắng; tháng 11–1 có thung lũng cam bưởi Tân Mộc rực vàng.</p></details>
             <details><summary>Từ Hà Nội đi Lục Ngạn mất bao lâu và đi theo tuyến đường nào?</summary><p>Quãng đường từ trung tâm Hà Nội khoảng 90 km (mất tầm 1,5 – 2 giờ di chuyển ô tô hoặc xe máy) theo hướng cao tốc Hà Nội – Bắc Giang rồi rẽ sang Quốc lộ 31 tới khu vực Chũ. Xem chi tiết các cụm điểm đến tại trang <a class="text-link" th:href="@{/dia-diem}">Địa điểm</a>.</p></details>
-            <details><summary>Ngoài vải thiều tươi mùa hè, Lục Ngạn có đặc sản gì mang về quanh năm?</summary><p>Bạn luôn có thể tìm mua mì gạo Chũ làng nghề Thủ Dương, mật ong hoa vải, vải thiều sấy khô nguyên cành hoặc tách long và rượu men lá Kiên Thành quanh năm, cùng cam lòng vàng – bưởi ngọt vào mùa thu đông tại mục <a class="text-link" th:href="@{/dac-san}">Đặc sản</a>.</p></details>
+            <details><summary>Ngoài vải thiều tươi mùa hè, Lục Ngạn có đặc sản gì mang về quanh năm?</summary><p>Bạn luôn có thể tìm mua mì gạo Chũ làng nghề Thủ Dương, mật ong hoa vải, vải thiều sấy khô nguyên cành hoặc tách long và rượu men lá Kiên Thành quanh năm, cùng cam lòng vàng – bưởi ngọt vào mùa thu đông<th:block th:if="${home.specialtiesOverview != null}"> tại mục <a class="text-link" th:href="@{/dac-san}">Đặc sản</a></th:block>.</p></details>
             <details><summary>Vì sao có tài liệu ghi tỉnh Bắc Giang còn thông tin mới ghi tỉnh Bắc Ninh?</summary><p>Từ năm 2025, xã Lục Ngạn trực thuộc tỉnh Bắc Ninh (trên cơ sở sáp nhập Tân Hoa, Tân Quang, Giáp Sơn, Đồng Cốc và Phì Điền), trong khi các tư liệu trước đó ghi huyện Lục Ngạn, tỉnh Bắc Giang. Hãy dùng bản đồ tương tác và ghim tọa độ trong mục <a class="text-link" th:href="@{/dia-diem}">Địa điểm</a> để dẫn đường chính xác.</p></details>
             <details><summary>Làm sao xem lịch trình mẫu và đặt câu hỏi trước khi tự lên kế hoạch?</summary><p>Bạn có thể mở mục <a class="text-link" th:href="@{/tour}">Xem lịch trình tham khảo</a> để xem các chặng dừng mẫu theo buổi và theo ngày, đọc kinh nghiệm tại <a class="text-link" th:href="@{/bai-viet}">Cẩm nang</a> hoặc gửi tin nhắn qua trang <a class="text-link" th:href="@{/lien-he}">Liên hệ</a>.</p></details>
         </div>

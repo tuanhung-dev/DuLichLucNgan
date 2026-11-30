@@ -1,11 +1,14 @@
 package vn.edu.lucngan.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import vn.edu.lucngan.dto.Destination;
 import vn.edu.lucngan.dto.EditorialEntry;
+import vn.edu.lucngan.dto.FieldHub;
 import vn.edu.lucngan.dto.PageContent;
 import vn.edu.lucngan.dto.Specialty;
 import vn.edu.lucngan.dto.SpecialtyCategory;
@@ -24,6 +28,7 @@ import vn.edu.lucngan.service.DestinationCatalog;
 import vn.edu.lucngan.service.EditorialService;
 import vn.edu.lucngan.service.FieldHubCatalog;
 import vn.edu.lucngan.service.SeasonVisitService;
+import vn.edu.lucngan.service.SeoHelper;
 import vn.edu.lucngan.service.SiteContentService;
 import vn.edu.lucngan.service.SpecialtyCatalog;
 import vn.edu.lucngan.service.SpecialtyTopicCatalog;
@@ -42,12 +47,22 @@ public class SpecialtyController {
     private final SpecialtyTopicCatalog specialtyTopics;
     private final TopicCrossLinkService crossLinks;
     private final FieldHubCatalog fieldHubs;
+    private final ObjectProvider<SeoHelper> seoProvider;
 
     public SpecialtyController(SiteContentService content, SpecialtyCatalog catalog,
                                DestinationCatalog destinations, EditorialService editorial,
                                TourCatalog tours, SeasonVisitService visits,
                                SpecialtyTopicCatalog specialtyTopics, TopicCrossLinkService crossLinks,
                                FieldHubCatalog fieldHubs) {
+        this(content, catalog, destinations, editorial, tours, visits, specialtyTopics, crossLinks, fieldHubs, null);
+    }
+
+    @Autowired
+    public SpecialtyController(SiteContentService content, SpecialtyCatalog catalog,
+                               DestinationCatalog destinations, EditorialService editorial,
+                               TourCatalog tours, SeasonVisitService visits,
+                               SpecialtyTopicCatalog specialtyTopics, TopicCrossLinkService crossLinks,
+                               FieldHubCatalog fieldHubs, ObjectProvider<SeoHelper> seoProvider) {
         this.content = content;
         this.catalog = catalog;
         this.destinations = destinations;
@@ -57,6 +72,7 @@ public class SpecialtyController {
         this.specialtyTopics = specialtyTopics;
         this.crossLinks = crossLinks;
         this.fieldHubs = fieldHubs;
+        this.seoProvider = seoProvider;
     }
 
     @GetMapping("/dac-san")
@@ -109,9 +125,15 @@ public class SpecialtyController {
                 ? matches.stream()
                         .filter(item -> catalog.readingFor(item) != null).toList()
                 : List.<Specialty>of());
-        var hubs = unfiltered ? fieldHubs.allHubs() : List.of();
+        var publishedSpecialtySlugs = publishedBySlug.keySet();
+        var hubs = unfiltered
+                ? fieldHubs.allHubs().stream()
+                        .filter(hub -> hub.primarySpecialtySlug() != null
+                                && publishedSpecialtySlugs.contains(hub.primarySpecialtySlug()))
+                        .toList()
+                : List.<FieldHub>of();
         model.addAttribute("fieldHubs", hubs);
-        model.addAttribute("publishedSpecialtySlugs", publishedBySlug.keySet());
+        model.addAttribute("publishedSpecialtySlugs", publishedSpecialtySlugs);
         model.addAttribute("publishedDestinationSlugs", hubs.isEmpty() ? Set.of() : crossLinks.publishedDestinationSlugs());
         return "specialties/index";
     }
@@ -152,7 +174,7 @@ public class SpecialtyController {
     }
 
     @GetMapping("/dac-san/{slug}")
-    public String detail(@PathVariable("slug") String slug, Model model) {
+    public String detail(@PathVariable("slug") String slug, HttpServletRequest request, Model model) {
         publishedPage();
         var item = catalog.find(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var related = catalog.related(item);
@@ -195,6 +217,15 @@ public class SpecialtyController {
         model.addAttribute("relatedArticles", editorial.articlesForSpecialty(item.slug()));
         model.addAttribute("readingTopics", specialtyTopics.readingFor(item.slug()));
         model.addAttribute("relatedTourPlace", relatedTourPlace);
+        if (item.imagePath() != null) {
+            model.addAttribute("seoImage", item.imagePath());
+        }
+        model.addAttribute("seoType", "article");
+        var seo = seoProvider == null ? null : seoProvider.getIfAvailable();
+        if (seo != null) {
+            model.addAttribute("structuredDataJson",
+                    seo.specialtyJsonLd(SeoHelper.baseUrl(request), item, item.imagePath()));
+        }
         return "specialties/detail";
     }
 

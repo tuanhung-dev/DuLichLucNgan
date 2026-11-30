@@ -16,7 +16,11 @@
                 candidate.classList.toggle('is-active', chosen);
                 const panel = panels.get(candidate.dataset.seasonTab);
                 panel.hidden = !chosen;
-                panel.classList.toggle('is-entering', chosen && Boolean(active));
+                const entering = chosen && Boolean(active);
+                panel.classList.toggle('is-entering', entering);
+                if (entering) {
+                    window.LucNganMotion?.animateSeasonPanel(panel);
+                }
             }
             active = tab;
         }

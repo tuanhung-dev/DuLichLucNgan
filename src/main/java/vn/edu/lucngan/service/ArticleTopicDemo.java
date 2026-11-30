@@ -41,8 +41,8 @@ final class ArticleTopicDemo {
                     "Chuyên đề 02 · Chuyến đi 2 ngày 1 đêm",
                     "Cẩm nang cuối tuần 2 ngày 1 đêm: Vùng đồi trung tâm & Hồ Cấm Sơn",
                     "Hướng dẫn phân bổ sức và thời gian cho chuyến đi dài hơi kết hợp vườn cây – hồ Khuôn Thần ngày đầu và du thuyền hồ Cấm Sơn – chợ phiên Tân Sơn sáng hôm sau.",
-                    "doi-ho.webp",
-                    "Mặt hồ phẳng lặng giữa những triền đồi xanh tại Lục Ngạn",
+                    "ho-cam-son-cam-trai.webp",
+                    "Hoàng hôn cắm trại và chèo thuyền kayak ven bờ hồ Cấm Sơn",
                     "Ngày 1 (Khu vực Chũ – 11 km): Vườn cây theo mùa ↔ Đền Hả ↔ Hồ Khuôn Thần\n"
                             + "Ngày 2 (Vùng cao – 35 km): Chợ phiên Tân Sơn sáng sớm ↔ Hồ Cấm Sơn\n"
                             + "Thời điểm lý tưởng: Mùa xuân hội Sloong hao (T1–3), mùa vải (T6) & thu mát (T9–11)\n"
@@ -70,8 +70,8 @@ final class ArticleTopicDemo {
                     "Chuyên đề 03 · Gia đình & Nhóm đoàn",
                     "Kinh nghiệm đi Lục Ngạn cho gia đình có trẻ nhỏ, người cao tuổi và nhóm đoàn",
                     "Tiêu chí chọn nhà vườn lối đi phẳng, điểm dừng có bóng râm, chuẩn bị đồ dùng y tế – chống nắng và cách liên hệ trước khi đi xe 16–29 chỗ.",
-                    "gioi-thieu-luc-ngan.webp",
-                    "Thung lũng vườn cây ăn quả rộng thoáng giữa các triền đồi Lục Ngạn",
+                    "doan-khach-vuon-vai.webp",
+                    "Đoàn du khách tham quan vườn vải tại xã Nam Dương, Lục Ngạn",
                     "Điểm ưu tiên dễ đi: Điểm sinh thái Bầu Tiên, Đền Hả, bờ hồ Khuôn Thần, đầu làng Thủ Dương\n"
                             + "Khung giờ dễ chịu nhất: Trước 09:00 sáng và sau 15:30 chiều để tránh nắng gắt\n"
                             + "Lưu ý xe đoàn (16–29 chỗ): Xác nhận trước điểm đỗ & quay đầu xe với chủ vườn/cơ sở\n"
@@ -99,8 +99,8 @@ final class ArticleTopicDemo {
                     "Chuyên đề 04 · Đọc thời tiết & Bốn mùa",
                     "Đi Lục Ngạn mùa nào đẹp nhất? Cẩm nang thời tiết và trải nghiệm 12 tháng",
                     "Tổng hợp bức tranh trọn năm từ lễ hội xuân – hoa vải tháng 3, mùa vải chín rộ tháng 5–7, nắng thu phơi mì tháng 8–10 đến mùa cam bưởi vàng rực tháng 11–1.",
-                    "vuon-vai.webp",
-                    "Chùm vải chín đỏ trên cành xanh tại vùng đồi Lục Ngạn",
+                    "hoa-vai-thang-3.webp",
+                    "Những chùm hoa vải nở trắng trên cành tại Lục Ngạn vào tháng 3",
                     "Xuân (Tháng 1 – 4): Hội Đền Hả (8/1 ÂL), Chợ Âm Dương (1/3 ÂL), hoa vải & mật ong\n"
                             + "Hạ (Tháng 5 – 7): Vải chín sớm (U Hồng, Thanh Hà) & Chính vụ vải thiều Lục Ngạn\n"
                             + "Thu (Tháng 8 – 10): Phơi mì gạo Chũ dưới nắng hanh, cắm trại Khuôn Thần, bưởi đầu vụ\n"
@@ -156,8 +156,8 @@ final class ArticleTopicDemo {
                     "Chuyên đề 06 · Tra cứu & Xác minh",
                     "Hướng dẫn tra cứu địa chỉ mới, lịch công bố và nguồn tin chính thức",
                     "Lưu ý quan trọng về địa giới hành chính xã Lục Ngạn (tỉnh Bắc Ninh từ 2025), cách kiểm tra lịch mùa vải đang hiệu lực và các kênh tư liệu chính thức của tỉnh.",
-                    "cam.webp",
-                    "Những trái cam Lục Ngạn chín vàng đặt trong giỏ mây truyền thống",
+                    "den-ha.webp",
+                    "Di tích lịch sử Quốc gia Đền Từ Hả tại xã Hồng Giang, Lục Ngạn",
                     "Cập nhật hành chính (từ 2025): Xã Lục Ngạn trực thuộc tỉnh Bắc Ninh\n"
                             + "Tư liệu cũ tham khảo: Một số nguồn trước 2025 ghi huyện Lục Ngạn, tỉnh Bắc Giang\n"
                             + "Kiểm tra lịch mùa vải: Đối chiếu trạng thái lịch công bố mới nhất trên trang Mùa vải chín\n"

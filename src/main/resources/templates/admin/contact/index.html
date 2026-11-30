@@ -7,7 +7,7 @@
         <h1>Hộp thư liên hệ</h1>
         <a class="site-button admin-secondary" th:if="${ready}" th:href="@{/admin/lien-he/cau-hinh}">Cấu hình thông tin liên hệ</a>
     </header>
-    <p class="admin-card" th:unless="${ready}">Chạy <code>database/13_admin_workspace.sql</code> để mở hộp thư.</p>
+    <p class="admin-card" th:unless="${databaseReady}">Chạy <code>database/13_admin_workspace.sql</code> để mở hộp thư.</p>
     <th:block th:if="${ready}">
         <nav class="admin-filters" aria-label="Trạng thái tin nhắn">
             <a th:href="@{/admin/lien-he(loc='new',nguon=${chosenSource},q=${query})}"

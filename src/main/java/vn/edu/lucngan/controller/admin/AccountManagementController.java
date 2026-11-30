@@ -42,6 +42,7 @@ public class AccountManagementController {
                        Principal principal, Model model) {
         boolean ready = management.available();
         model.addAttribute("ready", ready);
+        model.addAttribute("databaseReady", management.databaseReady());
         if (ready) {
             accounts.requireActiveAdmin(principal.getName());
             query = query.strip();
@@ -55,6 +56,7 @@ public class AccountManagementController {
             model.addAttribute("roles", ManagedAccount.Role.values());
             model.addAttribute("role", selected == null ? "" : selected.name());
             model.addAttribute("state", chosenState);
+            model.addAttribute("guideProfileReady", management.guideProfileAvailable());
             model.addAttribute("results", management.list(query, selected, chosenState, page));
         }
         return "admin/accounts/index";
@@ -137,6 +139,7 @@ public class AccountManagementController {
         model.addAttribute("account", account);
         model.addAttribute("self", account != null && account.email().equalsIgnoreCase(principal.getName()));
         model.addAttribute("roles", ManagedAccount.Role.values());
+        model.addAttribute("guideProfileReady", management.guideProfileAvailable());
         return "admin/accounts/form";
     }
 

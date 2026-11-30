@@ -23,9 +23,9 @@
             </div>
         </div>
         <figure data-cover-image>
-            <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
-                 alt="Minh họa thung lũng vườn cây ở vùng đồi Lục Ngạn" width="1536" height="864" fetchpriority="high">
-            <figcaption class="destination-image-credit">Ảnh minh họa</figcaption>
+            <img src="/images/bau-tien-glamping.webp" th:src="@{/images/bau-tien-glamping.webp}"
+                 alt="Không gian hồ sinh thái và lều nghỉ dưỡng Bầu Tiên giữa vùng đồi Lục Ngạn" width="800" height="533" fetchpriority="high">
+            <figcaption class="destination-image-credit">Điểm du lịch sinh thái Hồ Bầu Tiên</figcaption>
         </figure>
     </header>
 
@@ -61,11 +61,11 @@
         <a href="#hoi-dap-dia-diem">Hỏi đáp nhanh</a>
     </nav>
 
-    <section id="cac-dia-diem" class="destination-results" aria-labelledby="destination-results-title">
-        <form class="destination-filters" method="get" action="/dia-diem" th:action="@{/dia-diem}">
+    <section id="cac-dia-diem" class="destination-results" data-map-cards-scope aria-labelledby="destination-results-title">
+        <form class="destination-filters" method="get" action="/dia-diem#cac-dia-diem" th:action="@{/dia-diem#cac-dia-diem}">
             <label for="destination-query">Tên địa điểm hoặc khu vực
                 <input type="search" id="destination-query" name="q" th:value="${query}" maxlength="100"
-                       placeholder="Ví dụ: hồ Cấm Sơn, Đền Hả, Thủ Dương">
+                       placeholder="Ví dụ: hồ Khuôn Thần, Đền Hả, vuon vai">
             </label>
             <label for="destination-group">Nhóm địa điểm
                 <select id="destination-group" name="nhom">
@@ -86,6 +86,17 @@
                th:attr="aria-current=${selectedGroup == group.code() ? 'page' : null}">Hồ &amp; Cảnh quan</a>
         </nav>
 
+        <div class="destination-active-filters" th:if="${!query.isEmpty() || !selectedGroup.isEmpty()}" role="status" aria-live="polite">
+            <div class="destination-active-filter-tags">
+                <strong th:text="${results.totalItems + ' địa điểm phù hợp'}">2 địa điểm phù hợp</strong>
+                <span class="destination-filter-chip" th:if="${!selectedGroupLabel.isEmpty()}"
+                      th:text="${'Nhóm: ' + selectedGroupLabel}">Nhóm: Vườn cây</span>
+                <span class="destination-filter-chip" th:if="${!query.isEmpty()}"
+                      th:text="${'Từ khóa: ' + query}">Từ khóa: hồ</span>
+            </div>
+            <a class="text-link" href="/dia-diem#cac-dia-diem" th:href="@{/dia-diem#cac-dia-diem}">Xóa bộ lọc</a>
+        </div>
+
         <section id="ban-do-kham-pha" class="destination-explorer"
                  th:if="${mapPointsCount > 0}"
                  data-destination-map data-mode="overview"
@@ -94,7 +105,7 @@
             <div class="destination-explorer-head">
                 <div>
                     <h2 id="explorer-map-title">Bản đồ khám phá Lục Ngạn</h2>
-                    <p th:text="${'Hiển thị ' + mapPointsCount + ' điểm đến có tọa độ theo bộ lọc hiện tại. Bấm từng ghim để xem nhanh và mở hồ sơ chi tiết.'}">
+                    <p th:text="${'Hiển thị ' + mapPointsCount + ' điểm đến có tọa độ theo bộ lọc hiện tại. Chọn ghim trên bản đồ, tên trong danh sách nhanh hoặc thẻ địa điểm bên dưới để xem cùng một hồ sơ tóm tắt.'}">
                         Hiển thị các điểm đến theo bộ lọc.
                     </p>
                 </div>
@@ -116,17 +127,58 @@
                 <p class="destination-map-status" data-map-status hidden aria-live="polite"></p>
             </div>
             <div class="destination-explorer-grid">
-                <div class="destination-map-stage">
-                    <div class="destination-map-canvas" data-map-canvas aria-label="Bản đồ tương tác các địa điểm Lục Ngạn"></div>
-                    <div class="destination-map-quicklist" aria-label="Chọn nhanh điểm trên bản đồ">
-                        <a class="destination-map-chip" th:href="@{/dia-diem/{slug}(slug=${place.slug})}"
-                                th:each="place : ${results.items}"
-                                th:if="${place.content.effectiveProfile().hasCoordinates()}"
-                                th:attr="data-map-select=${place.slug},data-category=${place.content.category.code()}"
-                                th:text="${place.content.title}">Hồ Khuôn Thần</a>
-                    </div>
+                <div class="destination-map-canvas" data-map-canvas aria-label="Bản đồ tương tác các địa điểm Lục Ngạn"></div>
+                <aside id="explorer-map-preview" class="destination-map-preview" aria-live="polite" aria-atomic="true">
+                    <th:block th:if="${featuredMapPoint != null}"
+                              th:with="fInfo=${featuredMapPoint.content},
+                                       fProfile=${fInfo.effectiveProfile()},
+                                       fPhoto=${featuredMapPoint.cover},
+                                       fPath=${fPhoto == null ? null : fPhoto.publicPath(featuredMapPoint.slug)}">
+                        <div class="destination-map-preview-media" th:if="${fPath != null}">
+                            <img th:src="@{${fPath}}" th:alt="${fPhoto.alt != null && !fPhoto.alt.isEmpty() ? fPhoto.alt : fInfo.title}"
+                                 width="640" height="420" loading="lazy" onerror="this.hidden=true">
+                            <span class="destination-image-credit" th:if="${fPhoto.illustrative}">Ảnh minh họa</span>
+                        </div>
+                        <div class="destination-map-preview-copy">
+                            <span class="destination-map-preview-cat"
+                                  th:attr="data-category=${fInfo.category.code()}"
+                                  th:text="${fInfo.category.label()}">Hồ và cảnh quan</span>
+                            <h3 th:text="${fInfo.title}">Hồ Khuôn Thần</h3>
+                            <p class="destination-map-preview-area" th:text="${fInfo.area}">Vùng Lục Ngạn</p>
+                            <p class="destination-map-preview-season" th:if="${fProfile.hasText(fProfile.bestSeason())}"
+                               th:text="${'Thời điểm ghé: ' + fProfile.bestSeason()}">Thời điểm ghé: Quanh năm</p>
+                            <p class="destination-map-preview-hours" th:if="${fProfile.hasText(fProfile.idealHours())}"
+                               th:text="${'Khung giờ gợi ý: ' + fProfile.idealHours()}">Khung giờ gợi ý: 06:00 – 09:00</p>
+                            <p class="destination-map-preview-distance" th:if="${fProfile.hasText(fProfile.distanceFromCenter())}"
+                               th:text="${'Khoảng cách: ' + fProfile.distanceFromCenter()}">Khoảng cách: Cách Chũ ~11 km</p>
+                            <p class="destination-map-preview-summary" th:text="${fInfo.summary}">Mô tả ngắn.</p>
+                            <p class="destination-map-preview-coords" th:if="${fProfile.coordinatesLabel() != null}"
+                               th:text="${fProfile.coordinatesLabel()}">21.4092° B, 106.5618° Đ</p>
+                            <div class="destination-map-preview-actions">
+                                <a class="site-button site-button-primary" th:href="@{/dia-diem/{slug}(slug=${featuredMapPoint.slug})}">
+                                    Xem hồ sơ chi tiết <span aria-hidden="true">→</span>
+                                </a>
+                                <a class="text-link destination-map-dir-link"
+                                   th:href="${fInfo.verifiedMap() != null ? fInfo.verifiedMap() : fProfile.openStreetMapUrl()}"
+                                   target="_blank" rel="noopener noreferrer">
+                                    <span th:text="${fInfo.verifiedMap() != null ? 'Chỉ đường Google Maps' : 'Chỉ đường trên OpenStreetMap'}">Chỉ đường</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                                <a class="text-link destination-map-source-link" th:if="${fInfo.verifiedSource() != null}"
+                                   th:href="${fInfo.verifiedSource()}" target="_blank" rel="noopener noreferrer">
+                                    Nguồn tham khảo <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
+                        </div>
+                    </th:block>
+                </aside>
+                <div class="destination-map-quicklist" role="group" aria-label="Chọn nhanh điểm trên bản đồ">
+                    <a class="destination-map-chip" th:href="@{/dia-diem/{slug}(slug=${place.slug})}"
+                       th:each="place, stat : ${mapPoints}"
+                       th:classappend="${stat.first ? 'is-active' : ''}"
+                       th:attr="data-map-select=${place.slug},data-category=${place.content.category.code()},aria-controls='explorer-map-preview'"
+                       th:text="${place.content.title}">Hồ Khuôn Thần</a>
                 </div>
-                <aside id="explorer-map-preview" class="destination-map-preview" aria-live="polite"></aside>
             </div>
             <script type="application/json" id="explorer-map-pins" th:utext="${mapPinsJson}">[]</script>
         </section>
@@ -134,16 +186,17 @@
         <div class="destination-results-heading">
             <div>
                 <h2 id="destination-results-title">Các địa điểm</h2>
-                <p th:text="${results.totalItems + ' địa điểm'}">9 địa điểm</p>
+                <p th:text="${results.totalItems + ' địa điểm' + (mapPointsCount > 0 ? ' · ' + mapPointsCount + ' ghim trên bản đồ' : '')}">9 địa điểm</p>
             </div>
             <a class="text-link" th:if="${!query.isEmpty() || !selectedGroup.isEmpty()}"
-               href="/dia-diem" th:href="@{/dia-diem}">Xóa bộ lọc</a>
+               href="/dia-diem#cac-dia-diem" th:href="@{/dia-diem#cac-dia-diem}">Xóa bộ lọc</a>
         </div>
 
         <p class="destination-empty" th:if="${results.items.isEmpty()}">
             Chưa có địa điểm phù hợp. Thử từ khóa khác hoặc chọn tất cả nhóm.
         </p>
-        <div class="destination-grid" th:unless="${results.items.isEmpty()}">
+        <div class="destination-grid" th:unless="${results.items.isEmpty()}"
+             th:with="showMapSync=${mapPointsCount > 0}, mapPreviewId='explorer-map-preview'">
             <th:block th:each="place : ${results.items}">
                 <article th:replace="~{destinations/card :: card(${place})}"></article>
             </th:block>
@@ -205,11 +258,11 @@
                 <p class="field-hub-highlight" th:text="${hub.highlight}">Đặc điểm thực tế.</p>
                 <p class="field-hub-guide"><strong>Lưu ý thực địa:</strong> <span th:text="${hub.visitorGuide}">Hướng dẫn tham quan.</span></p>
                 <div class="field-hub-links">
-                    <a class="text-link" th:if="${hub.primaryDestinationSlug() != null}"
+                    <a class="text-link" th:if="${hub.primaryDestinationSlug() != null && publishedDestinationSlugs.contains(hub.primaryDestinationSlug())}"
                        th:href="@{/dia-diem/{slug}(slug=${hub.primaryDestinationSlug()})}">
                         Hồ sơ điểm đến <span aria-hidden="true">→</span>
                     </a>
-                    <a class="text-link" th:if="${hub.primarySpecialtySlug() != null}"
+                    <a class="text-link" th:if="${hub.primarySpecialtySlug() != null && publishedSpecialtySlugs.contains(hub.primarySpecialtySlug())}"
                        th:href="@{/dac-san/{slug}(slug=${hub.primarySpecialtySlug()})}">
                         Xem sản vật gắn liền <span aria-hidden="true">→</span>
                     </a>
@@ -238,10 +291,11 @@
                 <span class="destination-cluster-tag">Cụm 1 · Hướng Tây &amp; Tây Bắc (3 – 11 km)</span>
                 <h3>Vườn cây Hồng Giang – Bầu Tiên ↔ Đền Hả ↔ Hồ Khuôn Thần</h3>
                 <p>Cung đường bằng phẳng, dễ đi nhất cho gia đình: sáng thăm vườn vải hoặc điểm sinh thái Bầu Tiên, rẽ qua Đền Hả cổ kính và chiều thư giãn dưới rừng thông hồ Khuôn Thần.</p>
-                <div class="destination-cluster-links">
-                    <a th:href="@{/dia-diem/vuon-vai-luc-ngan}">Vườn vải Lục Ngạn</a>
-                    <a th:href="@{/dia-diem/den-ha-hong-giang}">Đền Hả</a>
-                    <a th:href="@{/dia-diem/ho-khuon-than}">Hồ Khuôn Thần</a>
+                <div class="destination-cluster-links"
+                     th:if="${publishedDestinationSlugs.contains('vuon-vai-luc-ngan') || publishedDestinationSlugs.contains('den-ha-hong-giang') || publishedDestinationSlugs.contains('ho-khuon-than')}">
+                    <a th:if="${publishedDestinationSlugs.contains('vuon-vai-luc-ngan')}" th:href="@{/dia-diem/vuon-vai-luc-ngan}">Vườn vải Lục Ngạn</a>
+                    <a th:if="${publishedDestinationSlugs.contains('den-ha-hong-giang')}" th:href="@{/dia-diem/den-ha-hong-giang}">Đền Hả</a>
+                    <a th:if="${publishedDestinationSlugs.contains('ho-khuon-than')}" th:href="@{/dia-diem/ho-khuon-than}">Hồ Khuôn Thần</a>
                 </div>
                 <a class="text-link destination-cluster-more" th:if="${topicLinksByKey.containsKey('LAKES_AND_NATURE')}"
                    th:href="@{${topicLinksByKey.get('LAKES_AND_NATURE')}}">
@@ -252,9 +306,10 @@
                 <span class="destination-cluster-tag">Cụm 2 · Hướng Nam cầu Chũ (3 – 10 km)</span>
                 <h3>Làng nghề mì Chũ Thủ Dương ↔ Núi Chùa Am Vãi</h3>
                 <p>Buổi sáng xem tráng bánh, phơi phên mì dọc ngõ làng Thủ Dương những ngày nắng ráo, sau đó chạy tiếp trục xã Nam Dương để leo bậc đá vãn cảnh đỉnh Chùa Am Vãi.</p>
-                <div class="destination-cluster-links">
-                    <a th:href="@{/dia-diem/lang-nghe-mi-chu}">Làng nghề mì Chũ</a>
-                    <a th:href="@{/dia-diem/chua-am-vai}">Chùa Am Vãi</a>
+                <div class="destination-cluster-links"
+                     th:if="${publishedDestinationSlugs.contains('lang-nghe-mi-chu') || publishedDestinationSlugs.contains('chua-am-vai')}">
+                    <a th:if="${publishedDestinationSlugs.contains('lang-nghe-mi-chu')}" th:href="@{/dia-diem/lang-nghe-mi-chu}">Làng nghề mì Chũ</a>
+                    <a th:if="${publishedDestinationSlugs.contains('chua-am-vai')}" th:href="@{/dia-diem/chua-am-vai}">Chùa Am Vãi</a>
                 </div>
                 <a class="text-link destination-cluster-more" th:if="${topicLinksByKey.containsKey('CRAFT_VILLAGES')}"
                    th:href="@{${topicLinksByKey.get('CRAFT_VILLAGES')}}">
@@ -265,9 +320,10 @@
                 <span class="destination-cluster-tag">Cụm 3 · Vùng cao Đông Bắc (30 – 35 km)</span>
                 <h3>Hồ Cấm Sơn ↔ Chợ phiên &amp; Văn hóa Tân Sơn</h3>
                 <p>Hành trình trọn ngày hoặc 2 ngày 1 đêm giữa mặt hồ rộng hơn 2.600 ha quanh dãy núi Kẹm và phiên chợ sáng sớm của đồng bào Tày, Nùng vùng cao Tân Sơn.</p>
-                <div class="destination-cluster-links">
-                    <a th:href="@{/dia-diem/ho-cam-son}">Hồ Cấm Sơn</a>
-                    <a th:href="@{/dia-diem/cho-phien-tan-son}">Chợ phiên Tân Sơn</a>
+                <div class="destination-cluster-links"
+                     th:if="${publishedDestinationSlugs.contains('ho-cam-son') || publishedDestinationSlugs.contains('cho-phien-tan-son')}">
+                    <a th:if="${publishedDestinationSlugs.contains('ho-cam-son')}" th:href="@{/dia-diem/ho-cam-son}">Hồ Cấm Sơn</a>
+                    <a th:if="${publishedDestinationSlugs.contains('cho-phien-tan-son')}" th:href="@{/dia-diem/cho-phien-tan-son}">Chợ phiên Tân Sơn</a>
                 </div>
                 <a class="text-link destination-cluster-more" th:if="${topicLinksByKey.containsKey('HIGHLAND_CULTURE')}"
                    th:href="@{${topicLinksByKey.get('HIGHLAND_CULTURE')}}">

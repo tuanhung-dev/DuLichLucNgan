@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Tài khoản của tôi', 'Xem các tour đã đặt và quản lý thông tin tài khoản Du lịch Lục Ngạn.', 'account', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width account-page" tabindex="-1">
+    <nav class="breadcrumb-nav" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Tài khoản</span>
+    </nav>
+
+    <header class="account-hero">
+        <div>
+            <p class="auth-eyebrow">Tài khoản khách hàng</p>
+            <h1 th:text="${profile != null ? 'Xin chào, ' + profile.name : 'Tài khoản của bạn'}">Tài khoản</h1>
+            <p th:text="${profile != null ? profile.email + (profile.phone != null && !profile.phone.isEmpty() ? ' · ' + profile.phone : '') : accountEmail}">email@example.com</p>
+        </div>
+        <div class="account-hero-actions">
+            <a class="site-button site-button-primary" th:href="@{/dat-tour}">
+                Đặt tour mới <span aria-hidden="true">→</span>
+            </a>
+            <form th:action="@{/dang-xuat}" method="post" style="margin:0;">
+                <button type="submit" class="site-button site-button-secondary">Đăng xuất</button>
+            </form>
+        </div>
+    </header>
+
+    <p class="auth-alert auth-alert-success" role="status" th:if="${success != null}" th:text="${success}"></p>
+    <p class="auth-alert auth-alert-error" role="alert" th:if="${error != null}" th:text="${error}"></p>
+
+    <div class="account-stats">
+        <div class="account-stat">
+            <span>Tổng đơn đã đặt</span>
+            <strong th:text="${bookings.size()}">0</strong>
+        </div>
+        <div class="account-stat">
+            <span>Đang xử lý / đã duyệt</span>
+            <strong th:text="${activeCount}">0</strong>
+        </div>
+        <div class="account-stat">
+            <span>Đã hoàn thành</span>
+            <strong th:text="${completedCount}">0</strong>
+        </div>
+        <div class="account-stat">
+            <span>Đã hủy</span>
+            <strong th:text="${cancelledCount}">0</strong>
+        </div>
+    </div>
+
+    <section aria-labelledby="my-bookings-title">
+        <div class="account-section-head">
+            <div>
+                <h2 id="my-bookings-title">Vé &amp; đơn đặt tour của tôi</h2>
+                <p class="auth-hint">Theo dõi trạng thái xác nhận, sao chép mã đơn hoặc hủy trực tuyến trước ngày đi.</p>
+            </div>
+            <div class="account-filter-tabs" role="tablist" aria-label="Lọc đơn đặt tour" th:unless="${bookings.isEmpty()}">
+                <button type="button" class="account-filter-tab is-active" role="tab" aria-selected="true" data-booking-filter="ALL">
+                    Tất cả (<span th:text="${bookings.size()}">0</span>)
+                </button>
+                <button type="button" class="account-filter-tab" role="tab" aria-selected="false" data-booking-filter="ACTIVE">
+                    Đang hoạt động (<span th:text="${activeCount}">0</span>)
+                </button>
+                <button type="button" class="account-filter-tab" role="tab" aria-selected="false" data-booking-filter="COMPLETED">
+                    Hoàn thành (<span th:text="${completedCount}">0</span>)
+                </button>
+                <button type="button" class="account-filter-tab" role="tab" aria-selected="false" data-booking-filter="CANCELLED">
+                    Đã hủy (<span th:text="${cancelledCount}">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <div class="account-panel" th:if="${bookings.isEmpty()}">
+            <p style="margin:0;">Bạn chưa có đơn đặt tour nào. Hãy chọn một hành trình Lục Ngạn phù hợp cho chuyến đi sắp tới.</p>
+            <div>
+                <a class="site-button site-button-primary" th:href="@{/dat-tour}">Đặt tour ngay →</a>
+            </div>
+        </div>
+
+        <div class="account-booking-list" id="account-booking-list" th:unless="${bookings.isEmpty()}">
+            <article class="account-booking-card account-ticket-card"
+                     th:each="b : ${bookings}"
+                     th:with="tourSlug=${b.tourId != null && tourSlugs != null ? tourSlugs[b.tourId] : null},
+                              filterGroup=${b.status.name() == 'CANCELLED' ? 'CANCELLED' : (b.status.name() == 'COMPLETED' ? 'COMPLETED' : 'ACTIVE')}"
+                     th:attr="data-booking-group=${filterGroup}">
+                <div class="account-booking-head">
+                    <div>
+                        <div class="account-ticket-code-row">
+                            <span class="account-booking-code" th:text="${b.reference}">LN-0001</span>
+                            <button type="button" class="ticket-copy-mini" th:attr="data-copy-code=${b.reference}">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                <span>Sao chép</span>
+                            </button>
+                        </div>
+                        <h3 style="margin:.2rem 0 0;" th:text="${b.targetTitle != null ? b.targetTitle : 'Yêu cầu đặt tour'}">Tên tour</h3>
+                    </div>
+                    <span class="account-status-pill"
+                          th:classappend="${b.status.name() == 'CONFIRMED' ? ' account-status-confirmed' : (b.status.name() == 'PENDING' ? ' account-status-pending' : (b.status.name() == 'CANCELLED' ? ' account-status-cancelled' : ' account-status-completed'))}"
+                          th:text="${b.status.label()}">Trạng thái</span>
+                </div>
+
+                <ol class="account-ticket-timeline" th:if="${b.status.name() != 'CANCELLED'}" aria-label="Tiến trình xử lý">
+                    <li class="is-done">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                        <span>Đã gửi yêu cầu</span>
+                    </li>
+                    <li th:classappend="${b.status.name() == 'CONFIRMED' || b.status.name() == 'COMPLETED' ? 'is-done' : 'is-current'}">
+                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                        <span th:text="${b.status.name() == 'PENDING' ? 'Chờ xác nhận' : 'Đã xác nhận'}">Chờ xác nhận</span>
+                    </li>
+                    <li th:classappend="${b.status.name() == 'COMPLETED' ? 'is-done' : (b.status.name() == 'CONFIRMED' ? 'is-current' : '')}">
+                        <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+                        <span>Hoàn thành</span>
+                    </li>
+                </ol>
+
+                <div class="account-ticket-tear" aria-hidden="true"><span></span></div>
+
+                <div class="account-booking-meta">
+                    <div>
+                        <span>Ngày &amp; buổi đi</span>
+                        <strong th:text="${b.visitDateLabel() + ' · ' + b.sessionSlot.label()}">12/06/2026</strong>
+                    </div>
+                    <div>
+                        <span>Số lượng khách</span>
+                        <strong th:text="${b.groupSize + ' khách'}">4 khách</strong>
+                    </div>
+                    <div>
+                        <span>Tổng tiền dự kiến</span>
+                        <strong th:text="${b.totalPriceLabel() != null ? b.totalPriceLabel() : 'Theo thỏa thuận'}">1.200.000đ</strong>
+                    </div>
+                    <div>
+                        <span>Liên hệ</span>
+                        <strong th:text="${b.fullName + ' · ' + b.phone}">Nguyễn Văn A</strong>
+                    </div>
+                </div>
+
+                <div class="account-booking-actions">
+                    <div class="account-booking-links">
+                        <a class="text-link" th:href="@{/dang-ky-tham-quan/da-gui(ma=${b.reference})}">Xem phiếu đặt tour →</a>
+                        <a class="text-link" th:if="${tourSlug != null}" th:href="@{/dat-tour(tour=${tourSlug})}">Đặt lại tour này →</a>
+                    </div>
+                    <form th:if="${b.canSelfCancel}"
+                          th:action="@{/tai-khoan/don-tour/{id}/huy(id=${b.id})}"
+                          method="post"
+                          onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn đặt tour này?');">
+                        <button type="submit" class="account-cancel-btn">Hủy đơn này</button>
+                    </form>
+                </div>
+            </article>
+            <p class="account-panel" id="account-filter-empty" hidden>Không có đơn nào trong nhóm đã chọn.</p>
+        </div>
+    </section>
+
+    <div class="account-settings-grid" th:if="${profile != null}">
+        <section class="account-panel" aria-labelledby="profile-edit-title">
+            <div>
+                <h2 id="profile-edit-title" style="margin:0 0 .25rem;">Thông tin &amp; tùy chọn đặt tour</h2>
+                <p class="auth-hint">Các thông tin này sẽ tự động điền sẵn mỗi khi bạn mở trang đặt tour.</p>
+            </div>
+            <form th:action="@{/tai-khoan/cai-dat}" method="post" class="auth-form">
+                <div class="auth-grid-2">
+                    <div class="auth-field">
+                        <label for="prof-name">Họ và tên</label>
+                        <input id="prof-name" name="name" th:value="${profile.name}" maxlength="120" required>
+                    </div>
+                    <div class="auth-field">
+                        <label for="prof-phone">Số điện thoại</label>
+                        <input id="prof-phone" type="tel" name="phone" th:value="${profile.phone}" maxlength="20" placeholder="0912345678">
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="prof-slot">Buổi khởi hành ưa thích</label>
+                    <select id="prof-slot" name="preferredSlot">
+                        <option th:each="slot : ${slots}"
+                                th:value="${slot.name()}"
+                                th:selected="${profile.preferredSlot == slot}"
+                                th:text="${slot.label()}">Ca sáng</option>
+                    </select>
+                </div>
+                <div class="auth-field">
+                    <label for="prof-note">Ghi chú / điểm đón mặc định (tùy chọn)</label>
+                    <textarea id="prof-note" name="defaultNote" rows="2" maxlength="400"
+                              th:text="${profile.defaultNote}"
+                              placeholder="Ví dụ: Đón tại trung tâm Chũ, có trẻ nhỏ..."></textarea>
+                </div>
+                <button type="submit" class="site-button site-button-primary">Lưu thay đổi</button>
+            </form>
+        </section>
+
+        <section class="account-panel" aria-labelledby="password-edit-title">
+            <div>
+                <h2 id="password-edit-title" style="margin:0 0 .25rem;">Bảo mật &amp; đổi mật khẩu</h2>
+                <p class="auth-hint">Sau khi đổi mật khẩu, hệ thống sẽ đăng xuất để bảo vệ tài khoản.</p>
+            </div>
+            <form th:action="@{/tai-khoan/mat-khau}" method="post" class="auth-form">
+                <div class="auth-field">
+                    <label for="pw-curr">Mật khẩu hiện tại</label>
+                    <div class="auth-password-wrap">
+                        <input id="pw-curr" type="password" name="currentPassword" autocomplete="current-password" required>
+                        <button type="button" class="auth-password-toggle" data-password-toggle="pw-curr"
+                                aria-label="Hiện hoặc ẩn mật khẩu hiện tại">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="pw-next">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                    <div class="auth-password-wrap">
+                        <input id="pw-next" type="password" name="nextPassword" autocomplete="new-password" required>
+                        <button type="button" class="auth-password-toggle" data-password-toggle="pw-next"
+                                aria-label="Hiện hoặc ẩn mật khẩu mới">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="pw-conf">Nhập lại mật khẩu mới</label>
+                    <div class="auth-password-wrap">
+                        <input id="pw-conf" type="password" name="confirmation" autocomplete="new-password" required>
+                        <button type="button" class="auth-password-toggle" data-password-toggle="pw-conf"
+                                aria-label="Hiện hoặc ẩn xác nhận mật khẩu mới">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="site-button site-button-secondary">Cập nhật mật khẩu</button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        (function() {
+            var tabs = document.querySelectorAll('[data-booking-filter]');
+            var cards = document.querySelectorAll('[data-booking-group]');
+            var emptyNotice = document.getElementById('account-filter-empty');
+            if (!tabs.length || !cards.length) return;
+
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    var target = tab.getAttribute('data-booking-filter');
+                    tabs.forEach(function(t) {
+                        var active = t === tab;
+                        t.classList.toggle('is-active', active);
+                        t.setAttribute('aria-selected', String(active));
+                    });
+                    var visible = 0;
+                    cards.forEach(function(card) {
+                        var match = target === 'ALL' || card.getAttribute('data-booking-group') === target;
+                        card.hidden = !match;
+                        if (match) visible++;
+                    });
+                    if (emptyNotice) {
+                        emptyNotice.hidden = visible > 0;
+                    }
+                });
+            });
+        })();
+    </script>
+</main>
+</body>
+</html>

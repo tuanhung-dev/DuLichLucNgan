@@ -1,158 +1,1050 @@
-/* Shared typography, navigation and article layouts on the public website. */
+/* ==========================================================================
+   Editorial Luxury & Bento Storytelling System (Phương án A)
+   Du lịch Lục Ngạn — Tactile Surfaces, Frosted Glass, Bento Grids & Twilight Mode
+   ========================================================================== */
+
 .travel-site {
-    --paper: #fbf8ef;
-    --paper-strong: #f2ebdd;
-    --surface: #fffdf8;
-    --ink: #242820;
-    --muted: #53584a;
-    --line: #ded8c7;
-    --line-strong: #c8c4ae;
-    --leaf: #22462f;
-    --leaf-deep: #173423;
-    --leaf-soft: #e9efe1;
-    --red: #a32c38;
-    --red-deep: #82212d;
-    --page-gutter: clamp(1.15rem, 5vw, 5rem);
-    --site-header-height: 4.65rem;
+    --paper: #fbf8f0;
+    --paper-strong: #f2ecdf;
+    --surface: #fffdfa;
+    --surface-elevated: #ffffff;
+    --ink: #1f241d;
+    --muted: #52594c;
+    --line: rgba(196, 185, 162, .58);
+    --line-strong: rgba(176, 163, 138, .85);
+    --leaf: #1f442e;
+    --leaf-deep: #142c1e;
+    --leaf-soft: #e9f0e4;
+    --red: #a42b36;
+    --red-deep: #821e28;
+    --gold: #c99746;
+    --gold-soft: #f6ecd7;
+    --header-glass: rgba(251, 248, 240, .82);
+    --header-glass-scrolled: rgba(255, 253, 248, .92);
+    --page-gutter: clamp(1.15rem, 4.5vw, 4.2rem);
+    --site-header-height: 4.75rem;
     --forest: var(--leaf);
-    --radius-sm: .3rem;
-    --radius-md: .4rem;
-    --radius-lg: .5rem;
-    --shadow-xs: none;
-    --shadow-sm: none;
-    --shadow-md: 0 .3rem 1rem rgb(27 46 31 / 7%);
-    --shadow-lg: 0 .6rem 1.6rem rgb(27 46 31 / 9%);
+    --radius-sm: .6rem;
+    --radius-md: 1.05rem;
+    --radius-lg: 1.45rem;
+    --radius-xl: 1.9rem;
+    --shadow-xs: 0 2px 8px rgba(22, 38, 27, .045), 0 1px 2px rgba(22, 38, 27, .03);
+    --shadow-sm: 0 8px 22px rgba(22, 38, 27, .065), 0 2px 6px rgba(22, 38, 27, .035);
+    --shadow-md: 0 16px 38px rgba(20, 36, 25, .10), 0 4px 12px rgba(20, 36, 25, .045);
+    --shadow-lg: 0 24px 54px rgba(16, 31, 22, .15), 0 6px 16px rgba(16, 31, 22, .06);
 }
+
+/* Chế độ Chiều tà (Warm Botanical Dark Mode) */
+html[data-theme="twilight"] {
+    color-scheme: dark;
+    background: #101b15;
+    color: #f3eee3;
+}
+
+html[data-theme="twilight"] .travel-site {
+    --paper: #101b15;
+    --paper-strong: #15241c;
+    --surface: #17271f;
+    --surface-elevated: #1d3026;
+    --ink: #f3eee3;
+    --muted: #aebdb1;
+    --line: rgba(164, 190, 170, .16);
+    --line-strong: rgba(164, 190, 170, .28);
+    --leaf: #96cfa7;
+    --leaf-deep: #0b140f;
+    --leaf-soft: #1c3126;
+    --red: #cf4653;
+    --red-deep: #ea6f7b;
+    --gold: #e0b365;
+    --gold-soft: #2b2619;
+    --header-glass: rgba(16, 27, 21, .82);
+    --header-glass-scrolled: rgba(20, 34, 26, .93);
+    --shadow-xs: 0 2px 10px rgba(0, 0, 0, .26);
+    --shadow-sm: 0 10px 26px rgba(0, 0, 0, .32);
+    --shadow-md: 0 18px 42px rgba(0, 0, 0, .42);
+    --shadow-lg: 0 28px 60px rgba(0, 0, 0, .52);
+}
+
 .travel-site .page-width { width: min(calc(100% - 2 * var(--page-gutter)), 80rem); }
+.travel-site .header-inner.page-width { width: min(calc(100% - 2 * clamp(.85rem, 2.4vw, 2.2rem)), 86rem); }
 .travel-site main { min-width: 0; }
 .travel-site :where(h1,h2,h3,p,figcaption,dd,a) { overflow-wrap: break-word; }
 .travel-site :where(input,select,textarea) { max-width: 100%; }
-.travel-site .site-button { min-height: 2.8rem; padding-inline: 1.2rem; border-radius: .3rem; }
-.travel-site .site-button:hover { transform: none; }
-.travel-site .site-button-primary:not(:disabled) { background: var(--red); color: white; box-shadow: none; }
-.travel-site .site-button-primary:not(:disabled):hover { background: var(--red-deep); }
-.travel-site .brand { color: var(--leaf); font-size: clamp(1.55rem, 2.6vw, 2rem); }
-.travel-site .site-header { background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: none; }
-.travel-site .header-inner { min-height: var(--site-header-height); }
-.travel-site .site-nav { gap: clamp(.25rem, 1.4vw, 1.5rem); }
-.travel-site .site-nav a {
-    color: var(--leaf); border-radius: 0; padding: .55rem .1rem;
-    border-bottom: 2px solid transparent; background: transparent;
-}
-.travel-site .site-nav a:is(:hover,[aria-current="page"]) { border-color: var(--red); color: var(--leaf-deep); }
-.travel-site .site-footer { background: var(--leaf-deep); color: var(--paper); padding-block: clamp(2rem, 5vw, 4.5rem); }
-.travel-site .footer-title { color: var(--paper); font-size: clamp(1.6rem, 3vw, 2.25rem); }
-.travel-site .footer-tagline { color: #d8e2d4; max-width: 45ch; margin-top: .4rem; }
-.travel-site .footer-links a { color: var(--paper); }
-.travel-site .site-footer a:focus-visible { outline-color: #fff1c9; }
-.travel-site .breadcrumb-nav { font-size: .875rem; margin-bottom: 1.15rem; }
-.travel-site .text-link { text-underline-offset: .22em; }
 .travel-site :where(main h1, main h2, [data-article-heading]) { text-wrap: balance; }
 .travel-site :where([aria-current="page"], [aria-selected="true"]) { font-weight: 650; }
 .travel-site :where(main[id], main section[id], main article[id]) {
-    scroll-margin-block-start: calc(var(--site-header-height) + .85rem);
+    scroll-margin-block-start: calc(var(--site-header-height) + 1rem);
 }
 
-/* A lead spread and smaller entries all use the original published list order. */
+/* Nút bấm cao cấp */
+.travel-site .site-button {
+    min-height: 2.95rem;
+    padding-inline: 1.3rem;
+    border-radius: 100vmax;
+    font-weight: 650;
+}
+.travel-site .site-button-primary:not(:disabled) {
+    background: linear-gradient(145deg, #b83340 0%, var(--red) 60%, #89202a 100%);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(164, 43, 54, .24);
+}
+.travel-site .site-button-primary:not(:disabled):hover {
+    background: linear-gradient(145deg, #c43a47 0%, #982530 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(164, 43, 54, .32);
+}
+
+/* ==========================================================================
+   1. Header Kính Mờ Thông Minh & Thanh Công Cụ Tìm Nhanh / Chiều Tà
+   ========================================================================== */
+.travel-site .site-header {
+    background: var(--header-glass);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    transition: background-color 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+}
+
+.travel-site .site-header.is-scrolled {
+    background: var(--header-glass-scrolled);
+    box-shadow: var(--shadow-sm);
+}
+
+.travel-site .header-inner {
+    min-height: var(--site-header-height);
+    gap: .5rem;
+    transition: min-height 220ms ease;
+}
+
+.travel-site .site-header.is-scrolled .header-inner {
+    min-height: 4rem;
+}
+
+.travel-site .brand {
+    color: var(--leaf);
+    gap: .52rem;
+}
+
+.brand-wordmark {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.brand-wordmark strong {
+    font: 700 clamp(1.18rem, 1.55vw, 1.48rem)/1.05 var(--title-font);
+    letter-spacing: -.022em;
+}
+
+.brand-wordmark small {
+    font: 600 .6rem/1.2 var(--body-font);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: .12rem;
+}
+
+.header-quick-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    order: 3;
+    flex-shrink: 0;
+}
+
+.travel-site .site-nav {
+    order: 2;
+    gap: clamp(.08rem, .35vw, .24rem);
+    min-width: 0;
+}
+
+.travel-site .site-nav a {
+    color: var(--ink);
+    border-radius: 100vmax;
+    padding: .4rem .54rem;
+    border-bottom: 0;
+    font-size: .835rem;
+    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.travel-site .site-nav a:hover {
+    background: var(--leaf-soft);
+    color: var(--leaf);
+}
+
+.travel-site .site-nav a[aria-current="page"] {
+    background: var(--leaf-soft);
+    color: var(--leaf);
+    font-weight: 700;
+}
+
+.travel-site .site-nav a.site-nav-cta {
+    background: linear-gradient(145deg, #b83340 0%, var(--red) 100%);
+    color: #fff;
+    padding-inline: .88rem;
+    box-shadow: 0 4px 12px rgba(164, 43, 54, .22);
+}
+
+.travel-site .site-nav a.site-nav-cta:hover,
+.travel-site .site-nav a.site-nav-cta[aria-current="page"] {
+    background: linear-gradient(145deg, #c63b49 0%, #8a1f29 100%);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.travel-site .site-nav a.site-nav-account {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: var(--leaf-soft);
+    color: var(--leaf);
+    border: 1px solid var(--line);
+}
+
+.travel-site .site-nav-auth {
+    gap: .28rem;
+    margin-left: .18rem;
+    padding-left: .45rem;
+}
+
+.nav-unread-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    padding-inline: .28rem;
+    border-radius: 100vmax;
+    background: var(--red);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.header-search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    min-height: 2.3rem;
+    padding: .3rem .52rem .3rem .72rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 100vmax;
+    background: var(--surface);
+    color: var(--muted);
+    font: 600 .8rem/1 var(--body-font);
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    white-space: nowrap;
+    transition: border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+@media (max-width: 85rem) and (min-width: 78.01rem) {
+    .header-search-label { display: none; }
+    .header-search-trigger { padding-inline: .6rem; }
+}
+
+.header-search-trigger:hover {
+    border-color: var(--leaf);
+    color: var(--leaf);
+    transform: translateY(-1px);
+}
+
+.header-search-trigger kbd {
+    padding: .18rem .42rem;
+    border-radius: .38rem;
+    border: 1px solid var(--line);
+    background: var(--paper-strong);
+    color: var(--muted);
+    font: 600 .7rem/1 var(--body-font);
+}
+
+.header-theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.38rem;
+    height: 2.38rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .95rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.header-theme-toggle:hover {
+    border-color: var(--leaf);
+    color: var(--leaf);
+    transform: rotate(-10deg);
+}
+
+/* ==========================================================================
+   2. Hộp Tìm Kiếm Tức Thì Toàn Trang (Quick Search Modal Ctrl+K)
+   ========================================================================== */
+.quick-search-dialog {
+    width: min(calc(100% - 1.5rem), 40rem);
+    max-height: min(82vh, 36rem);
+    margin: clamp(3rem, 9vh, 6rem) auto auto;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-elevated);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.quick-search-dialog::backdrop {
+    background: rgba(15, 28, 20, .52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.quick-search-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: min(82vh, 36rem);
+}
+
+.quick-search-header {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.quick-search-icon {
+    color: var(--leaf);
+    font-size: 1.05rem;
+}
+
+.quick-search-header input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 1.02rem/1.4 var(--body-font);
+    outline: none;
+}
+
+.quick-search-close {
+    padding: .25rem .55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: .42rem;
+    background: var(--paper-strong);
+    color: var(--muted);
+    font: 600 .76rem/1.2 var(--body-font);
+    cursor: pointer;
+}
+
+.quick-search-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+}
+
+.quick-search-chips button {
+    padding: .32rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: 100vmax;
+    background: var(--surface);
+    color: var(--muted);
+    font: 600 .8rem/1.2 var(--body-font);
+    cursor: pointer;
+    transition: all 160ms ease;
+}
+
+.quick-search-chips button.is-active,
+.quick-search-chips button:hover {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: #fff;
+}
+
+html[data-theme="twilight"] .quick-search-chips button.is-active {
+    color: #0f1d15;
+}
+
+.quick-search-results {
+    overflow-y: auto;
+    padding: .55rem;
+    display: grid;
+    gap: .28rem;
+}
+
+.quick-search-item {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .55rem .65rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color 140ms ease;
+}
+
+.quick-search-item img {
+    width: 3.5rem;
+    height: 2.6rem;
+    object-fit: cover;
+    border-radius: .45rem;
+    background: var(--paper-strong);
+}
+
+.quick-search-item-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.quick-search-item-copy strong {
+    font-size: .95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.quick-search-item-copy small {
+    font-size: .8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.quick-search-badge {
+    padding: .2rem .58rem;
+    border-radius: 100vmax;
+    background: var(--leaf-soft);
+    color: var(--leaf);
+    font-size: .74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.quick-search-item:hover,
+.quick-search-item.is-selected {
+    background: var(--leaf-soft);
+}
+
+.quick-search-empty {
+    margin: 0;
+    padding: 1.6rem 1rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: .92rem;
+}
+
+.quick-search-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .95rem;
+    padding: .55rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: .76rem;
+}
+
+.quick-search-footer kbd {
+    display: inline-block;
+    padding: .1rem .35rem;
+    margin-right: .2rem;
+    border-radius: .3rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font: 600 .72rem/1.1 var(--body-font);
+}
+
+/* ==========================================================================
+   3. Thẻ Nội Dung Nổi 3 Lớp (Tactile Cards) & Floating Glass Badges
+   ========================================================================== */
 .story-index {
-    display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.25rem, 3vw, 2.8rem);
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.15rem, 2.5vw, 1.85rem);
 }
-.story-index > article, .travel-site :is(.catalog-item,.destination-card,.editorial-card) {
-    min-width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+
+.travel-site :is(.destination-card, .catalog-item, .editorial-card, .landing-topic-card) {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1), box-shadow 280ms cubic-bezier(.22, 1, .36, 1), border-color 220ms ease;
 }
-.story-index > article:hover, .travel-site :is(.catalog-item,.destination-card,.editorial-card):hover {
-    transform: none; box-shadow: none;
+
+.travel-site :is(.destination-card, .catalog-item, .editorial-card, .landing-topic-card):hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--line-strong);
 }
-.story-index > article > a > div { padding: 1rem 0 .75rem; }
-.story-index > article > a > figure { margin: 0; border-radius: .25rem; overflow: hidden; }
-.story-index > article > a > div > h3 { color: var(--leaf); font-size: clamp(1.35rem, 2vw, 1.85rem); }
-.travel-site :is(.catalog-copy,.destination-card-copy,.editorial-card-copy) { padding: 1rem 0; }
-.travel-site :is(.catalog-image,.destination-card-media,.editorial-card-image) { border-radius: .25rem; overflow: hidden; }
-.travel-site :is(.catalog-summary,.destination-card-copy p,.editorial-card-copy p) { font-size: 1rem; }
-.travel-site :is(.landing-section-heading,.season-section-heading,.specialty-section-header,.destination-results-heading,.editorial-topic-heading) {
-    padding-top: clamp(.9rem, 2.2vw, 1.7rem); border-top: 1px solid var(--line-strong);
+
+.travel-site :is(.destination-card-media, .catalog-image, .editorial-card-image) {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 0;
+    background: var(--paper-strong);
 }
-.travel-site :is(.landing-facts-grid,.season-facts-grid,.specialty-facts-grid,.destination-facts-grid,.editorial-facts-grid) > div {
-    background: transparent; border: 0; border-left: 2px solid var(--line-strong);
-    border-radius: 0; padding: .3rem 1rem; box-shadow: none;
+
+.travel-site :is(.destination-card-media, .catalog-image, .editorial-card-image) img {
+    transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
 }
-.travel-site :is(.landing-facts-grid,.season-facts-grid,.specialty-facts-grid,.destination-facts-grid,.editorial-facts-grid) { margin-block: 1.55rem; }
-.travel-site :is(.landing-shortcuts,.specialty-shortcuts,.season-shortcuts,.destination-shortcuts,.about-topics) a:not([aria-current]) {
-    border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0;
-    padding: .35rem .25rem; color: var(--leaf); background: transparent; box-shadow: none;
+
+.travel-site :is(.destination-card, .catalog-item, .editorial-card):hover :is(.destination-card-media, .catalog-image, .editorial-card-image) img {
+    transform: scale(1.05);
 }
-.travel-site :is(.landing-shortcuts,.specialty-shortcuts,.season-shortcuts,.destination-shortcuts,.about-topics) a:hover {
-    color: var(--red-deep); border-color: var(--red); transform: none;
+
+.card-floating-badge {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: auto;
+    padding: .26rem .68rem;
+    border-radius: 100vmax;
+    background: rgba(18, 39, 27, .76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fcf8ef;
+    font-size: .74rem;
+    font-weight: 650;
+    letter-spacing: .02em;
+    pointer-events: none;
 }
+
+.card-floating-price {
+    position: absolute;
+    bottom: .75rem;
+    right: .75rem;
+    z-index: 2;
+    min-height: auto;
+    padding: .24rem .64rem;
+    border-radius: 100vmax;
+    background: rgba(255, 252, 244, .92);
+    backdrop-filter: blur(8px);
+    color: var(--red-deep);
+    font-size: .76rem;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+    pointer-events: none;
+}
+
+html[data-theme="twilight"] .card-floating-price {
+    background: rgba(20, 34, 26, .9);
+    color: #ffd79b;
+}
+
+.travel-site :is(.destination-card-copy, .catalog-copy, .editorial-card-copy) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding: 1.15rem 1.25rem 1.3rem;
+}
+
+.catalog-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .9rem;
+    margin-bottom: .45rem;
+    font-size: .85rem;
+    color: var(--muted);
+}
+
+.catalog-meta-row p {
+    margin: 0;
+}
+
+.card-action-arrow {
+    display: inline-block;
+    transition: transform 200ms ease;
+}
+
+.travel-site :is(.destination-card, .catalog-item, .editorial-card, .landing-product):hover .card-action-arrow {
+    transform: translateX(4px);
+}
+
+/* ==========================================================================
+   4. Bento Magazine Grid & Phòng Trưng Bày Ảnh Tương Phản Rừng Sâu (Trang chủ)
+   ========================================================================== */
+@media (min-width: 62rem) {
+    /* Bento Grid 1 rộng + 2 cân đối cho 3 Địa điểm nổi bật trên Trang chủ (không để lỗ trống) */
+    .landing-page .destination-featured {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.35rem;
+    }
+
+    .landing-page .destination-featured > .destination-card:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .landing-page .destination-featured > .destination-card:first-child .destination-card-link {
+        display: grid;
+        grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr);
+        grid-template-rows: minmax(0, 1fr);
+        height: 100%;
+    }
+
+    .landing-page .destination-featured > .destination-card:first-child .destination-card-media {
+        height: 100%;
+        min-height: 20.5rem;
+        aspect-ratio: auto;
+    }
+
+    .landing-page .destination-featured > .destination-card:first-child .destination-card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .landing-page .destination-featured > .destination-card:first-child .destination-card-copy {
+        justify-content: center;
+        padding: 1.85rem 2.1rem;
+    }
+
+    .landing-page .destination-featured > .destination-card:first-child h3 {
+        font-size: clamp(1.65rem, 2.4vw, 2.2rem);
+    }
+
+    /* Lead spread chỉ áp dụng khi số thẻ là 4 hoặc 7 (1 + 3n) để lưới 6 chuyên đề luôn cân đối 3x2 */
+    .story-index:is(:has(> article:nth-child(4):last-child), :has(> article:nth-child(7):last-child)) > article:first-child {
+        grid-column: 1 / -1;
+    }
+    .story-index:is(:has(> article:nth-child(4):last-child), :has(> article:nth-child(7):last-child)) > article:first-child > a {
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+        gap: 0;
+        align-items: stretch;
+        padding: 0;
+    }
+    .story-index:is(:has(> article:nth-child(4):last-child), :has(> article:nth-child(7):last-child)) > article:first-child > a > figure {
+        margin: 0;
+        aspect-ratio: auto;
+        min-height: 20rem;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        overflow: hidden;
+    }
+    .story-index:is(:has(> article:nth-child(4):last-child), :has(> article:nth-child(7):last-child)) > article:first-child .landing-topic-body {
+        justify-content: center;
+        padding: 1.85rem 2.1rem;
+    }
+    .story-index:is(:has(> article:nth-child(4):last-child), :has(> article:nth-child(7):last-child)) > article:first-child h3 {
+        font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+    }
+}
+
+/* Phòng Trưng Bày Ảnh Nền Xanh Rừng Sâu (#thu-vien-anh trên Trang chủ) */
+.landing-page #thu-vien-anh {
+    padding: clamp(2rem, 4.5vw, 3.6rem) clamp(1.25rem, 3.5vw, 2.8rem);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(155deg, #163123 0%, #102419 100%);
+    color: #f9f5eb;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(196, 218, 198, .15);
+}
+
+.landing-page #thu-vien-anh .landing-section-heading {
+    border-top: 0;
+    padding-top: 0;
+    border-bottom-color: rgba(214, 228, 210, .2);
+}
+
+.landing-page #thu-vien-anh .landing-section-heading h2 {
+    color: #fffaf0;
+}
+
+.landing-page #thu-vien-anh .landing-section-heading .text-link {
+    color: #f3ca7e;
+    border-bottom-color: rgba(243, 202, 126, .45);
+}
+
+.landing-page #thu-vien-anh .editorial-card {
+    background: rgba(255, 255, 255, .055);
+    border-color: rgba(216, 232, 216, .14);
+    color: #f7f3e8;
+}
+
+.landing-page #thu-vien-anh .editorial-card:hover {
+    background: rgba(255, 255, 255, .09);
+    border-color: rgba(243, 202, 126, .42);
+}
+
+.landing-page #thu-vien-anh .editorial-card h3 {
+    color: #fffaf0;
+}
+
+.landing-page #thu-vien-anh .editorial-card p,
+.landing-page #thu-vien-anh .editorial-photo-credit,
+.landing-page #thu-vien-anh .editorial-meta {
+    color: #c8d7ca;
+}
+
+/* Khôi phục padding chuẩn cho Cover của trang Mùa vải chín & Đặc sản */
+.travel-site :is(.season-cover, .specialty-cover) {
+    padding: clamp(1.25rem, 3.2vw, 2.8rem);
+}
+
+/* ==========================================================================
+   5. Thanh Bộ Lọc Nổi (Pill Chips) & Trải Nghiệm Đọc Tạp Chí (Drop-Cap)
+   ========================================================================== */
+.travel-site :is(.season-section-heading, .specialty-section-header, .destination-results-heading, .editorial-topic-heading) {
+    padding-top: clamp(.9rem, 2.2vw, 1.6rem);
+    border-top: 1px solid var(--line);
+}
+
+.travel-site .landing-section-heading {
+    border-top: 0;
+    padding-top: 0;
+    padding-bottom: .95rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.travel-site :is(.landing-facts-grid, .season-facts-grid, .specialty-facts-grid, .destination-facts-grid, .editorial-facts-grid) {
+    margin-block: 1.55rem;
+    gap: .9rem;
+}
+
+.travel-site :is(.landing-facts-grid, .season-facts-grid, .specialty-facts-grid, .destination-facts-grid, .editorial-facts-grid) > div {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--leaf);
+    border-radius: var(--radius-sm);
+    padding: .85rem 1.05rem;
+    box-shadow: var(--shadow-xs);
+}
+
+/* Shortcut & Category Pill Chips */
+.travel-site :is(.landing-shortcuts, .specialty-shortcuts, .season-shortcuts, .destination-shortcuts, .about-topics, .destination-category-pills, .specialty-filters) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .48rem;
+}
+
+.travel-site :is(.landing-shortcuts, .specialty-shortcuts, .season-shortcuts, .destination-shortcuts, .about-topics, .destination-category-pills, .specialty-filters) a {
+    display: inline-flex;
+    align-items: center;
+    padding: .42rem .88rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 100vmax;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .88rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-xs);
+    transition: all 180ms ease;
+}
+
+.travel-site :is(.landing-shortcuts, .specialty-shortcuts, .season-shortcuts, .destination-shortcuts, .about-topics, .destination-category-pills, .specialty-filters) a:hover {
+    border-color: var(--leaf);
+    background: var(--leaf-soft);
+    color: var(--leaf);
+    transform: translateY(-1px);
+}
+
+.travel-site :is(.destination-category-pills, .specialty-filters, .about-topics) a[aria-current="page"] {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: #fff;
+}
+
+html[data-theme="twilight"] .travel-site :is(.destination-category-pills, .specialty-filters, .about-topics) a[aria-current="page"] {
+    color: #0e1b14;
+}
+
+.travel-site :is(.destination-filters, .editorial-filter) {
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.travel-site :is(.destination-filters, .editorial-filter, .specialty-search) :is(input, select) {
+    min-height: 2.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+/* Cột đọc tạp chí & Drop-cap */
 .reading-column {
-    background: transparent; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; box-shadow: none;
-    padding: clamp(1.15rem, 3vw, 2rem) 0; margin-inline: auto; max-width: 68ch;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: clamp(1.4rem, 3.5vw, 2.6rem);
+    margin-inline: auto;
+    max-width: 70ch;
 }
-.travel-site .reading-column p { font-size: clamp(1rem, 1.4vw, 1.13rem); line-height: 1.8; }
-.travel-site .reading-column :is(p,li,dd) { overflow-wrap: anywhere; }
-.travel-site .reading-column .editorial-article-source { font-size: .95rem; }
-.travel-site :is(.editorial-masthead,.landing-topic-hero,.editorial-topic-hero,.specialty-cover,.season-cover,.season-window) {
-    background: var(--paper); border-inline: 0; border-radius: 0; box-shadow: none;
-}
-.travel-site :is(.landing-topic-hero,.editorial-topic-hero,.season-cover,.specialty-cover) { border-block: 1px solid var(--line-strong); }
-.travel-site :is(.editorial-masthead-photo img,.about-story-photo img,.editorial-article figure img) { border-radius: .25rem; box-shadow: none; }
-.travel-site :is(.destination-filters,.editorial-filter) { border-inline: 0; border-radius: 0; background: var(--paper-strong); box-shadow: none; }
-.travel-site :is(.destination-filters,.editorial-filter,.specialty-search) :is(input,select) { min-height: 2.8rem; font-size: 1rem; }
-.travel-site :is(.landing-story,.landing-about,.landing-faq) { border-radius: 0; box-shadow: none; }
-.travel-site .landing-story { padding: 0; border: 0; background: transparent; }
-.travel-site .landing-story figure { border-radius: .25rem; }
-.travel-site .landing-story-copy { padding-block: 1rem; }
-.travel-site .landing-story-copy h2 { font-size: clamp(2.15rem, 4.4vw, 4rem); }
-.travel-site .landing-faq { border: 0; background: #eaf0e4; padding: clamp(1.3rem, 4vw, 3.2rem); }
-.travel-site .landing-faq-list details { background: transparent; border: 0; border-bottom: 1px solid #c5d1c0; }
-.travel-site .landing-about { background: #e8ede0; border: 0; border-left: .23rem solid var(--leaf); }
 
-.travel-site :is(.destination-hero,.about-cover) { box-shadow: none; }
-.travel-site :is(.destination-hero,.about-cover,.specialty-cover figure,.editorial-masthead-photo img) {
-    border-end-start-radius: clamp(1.2rem, 4vw, 3.8rem);
+.travel-site .reading-column p {
+    font-size: clamp(1.02rem, 1.35vw, 1.13rem);
+    line-height: 1.84;
 }
-.travel-site :is(.season-cover,.specialty-cover,.editorial-masthead) { background: #f5f0e5; }
-.travel-site :is(.season-cover,.specialty-cover) { padding: clamp(1.2rem, 3.25vw, 3.5rem); }
-.travel-site .editorial-masthead-photo figcaption { background: var(--leaf-deep); color: var(--paper); }
-.travel-site .destination-hero { background: var(--leaf-deep); }
-.travel-site .destination-map-preview:not(:empty) { border-color: #c7d2c3; background: #edf2e8; }
-.travel-site .destination-map-preview-copy { border-inline-start: .2rem solid #638062; }
-.travel-site .destination-map-chip.is-active { background: var(--leaf); color: #fff; border-color: var(--leaf); }
-.travel-site .product-reading { background: var(--surface); }
-.travel-site .booking-form { background: var(--surface); }
-.travel-site .booking-form :is(input, select, textarea) { font-size: 1rem; }
-.travel-site :is(.booking-guide,.contact-info) { background: var(--leaf-soft); box-shadow: none; }
-.travel-site .footer-links a[aria-current="page"] { color: #ffd5a2; }
 
-.landing-page .landing-section-heading h2 { font-size: clamp(2rem, 4.1vw, 3.65rem); line-height: 1.12; }
-.landing-album { align-items: start; }
-.landing-album figure { margin-bottom: 0; }
-.landing-album figcaption { padding: .85rem 0; }
-.landing-album img { aspect-ratio: 3 / 2; }
-
-@media (min-width: 58.01rem) {
-    .story-index > article:first-child {
-        grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: clamp(1.5rem, 3vw, 2.8rem);
-    }
-    .story-index > article:first-child > a {
-        display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
-        gap: clamp(2rem, 5vw, 5rem); align-items: center;
-    }
-    .story-index > article:first-child > a > figure { aspect-ratio: 1.95; width: 100%; }
-    .story-index > article:first-child h3 { font-size: clamp(2.05rem, 3.1vw, 3rem); }
+.editorial-prose > p:first-of-type::first-letter {
+    float: left;
+    font: 700 3.35rem/.88 var(--title-font);
+    color: var(--red);
+    padding-right: .55rem;
+    padding-top: .16rem;
 }
-@media (max-width: 58rem) {
-    .travel-site { --site-header-height: 4rem; }
-    .travel-site .site-nav a { padding-inline: .65rem; }
+
+/* Tương thích chế độ Chiều tà toàn diện cho mọi trang công khai */
+html[data-theme="twilight"] .specialties-page {
+    --taste-green: #96cfa7;
+    --taste-red: #ea7884;
+}
+
+html[data-theme="twilight"] .destination-page {
+    --destination-green: #96cfa7;
+}
+
+html[data-theme="twilight"] .season-page {
+    --orchard-green: #96cfa7;
+    --orchard-cloud: #182a20;
+    --lychee-red: #ea7884;
+}
+
+html[data-theme="twilight"] .four-seasons-section {
+    --season-accent: #8dc99d;
+    --season-tint: #17271e;
+}
+
+html[data-theme="twilight"] :is([data-season="ha"], [data-season-panel="ha"]) {
+    --season-accent: #ea7884;
+    --season-tint: #251a1c;
+}
+
+html[data-theme="twilight"] :is([data-season="thu"], [data-season-panel="thu"]) {
+    --season-accent: #e0b365;
+    --season-tint: #232016;
+}
+
+html[data-theme="twilight"] :is([data-season="dong"], [data-season-panel="dong"]) {
+    --season-accent: #e09c6e;
+    --season-tint: #241c17;
+}
+
+html[data-theme="twilight"] .landing-heritage-strip {
+    background: #132119;
+}
+
+html[data-theme="twilight"] .travel-site :is(.season-cover, .specialty-cover, .editorial-masthead, .landing-faq, .landing-about, .season-window, .season-specialty, .tour-page .destination-hero) {
+    background: var(--paper-strong);
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+html[data-theme="twilight"] .travel-site :is(.season-cover p, .specialty-cover p, .landing-about p, .tour-page .destination-hero p) {
+    color: var(--muted);
+}
+
+html[data-theme="twilight"] .travel-site :is(.destination-dossier-card, .specialty-dossier-card, .field-hub-card, .reading-pick-card, .product-reading, .tour-route-map-shell, .booking-form, .booking-form-card, .booking-guide, .booking-receipt, .booking-radio-card, .booking-rules-card, .booking-receipt-live, .auth-card, .account-panel, .account-booking-card, .account-nav, .account-stat, .tour-book-slot-btn) {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+html[data-theme="twilight"] .travel-site :is(.destination-map-preview, .booking-selected-summary, .booking-selection, .booking-preview-card, .booking-note, .booking-note-card, .tour-lock-banner, .tour-blackout-notice, .tour-policy-strip, .destination-product-nav, .account-booking-meta, .account-departure-box, .auth-checkbox, .auth-alert) {
+    background: var(--paper-strong);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+
+html[data-theme="twilight"] .travel-site .booking-radio-card:has(input:checked),
+html[data-theme="twilight"] .travel-site .tour-book-slot-btn:hover,
+html[data-theme="twilight"] .travel-site .tour-book-slot-btn.is-selected {
+    background: var(--leaf-soft);
+    border-color: var(--leaf);
+}
+
+html[data-theme="twilight"] .travel-site :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+html[data-theme="twilight"] .travel-site .landing-faq-list details {
+    border-color: var(--line);
+}
+
+html[data-theme="twilight"] .share-chip,
+html[data-theme="twilight"] .tour-route-stop-btn,
+html[data-theme="twilight"] .account-cancel-btn {
+    background: var(--surface-elevated);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+/* ==========================================================================
+   6. Mega-Footer 4 Cột Đậm Bản Sắc Địa Phương
+   ========================================================================== */
+.travel-site .site-footer {
+    margin-top: auto;
+    background: linear-gradient(165deg, #142c1f 0%, #0d1e15 100%);
+    color: #f4efe3;
+    border-top: 3px solid #c99746;
+    padding-block: clamp(2.6rem, 5.5vw, 4.4rem) 1.6rem;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.6rem);
+    align-items: start;
+}
+
+.travel-site .footer-title {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    color: #fffaf0;
+    font: 700 clamp(1.5rem, 2.5vw, 1.95rem)/1.15 var(--title-font);
+}
+
+.travel-site .footer-tagline {
+    color: #cbd9cc;
+    max-width: 38ch;
+    margin: .65rem 0 1rem;
+    font-size: .94rem;
+    line-height: 1.6;
+}
+
+.footer-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.footer-badges span {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    padding: .28rem .68rem;
+    border-radius: 100vmax;
+    background: rgba(255, 250, 240, .08);
+    border: 1px solid rgba(224, 179, 101, .32);
+    color: #f3d599;
+    font-size: .76rem;
+    font-weight: 600;
+}
+
+.travel-site .site-footer .footer-col,
+.travel-site .site-footer .footer-col.footer-links {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: .52rem;
+}
+
+.footer-col-title {
+    margin: 0 0 .35rem;
+    font: 700 .82rem/1.3 var(--body-font);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: #e6c27a;
+}
+
+.travel-site .site-footer .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 0;
+    padding-block: .1rem;
+    color: #dce6dc;
+    text-decoration: none;
+    font-size: .92rem;
+    font-weight: 500;
+    transition: color 160ms ease, transform 160ms ease;
+}
+
+.travel-site .site-footer .footer-col a:hover {
+    color: #fffaf0;
+    text-decoration: none;
+    transform: translateX(3px);
+}
+
+.travel-site .site-footer .footer-col a[aria-current="page"] {
+    color: #ffd89c;
+    font-weight: 700;
+}
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin-top: clamp(1.8rem, 3.8vw, 2.8rem);
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(216, 230, 216, .14);
+    color: #9fb3a3;
+    font-size: .84rem;
+}
+
+.footer-bottom p {
+    margin: 0;
+}
+
+.footer-top-link {
+    color: #e6c27a;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.footer-top-link:hover {
+    color: #fffaf0;
+}
+
+/* ==========================================================================
+   7. Responsive Header, Bento & Mega-Footer
+   ========================================================================== */
+@media (max-width: 78rem) {
+    .travel-site { --site-header-height: 4.15rem; }
+    .header-quick-actions { margin-left: auto; order: 2; }
+    .travel-site .nav-toggle { order: 3; }
+    .header-search-trigger kbd { display: none; }
     .travel-site [data-menu-ready] .site-nav {
-        background: var(--paper);
-        box-shadow: 0 .45rem 1rem rgb(23 52 35 / 11%);
+        background: var(--surface-elevated);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        padding: .85rem;
     }
-    .travel-site .site-nav a[aria-current="page"] { background: var(--leaf-soft); }
-    .story-index { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .story-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 40rem) {
-    .story-index { grid-template-columns: minmax(0,1fr); gap: 1.7rem; }
-    .travel-site .footer-links { flex-direction: column; align-items: flex-start; }
+
+@media (max-width: 42rem) {
+    .brand-wordmark small { display: none; }
+    .header-search-label { display: none; }
+    .header-search-trigger {
+        width: 2.38rem;
+        height: 2.38rem;
+        padding: 0;
+        justify-content: center;
+    }
+    .story-index { grid-template-columns: minmax(0, 1fr); }
+    .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1.65rem; }
 }

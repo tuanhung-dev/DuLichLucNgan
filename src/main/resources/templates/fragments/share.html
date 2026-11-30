@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="bar(shareTitle, shareLabel)" class="share-bar" data-share-bar
+     th:attr="data-share-title=${shareTitle}">
+    <span class="share-bar-label" th:text="${shareLabel}">Chia sẻ địa điểm này</span>
+    <div class="share-bar-actions">
+        <button type="button" class="share-chip" data-share-copy>
+            <i class="fa-regular fa-copy" aria-hidden="true"></i>
+            <span>Sao chép liên kết</span>
+        </button>
+        <a class="share-chip" data-share-facebook href="#" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+            <span>Facebook</span>
+        </a>
+        <a class="share-chip" data-share-zalo href="#" target="_blank" rel="noopener noreferrer">
+            <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+            <span>Zalo</span>
+        </a>
+        <button type="button" class="share-chip" data-share-native hidden>
+            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+            <span>Chia sẻ nhanh</span>
+        </button>
+    </div>
+    <span class="share-toast" data-share-toast role="status" aria-live="polite" hidden></span>
+</div>
+</body>
+</html>

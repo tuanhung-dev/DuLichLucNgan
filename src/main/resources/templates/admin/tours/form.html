@@ -53,8 +53,8 @@
                         <label>Đơn vị<input th:field="*{priceUnit}" maxlength="32" placeholder="người hoặc đoàn">
                             <span class="destination-form-error" th:errors="*{priceUnit}"></span></label>
                     </div>
-                    <label>URL nguồn giá
-                        <input type="url" th:field="*{priceSourceUrl}" maxlength="1500" placeholder="https://">
+                    <label>URL nguồn giá (tùy chọn)
+                        <input type="url" th:field="*{priceSourceUrl}" maxlength="1500" placeholder="https:// (nếu dẫn nguồn ngoài)">
                         <span class="destination-form-error" th:errors="*{priceSourceUrl}"></span></label>
                 </div>
             </details>

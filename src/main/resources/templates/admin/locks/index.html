@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('Khóa tour', 'tour-locks', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <div>
+            <h1>Quản lý Khóa tour</h1>
+            <p class="admin-hint">Bật hoặc tắt nhận đặt tour toàn website hoặc theo từng tour. Các trang thông tin vẫn hiển thị bình thường kèm lý do tạm khóa.</p>
+        </div>
+        <div class="admin-actions">
+            <a class="text-link" th:href="@{/tour}" target="_blank" rel="noopener">Xem trang tour ↗</a>
+            <a class="text-link" th:href="@{/dat-tour}" target="_blank" rel="noopener">Xem trang đặt tour ↗</a>
+        </div>
+    </header>
+
+    <div class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem;">
+            <div>
+                <h2 style="margin:0;">1. Khóa đặt tour toàn hệ thống</h2>
+                <p class="admin-hint" style="margin:.2rem 0 0;">Khi bật, tất cả tour sẽ tạm khóa đặt trên toàn website.</p>
+            </div>
+            <span class="workspace-badge"
+                  th:attr="data-status=${globalLock.locked ? 'CANCELLED' : 'COMPLETED'}"
+                  th:text="${globalLock.locked ? 'Đang khóa toàn bộ' : 'Đang mở đặt'}"></span>
+        </div>
+        <form method="post" th:action="@{/admin/khoa-tour/he-thong}" class="admin-form">
+            <label class="admin-checkbox" style="display:flex;align-items:center;gap:.55rem;">
+                <input type="checkbox" name="globalLocked" value="true" th:checked="${globalLock.locked}">
+                <span><strong>Bật khóa đặt tour toàn hệ thống</strong></span>
+            </label>
+            <label>Lý do hiển thị cho khách
+                <textarea name="reason" rows="2" maxlength="500" th:text="${globalLock.effectiveReason()}"></textarea>
+            </label>
+            <div class="admin-actions">
+                <button type="submit" class="site-button site-button-primary">Lưu trạng thái hệ thống</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-card" style="margin-top:1.15rem;">
+        <h2>2. Khóa / Mở từng Tour (<span th:text="${tourLocks.size()}">0</span>)</h2>
+        <p class="admin-hint" th:if="${tourLocks.isEmpty()}">Chưa có tour nào.</p>
+        <div class="admin-records" th:unless="${tourLocks.isEmpty()}">
+            <article class="admin-record" th:each="t : ${tourLocks}" style="align-items:start;">
+                <div style="min-width:0;">
+                    <p style="margin:0;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;">
+                        <strong th:text="${t.title}">Tên tour</strong>
+                        <span class="workspace-badge"
+                              th:attr="data-status=${t.locked ? 'CANCELLED' : 'COMPLETED'}"
+                              th:text="${t.locked ? 'Đang tạm khóa' : 'Đang mở'}"></span>
+                    </p>
+                    <p class="admin-hint" style="margin:.25rem 0 0;" th:if="${t.locked}"
+                       th:text="${'Lý do: ' + t.displayReason()}"></p>
+                    <p class="admin-hint" style="margin:.25rem 0 0;" th:unless="${t.locked}">
+                        Khách hàng có thể chọn và đặt tour này bình thường.
+                    </p>
+                </div>
+                <div style="min-width:min(100%, 24rem);">
+                    <form th:if="${t.locked}" method="post" th:action="@{/admin/khoa-tour/tour/{id}(id=${t.tourId})}" class="admin-form">
+                        <input type="hidden" name="locked" value="false">
+                        <button type="submit" class="site-button site-button-primary">Mở khóa tour này</button>
+                    </form>
+                    <form th:unless="${t.locked}" method="post" th:action="@{/admin/khoa-tour/tour/{id}(id=${t.tourId})}" class="admin-form">
+                        <input type="hidden" name="locked" value="true">
+                        <label>Lý do khóa (tùy chọn)
+                            <input name="reason" maxlength="400" placeholder="VD: Hết mùa quả chín / Bảo trì điểm tham quan">
+                        </label>
+                        <button type="submit" class="site-button admin-secondary">Khóa tour này</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+</body>
+</html>

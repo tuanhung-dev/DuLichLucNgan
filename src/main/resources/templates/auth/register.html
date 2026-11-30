@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Đăng ký tài khoản', 'Tạo tài khoản khách hàng Du lịch Lục Ngạn để lưu thông tin và quản lý đơn đặt tour.', 'register', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width auth-page" tabindex="-1">
+    <div class="auth-split-shell auth-split-wide">
+        <aside class="auth-showcase" aria-label="Thành viên Du lịch Lục Ngạn">
+            <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}"
+                 alt="Vườn vải thiều Lục Ngạn" width="1200" height="800" fetchpriority="high">
+            <div class="auth-showcase-overlay">
+                <span class="auth-showcase-badge">Thành viên Du lịch Lục Ngạn</span>
+                <h2>Đăng ký nhanh chỉ trong 15 giây</h2>
+                <ul class="auth-benefits">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> Lưu sẵn họ tên, điện thoại &amp; ca đi cho các lần đặt tour</li>
+                    <li><i class="fa-solid fa-list-check" aria-hidden="true"></i> Theo dõi trạng thái duyệt đơn &amp; lấy lại mã vé mọi lúc</li>
+                    <li><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Dễ dàng hủy đơn trực tuyến khi thay đổi kế hoạch</li>
+                </ul>
+                <p class="auth-showcase-credit">Ảnh thực tế vườn vải thiều Lục Ngạn</p>
+            </div>
+        </aside>
+
+        <section class="auth-card auth-card-wide" aria-labelledby="customer-register-title">
+            <div class="auth-header">
+                <p class="auth-eyebrow">Thành viên mới</p>
+                <h1 id="customer-register-title">Đăng ký tài khoản</h1>
+                <p>Điền thông tin cơ bản bên dưới để tạo tài khoản đặt tour và quản lý vé của bạn.</p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" role="alert" th:if="${#fields.hasErrors('${form.*}') or errorMessage != null}">
+                <strong style="display:block;margin-bottom:.25rem;">Không thể đăng ký tài khoản:</strong>
+                <ul style="margin:0;padding-left:1.2rem;">
+                    <li th:each="err : ${#fields.errors('${form.*}')}" th:text="${err}"></li>
+                    <li th:if="${errorMessage != null and !#fields.hasErrors('${form.*}')}" th:text="${errorMessage}"></li>
+                </ul>
+            </div>
+
+            <div class="auth-demo-shortcuts" style="margin-top: 0.5rem; margin-bottom: 1rem; padding: 0.75rem 0.85rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.85rem; color: #475569;">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #0284c7;"></i> Thử nghiệm nhanh tài khoản?
+                </span>
+                <button type="button" class="site-button site-button-secondary" id="fill-demo-register-btn" style="padding: 0.3rem 0.75rem; font-size: 0.82rem;">
+                    Điền mẫu nhanh
+                </button>
+            </div>
+
+            <form th:action="@{/dang-ky}" th:object="${form}" method="post" class="auth-form" id="customer-register-form" novalidate>
+                <input type="hidden" name="next" th:if="${next != null and !next.isEmpty()}" th:value="${next}">
+                <div class="auth-grid-2">
+                    <div class="auth-field">
+                        <label for="reg-name">Họ và tên <span class="booking-required" aria-hidden="true">*</span></label>
+                        <div class="auth-input-wrap">
+                            <i class="fa-regular fa-user auth-input-icon" aria-hidden="true"></i>
+                            <input id="reg-name" th:field="*{name}" autocomplete="name" maxlength="120"
+                                   th:attr="aria-invalid=${#fields.hasErrors('name')}"
+                                   placeholder="Nguyễn Văn A" required>
+                        </div>
+                        <p class="auth-field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                    </div>
+                    <div class="auth-field">
+                        <label for="reg-phone">Số điện thoại <span class="booking-required" aria-hidden="true">*</span></label>
+                        <div class="auth-input-wrap">
+                            <i class="fa-solid fa-phone auth-input-icon" aria-hidden="true"></i>
+                            <input id="reg-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="20"
+                                   th:attr="aria-invalid=${#fields.hasErrors('phone')}"
+                                   placeholder="0912345678" required>
+                        </div>
+                        <p class="auth-field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+                        <p class="auth-field-error" id="reg-phone-live-error" hidden></p>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="reg-email">Email <span class="booking-required" aria-hidden="true">*</span></label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-regular fa-envelope auth-input-icon" aria-hidden="true"></i>
+                        <input id="reg-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254"
+                               th:attr="aria-invalid=${#fields.hasErrors('email')}"
+                               placeholder="email@example.com" required>
+                    </div>
+                    <p class="auth-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                    <p class="auth-field-error" id="reg-email-live-error" hidden></p>
+                </div>
+
+                <div class="auth-grid-2">
+                    <div class="auth-field">
+                        <label for="reg-pass">Mật khẩu <span class="booking-required" aria-hidden="true">*</span></label>
+                        <div class="auth-password-wrap">
+                            <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
+                            <input id="reg-pass" type="password" th:field="*{password}" autocomplete="new-password"
+                                   th:attr="aria-invalid=${#fields.hasErrors('password')}"
+                                   placeholder="Tối thiểu 6 ký tự" required>
+                            <button type="button" class="auth-password-toggle" data-password-toggle="reg-pass"
+                                    aria-label="Hiện hoặc ẩn mật khẩu">
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="auth-strength" id="reg-strength" aria-live="polite">
+                            <div class="auth-strength-bars" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <small id="reg-strength-label">Tối thiểu 6 ký tự; nên kết hợp chữ hoa và số.</small>
+                        </div>
+                        <p class="auth-field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                    </div>
+                    <div class="auth-field">
+                        <label for="reg-confirm">Xác nhận mật khẩu <span class="booking-required" aria-hidden="true">*</span></label>
+                        <div class="auth-password-wrap">
+                            <i class="fa-solid fa-shield-halved auth-input-icon" aria-hidden="true"></i>
+                            <input id="reg-confirm" type="password" th:field="*{confirmation}" autocomplete="new-password"
+                                   th:attr="aria-invalid=${#fields.hasErrors('confirmation')}"
+                                   placeholder="Nhập lại mật khẩu" required>
+                            <button type="button" class="auth-password-toggle" data-password-toggle="reg-confirm"
+                                    aria-label="Hiện hoặc ẩn mật khẩu xác nhận">
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p class="auth-hint" id="reg-match-hint" aria-live="polite"></p>
+                        <p class="auth-field-error" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}"></p>
+                    </div>
+                </div>
+
+                <div class="auth-register-actions">
+                    <button type="submit" class="site-button site-button-primary auth-submit-btn" id="reg-submit-btn">
+                        <span>Tạo tài khoản</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <p class="auth-hint">Bằng việc tạo tài khoản, thông tin liên hệ chỉ dùng để điều phối và hỗ trợ đơn đặt tour tại Lục Ngạn.</p>
+            </form>
+
+            <div class="auth-footer">
+                <span>Đã có tài khoản? <a class="text-link" th:href="${next != null and !next.isEmpty()} ? @{/dang-nhap(next=${next})} : @{/dang-nhap}">Đăng nhập ngay →</a></span>
+                <a class="text-link" th:href="@{/dat-tour}">Đặt tour ngay →</a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function() {
+            var form = document.getElementById('customer-register-form');
+            var nameEl = document.getElementById('reg-name');
+            var phoneEl = document.getElementById('reg-phone');
+            var emailEl = document.getElementById('reg-email');
+            var passEl = document.getElementById('reg-pass');
+            var confirmEl = document.getElementById('reg-confirm');
+            var phoneLiveErr = document.getElementById('reg-phone-live-error');
+            var emailLiveErr = document.getElementById('reg-email-live-error');
+            var strengthBox = document.getElementById('reg-strength');
+            var strengthLabel = document.getElementById('reg-strength-label');
+            var matchHint = document.getElementById('reg-match-hint');
+            var submitBtn = document.getElementById('reg-submit-btn');
+
+            function updateStrength() {
+                if (!passEl || !strengthBox || !strengthLabel) return;
+                var val = passEl.value || '';
+                if (!val) {
+                    strengthBox.removeAttribute('data-level');
+                    strengthLabel.textContent = 'Tối thiểu 6 ký tự; nên kết hợp chữ hoa và số.';
+                    return;
+                }
+                var score = 0;
+                if (val.length >= 6) score++;
+                if (val.length >= 8) score++;
+                if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+                if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+                if (val.length < 6) score = 1;
+                var labels = {
+                    1: 'Yếu — cần ít nhất 6 ký tự.',
+                    2: 'Trung bình — thêm chữ hoa hoặc số để an toàn hơn.',
+                    3: 'Khá tốt — mật khẩu đạt chuẩn.',
+                    4: 'Rất mạnh — bảo mật cao.'
+                };
+                strengthBox.setAttribute('data-level', String(score));
+                strengthLabel.textContent = labels[score] || '';
+            }
+
+            function updateMatch() {
+                if (!passEl || !confirmEl || !matchHint) return;
+                var p = passEl.value || '';
+                var c = confirmEl.value || '';
+                if (!c) {
+                    matchHint.textContent = '';
+                    matchHint.className = 'auth-hint';
+                    return;
+                }
+                if (p === c) {
+                    matchHint.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Mật khẩu xác nhận khớp.';
+                    matchHint.className = 'auth-hint is-match';
+                } else {
+                    matchHint.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i> Mật khẩu xác nhận chưa khớp.';
+                    matchHint.className = 'auth-hint is-mismatch';
+                }
+            }
+
+            function checkPhone() {
+                if (!phoneEl || !phoneLiveErr) return true;
+                var raw = phoneEl.value.trim();
+                if (!raw) {
+                    phoneLiveErr.hidden = true;
+                    return true;
+                }
+                var digits = raw.replace(/[^0-9]/g, '');
+                var ok = /^\+?[0-9(). -]+$/.test(raw) && digits.length >= 8 && digits.length <= 15;
+                phoneLiveErr.textContent = ok ? '' : 'Số điện thoại cần 8–15 chữ số.';
+                phoneLiveErr.hidden = ok;
+                return ok;
+            }
+
+            function checkEmail() {
+                if (!emailEl || !emailLiveErr) return true;
+                var raw = emailEl.value.trim();
+                if (!raw) {
+                    emailLiveErr.hidden = true;
+                    return true;
+                }
+                var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
+                emailLiveErr.textContent = ok ? '' : 'Email chưa đúng định dạng (ví dụ: ten@example.com).';
+                emailLiveErr.hidden = ok;
+                return ok;
+            }
+
+            passEl?.addEventListener('input', function() {
+                updateStrength();
+                updateMatch();
+            });
+
+            document.getElementById('fill-demo-register-btn')?.addEventListener('click', function() {
+                var randomNum = Math.floor(1000 + Math.random() * 9000);
+                if (nameEl) nameEl.value = 'Nguyễn Văn Cơ Bản';
+                if (phoneEl) phoneEl.value = '0912' + randomNum + '8';
+                if (emailEl) emailEl.value = 'demo' + randomNum + '@lucngan.vn';
+                if (passEl) passEl.value = '123456';
+                if (confirmEl) confirmEl.value = '123456';
+                updateStrength();
+                updateMatch();
+                checkPhone();
+                checkEmail();
+            });
+            confirmEl?.addEventListener('input', updateMatch);
+            phoneEl?.addEventListener('blur', checkPhone);
+            emailEl?.addEventListener('blur', checkEmail);
+
+            form?.addEventListener('submit', function() {
+                if (submitBtn) {
+                    var span = submitBtn.querySelector('span');
+                    if (span) span.textContent = 'Đang tạo tài khoản...';
+                }
+            });
+
+            updateStrength();
+            updateMatch();
+        })();
+    </script>
+</main>
+</body>
+</html>

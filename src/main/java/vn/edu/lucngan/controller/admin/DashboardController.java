@@ -22,12 +22,12 @@ public class DashboardController {
 
     @GetMapping("/admin")
     public String show(Principal principal, Model model) {
-        boolean ready = repository.available();
+        boolean ready = true;
+        boolean databaseReady = repository.available();
         model.addAttribute("ready", ready);
-        if (ready) {
-            accounts.requireActiveAdmin(principal.getName());
-            model.addAttribute("dashboard", dashboard.load());
-        }
+        model.addAttribute("databaseReady", databaseReady);
+        var staff = accounts.requireActiveStaff(principal.getName());
+        model.addAttribute("dashboard", dashboard.load(staff.id()));
         return "admin/dashboard";
     }
 }

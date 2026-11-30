@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Tra cứu đơn đặt tour', 'Kiểm tra trạng thái đơn đặt tour bằng mã đơn và số điện thoại.', 'bookings', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width booking-page" tabindex="-1">
+    <nav class="breadcrumb-nav booking-path" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="/tour" th:href="@{/tour}">Tour</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Tra cứu đơn</span>
+    </nav>
+    <header class="booking-heading">
+        <div>
+            <h1>Tra cứu đơn đặt tour</h1>
+            <p>Nhập mã đơn <code>LN-...</code> và số điện thoại bạn đã đăng ký để xem trạng thái.</p>
+        </div>
+        <div class="booking-heading-actions">
+            <a class="text-link" th:if="${currentVisitor != null}" th:href="@{/tai-khoan}">Xem trong Tài khoản →</a>
+            <a class="site-button site-button-primary" th:href="@{/dat-tour}">Đặt tour mới →</a>
+        </div>
+    </header>
+
+    <div class="booking-layout booking-lookup-layout">
+        <form class="booking-form" method="get" th:action="@{/dang-ky-tham-quan/tra-cuu}">
+            <p class="booking-error booking-message" th:if="${lookupError != null}" th:text="${lookupError}" role="alert"></p>
+            <fieldset>
+                <legend>Thông tin tra cứu</legend>
+                <div class="booking-fields">
+                    <div>
+                        <label for="lookup-code">Mã đơn <span class="booking-required" aria-hidden="true">*</span></label>
+                        <input id="lookup-code" name="ma" maxlength="23" th:value="${reference}"
+                               placeholder="Ví dụ: LN-0123456789ABCDEF0123" required>
+                    </div>
+                    <div>
+                        <label for="lookup-phone">Số điện thoại <span class="booking-required" aria-hidden="true">*</span></label>
+                        <input id="lookup-phone" type="tel" name="sdt" maxlength="32" th:value="${phone}"
+                               placeholder="Số điện thoại khi đặt" required>
+                    </div>
+                </div>
+            </fieldset>
+            <button class="site-button site-button-primary" type="submit">Kiểm tra trạng thái</button>
+        </form>
+
+        <section class="booking-lookup-result" th:if="${searched && lookupError == null}">
+            <div class="booking-guide booking-lookup-card" th:if="${result == null}">
+                <div>
+                    <h2>Không tìm thấy đơn phù hợp</h2>
+                    <p>Hãy kiểm tra lại đúng mã đơn <code>LN-...</code> (23 ký tự) và số điện thoại đã nhập khi đặt tour.</p>
+                </div>
+            </div>
+
+            <div class="booking-guide booking-lookup-card" th:if="${result != null}">
+                <div>
+                    <div class="booking-lookup-top">
+                        <span class="account-status-pill"
+                              th:classappend="${result.status.name() == 'CONFIRMED' ? ' account-status-confirmed' : (result.status.name() == 'PENDING' ? ' account-status-pending' : (result.status.name() == 'CANCELLED' ? ' account-status-cancelled' : ' account-status-completed'))}"
+                              th:text="${result.status.label()}">Chờ xác nhận</span>
+                        <div class="account-ticket-code-row" style="margin:0;">
+                            <code th:text="${result.reference}">LN-...</code>
+                            <button type="button" class="ticket-copy-mini" th:attr="data-copy-code=${result.reference}">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                <span>Sao chép</span>
+                            </button>
+                        </div>
+                    </div>
+                    <h2 th:text="${result.targetTitle}">Tên tour</h2>
+                    <dl class="booking-lookup-grid">
+                        <div><dt>Ngày &amp; buổi đi</dt><dd th:text="${result.visitDateLabel() + ' · ' + result.sessionSlot.label()}"></dd></div>
+                        <div><dt>Số lượng khách</dt><dd th:text="${result.groupSize + ' khách'}"></dd></div>
+                        <div th:if="${result.unitPriceLabel() != null}">
+                            <dt>Đơn giá tham khảo</dt>
+                            <dd th:text="${result.unitPriceLabel()}"></dd>
+                        </div>
+                        <div th:if="${result.totalPriceLabel() != null}">
+                            <dt>Tổng tiền dự kiến</dt>
+                            <dd th:text="${result.totalPriceLabel()}"></dd>
+                        </div>
+                    </dl>
+                    <div class="booking-departure-status">
+                        <h3 th:text="${result.status.name() == 'CANCELLED' ? 'Đơn đã được hủy' : (result.status.name() == 'CONFIRMED' ? 'Đơn đã được xác nhận' : (result.status.name() == 'COMPLETED' ? 'Chuyến đi đã hoàn thành' : 'Đang chờ điều hành viên xác nhận'))}">Trạng thái</h3>
+                        <p th:if="${result.status.name() == 'PENDING'}">Nhân viên điều hành sẽ gọi xác nhận lịch khởi hành qua số điện thoại đã đăng ký.</p>
+                        <p th:if="${result.status.name() == 'CONFIRMED'}">Lịch trình của bạn đã được xác nhận. Vui lòng có mặt đúng giờ theo ca đã chọn.</p>
+                        <p th:if="${result.status.name() == 'CANCELLED'}">Bạn có thể đặt lại hành trình mới bất cứ lúc nào tại trang Đặt tour.</p>
+                        <p th:if="${result.status.name() == 'COMPLETED'}">Cảm ơn bạn đã đồng hành cùng Du lịch Lục Ngạn.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

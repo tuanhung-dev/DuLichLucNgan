@@ -77,6 +77,22 @@
                 + "#map=14/" + pin.lat.toFixed(5) + "/" + pin.lng.toFixed(5);
     }
 
+    function nextIndexForKey(key, index, length) {
+        if (key === "ArrowRight" || key === "ArrowDown") {
+            return (index + 1) % length;
+        }
+        if (key === "ArrowLeft" || key === "ArrowUp") {
+            return (index - 1 + length) % length;
+        }
+        if (key === "Home") {
+            return 0;
+        }
+        if (key === "End") {
+            return length - 1;
+        }
+        return -1;
+    }
+
     function buildPopupNode(pin, origin) {
         var box = el("div", "destination-leaflet-popup");
         var badge = el("span", "destination-popup-cat", pin.categoryLabel);
@@ -104,49 +120,78 @@
             var media = el("div", "destination-map-preview-media");
             var img = document.createElement("img");
             img.src = pin.imagePath;
-            img.alt = pin.title;
+            img.alt = pin.imageAlt || pin.title;
             img.width = 640;
             img.height = 420;
             img.loading = "lazy";
+            img.addEventListener("error", function () {
+                img.hidden = true;
+            });
             media.appendChild(img);
+            if (pin.illustrative) {
+                media.appendChild(el("span", "destination-image-credit", "Ảnh minh họa"));
+            }
             previewEl.appendChild(media);
         }
         var copy = el("div", "destination-map-preview-copy");
         var cat = el("span", "destination-map-preview-cat", pin.categoryLabel);
+        cat.setAttribute("data-category", pin.categoryCode || "");
         cat.style.setProperty("--pin-color", colorFor(pin.categoryCode));
         copy.appendChild(cat);
         copy.appendChild(el("h3", null, pin.title));
-        var area = el("p", "destination-map-preview-area", pin.area);
-        copy.appendChild(area);
+        copy.appendChild(el("p", "destination-map-preview-area", pin.area));
         if (pin.bestSeason) {
-            copy.appendChild(el("p", "destination-map-preview-season", "Mùa đẹp nhất: " + pin.bestSeason));
+            copy.appendChild(el("p", "destination-map-preview-season", "Thời điểm ghé: " + pin.bestSeason));
         }
         if (pin.idealHours) {
             copy.appendChild(el("p", "destination-map-preview-hours", "Khung giờ gợi ý: " + pin.idealHours));
         }
         if (origin && isFinite(origin.lat) && isFinite(origin.lng)) {
             var distKm = haversineKm(origin.lat, origin.lng, pin.lat, pin.lng);
-            var distLine = el("p", "destination-map-preview-distance",
-                    "Khoảng cách từ " + origin.label + ": ~" + formatDistanceKm(distKm) + " (đường chim bay)");
-            copy.appendChild(distLine);
+            copy.appendChild(el("p", "destination-map-preview-distance",
+                    "Khoảng cách từ " + origin.label + ": ~" + formatDistanceKm(distKm) + " (đường chim bay)"));
         } else if (pin.distanceFromCenter) {
             copy.appendChild(el("p", "destination-map-preview-distance", "Khoảng cách: " + pin.distanceFromCenter));
         }
         copy.appendChild(el("p", "destination-map-preview-summary", pin.summary));
-        var coords = el("p", "destination-map-preview-coords",
-                pin.lat.toFixed(4) + "° B, " + pin.lng.toFixed(4) + "° Đ");
-        copy.appendChild(coords);
+        copy.appendChild(el("p", "destination-map-preview-coords",
+                pin.lat.toFixed(4) + "° B, " + pin.lng.toFixed(4) + "° Đ"));
 
         var actions = el("div", "destination-map-preview-actions");
         var cta = el("a", "site-button site-button-primary", "Xem hồ sơ chi tiết →");
         cta.href = pin.url;
         actions.appendChild(cta);
 
-        var dirLink = el("a", "text-link destination-map-dir-link", "Chỉ đường trên OpenStreetMap ↗");
-        dirLink.href = buildDirectionsUrl(origin || CHU_CENTER, pin);
-        dirLink.target = "_blank";
-        dirLink.rel = "noopener noreferrer";
-        actions.appendChild(dirLink);
+        if (origin && isFinite(origin.lat) && isFinite(origin.lng)) {
+            var routeLink = el("a", "text-link destination-map-dir-link",
+                    "Chỉ đường từ " + origin.label + " ↗");
+            routeLink.href = buildDirectionsUrl(origin, pin);
+            routeLink.target = "_blank";
+            routeLink.rel = "noopener noreferrer";
+            actions.appendChild(routeLink);
+            if (pin.mapUrl) {
+                var gmapLink = el("a", "text-link destination-map-source-link", "Google Maps ↗");
+                gmapLink.href = pin.mapUrl;
+                gmapLink.target = "_blank";
+                gmapLink.rel = "noopener noreferrer";
+                actions.appendChild(gmapLink);
+            }
+        } else {
+            var dirLink = el("a", "text-link destination-map-dir-link",
+                    pin.mapUrl ? "Chỉ đường Google Maps ↗" : "Chỉ đường trên OpenStreetMap ↗");
+            dirLink.href = pin.mapUrl || buildDirectionsUrl(CHU_CENTER, pin);
+            dirLink.target = "_blank";
+            dirLink.rel = "noopener noreferrer";
+            actions.appendChild(dirLink);
+        }
+
+        if (pin.sourceUrl) {
+            var sourceLink = el("a", "text-link destination-map-source-link", "Nguồn tham khảo ↗");
+            sourceLink.href = pin.sourceUrl;
+            sourceLink.target = "_blank";
+            sourceLink.rel = "noopener noreferrer";
+            actions.appendChild(sourceLink);
+        }
 
         copy.appendChild(actions);
         previewEl.appendChild(copy);
@@ -158,19 +203,43 @@
         }
     }
 
-    function renderLeaflet(canvas, pins, mode, onSelect, getOrigin) {
+    function renderLeaflet(canvas, pins, mode, onSelect, getOrigin, onTileFallback) {
         var map = window.L.map(canvas, {
             scrollWheelZoom: false,
             zoomAnimation: !reducedMotion.matches,
             fadeAnimation: !reducedMotion.matches,
             markerZoomAnimation: !reducedMotion.matches
         });
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        var tileLayer = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 18,
             attribution: "&copy; OpenStreetMap"
         }).addTo(map);
 
+        var loadedTiles = 0;
+        var failedTiles = 0;
+        var fellBack = false;
+
+        tileLayer.on("tileload", function () {
+            loadedTiles += 1;
+        });
+        tileLayer.on("tileerror", function () {
+            failedTiles += 1;
+            var offlineNow = typeof navigator !== "undefined" && navigator.onLine === false;
+            if (!fellBack && loadedTiles === 0 && (offlineNow || failedTiles >= 3)) {
+                fellBack = true;
+                try {
+                    map.remove();
+                } catch (err) {
+                    canvas.replaceChildren();
+                }
+                if (typeof onTileFallback === "function") {
+                    onTileFallback();
+                }
+            }
+        });
+
         var markers = {};
+        var orderedEntries = [];
         var bounds = [];
         var selectionRing = null;
         var originMarker = null;
@@ -192,7 +261,7 @@
             selectionRing.bringToBack();
         }
 
-        pins.forEach(function (pin) {
+        pins.forEach(function (pin, index) {
             var color = colorFor(pin.categoryCode);
             var marker = window.L.circleMarker([pin.lat, pin.lng], {
                 radius: mode === "detail" ? 11 : 9,
@@ -207,10 +276,38 @@
             }, { autoPan: false });
             marker.bindTooltip(pin.title, { direction: "top", offset: [0, -8] });
             marker.on("click", function () {
-                onSelect(pin, false);
+                onSelect(pin, { pan: false, openPopup: true });
             });
-            markers[pin.slug] = { marker: marker, pin: pin };
+
+            var entry = { marker: marker, pin: pin, index: index };
+            markers[pin.slug] = entry;
+            orderedEntries.push(entry);
             bounds.push([pin.lat, pin.lng]);
+
+            var markerEl = marker.getElement();
+            if (markerEl && mode !== "detail") {
+                markerEl.setAttribute("tabindex", "0");
+                markerEl.setAttribute("role", "button");
+                markerEl.setAttribute("aria-label", "Chọn điểm trên bản đồ: " + pin.title + " (" + pin.categoryLabel + ")");
+                markerEl.setAttribute("aria-pressed", "false");
+                markerEl.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onSelect(pin, { pan: true, openPopup: true });
+                        return;
+                    }
+                    var targetIdx = nextIndexForKey(event.key, index, orderedEntries.length);
+                    if (targetIdx >= 0) {
+                        event.preventDefault();
+                        var targetEntry = orderedEntries[targetIdx];
+                        onSelect(targetEntry.pin, { pan: true, openPopup: true });
+                        var nextEl = targetEntry.marker.getElement();
+                        if (nextEl && typeof nextEl.focus === "function") {
+                            nextEl.focus();
+                        }
+                    }
+                });
+            }
         });
 
         if (pins.length === 1 || mode === "detail") {
@@ -220,14 +317,22 @@
         }
 
         return {
-            focusSlug: function (slug, shouldPan) {
+            focusSlug: function (slug, shouldPan, openPopup) {
+                orderedEntries.forEach(function (item) {
+                    var node = item.marker.getElement();
+                    if (node && mode !== "detail") {
+                        node.setAttribute("aria-pressed", item.pin.slug === slug ? "true" : "false");
+                    }
+                });
                 var entry = markers[slug];
                 if (entry) {
                     highlightPin(entry.pin);
                     if (shouldPan) {
                         map.stop();
                         map.panTo(entry.marker.getLatLng(), { animate: !reducedMotion.matches });
-                        entry.marker.openPopup();
+                        if (openPopup !== false) {
+                            entry.marker.openPopup();
+                        }
                     }
                 }
             },
@@ -250,7 +355,7 @@
         };
     }
 
-    function renderSvgFallback(canvas, pins, mode, onSelect) {
+    function renderSvgFallback(canvas, pins, mode, onSelect, initialOrigin) {
         var SVG_NS = "http://www.w3.org/2000/svg";
         var minLat = 21.30, maxLat = 21.58;
         var minLng = 106.46, maxLng = 106.65;
@@ -266,7 +371,7 @@
         svg.setAttribute("viewBox", "0 0 " + width + " " + height);
         svg.setAttribute("class", "lucngan-svg-map");
         svg.setAttribute("role", mode === "detail" ? "img" : "group");
-        svg.setAttribute("aria-label", "Bản đồ các điểm đến Lục Ngạn");
+        svg.setAttribute("aria-label", "Sơ đồ các điểm đến Lục Ngạn");
 
         var bg = document.createElementNS(SVG_NS, "rect");
         bg.setAttribute("width", String(width));
@@ -298,7 +403,30 @@
         chuLabel.textContent = "TT. Chũ · QL31";
         svg.appendChild(chuLabel);
 
+        var originGroup = document.createElementNS(SVG_NS, "g");
+        originGroup.setAttribute("class", "lucngan-svg-origin");
+        svg.appendChild(originGroup);
+
+        function drawOrigin(origin) {
+            originGroup.replaceChildren();
+            if (!origin || !isFinite(origin.lat) || !isFinite(origin.lng)) {
+                return;
+            }
+            var pos = project(origin.lat, origin.lng);
+            var dot = document.createElementNS(SVG_NS, "circle");
+            dot.setAttribute("cx", String(pos.x));
+            dot.setAttribute("cy", String(pos.y));
+            dot.setAttribute("r", "7");
+            dot.setAttribute("fill", "#f59e0b");
+            dot.setAttribute("stroke", "#111827");
+            dot.setAttribute("stroke-width", "2.5");
+            originGroup.appendChild(dot);
+        }
+
+        drawOrigin(initialOrigin);
+
         var pinNodes = {};
+        var orderedNodes = [];
         pins.forEach(function (pin, index) {
             var pos = project(pin.lat, pin.lng);
             var g = document.createElementNS(SVG_NS, "g");
@@ -308,7 +436,7 @@
                 g.setAttribute("role", "button");
                 g.setAttribute("aria-pressed", String(index === 0));
             }
-            g.setAttribute("aria-label", pin.title);
+            g.setAttribute("aria-label", "Chọn điểm trên sơ đồ: " + pin.title + " (" + pin.categoryLabel + ")");
 
             var halo = document.createElementNS(SVG_NS, "circle");
             halo.setAttribute("cx", String(pos.x));
@@ -339,17 +467,31 @@
                 if (mode === "detail") {
                     return;
                 }
-                onSelect(pin, false);
+                onSelect(pin, { pan: false, openPopup: false });
             };
             g.addEventListener("click", activate);
             g.addEventListener("keydown", function (event) {
+                if (mode === "detail") {
+                    return;
+                }
                 if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     activate();
+                    return;
+                }
+                var targetIdx = nextIndexForKey(event.key, index, orderedNodes.length);
+                if (targetIdx >= 0) {
+                    event.preventDefault();
+                    var nextEntry = orderedNodes[targetIdx];
+                    onSelect(nextEntry.pin, { pan: false, openPopup: false });
+                    if (typeof nextEntry.node.focus === "function") {
+                        nextEntry.node.focus();
+                    }
                 }
             });
 
             pinNodes[pin.slug] = g;
+            orderedNodes.push({ pin: pin, node: g });
             svg.appendChild(g);
         });
 
@@ -359,10 +501,12 @@
             focusSlug: function (slug) {
                 Object.keys(pinNodes).forEach(function (key) {
                     pinNodes[key].classList.toggle("is-active", key === slug);
-                    if (mode !== "detail") pinNodes[key].setAttribute("aria-pressed", String(key === slug));
+                    if (mode !== "detail") {
+                        pinNodes[key].setAttribute("aria-pressed", String(key === slug));
+                    }
                 });
             },
-            setOrigin: function () {}
+            setOrigin: drawOrigin
         };
     }
 
@@ -373,20 +517,31 @@
             return;
         }
         var mode = container.getAttribute("data-mode") || "overview";
-        var previewEl = container.getAttribute("data-preview-id")
-                ? document.getElementById(container.getAttribute("data-preview-id"))
-                : null;
-        var listButtons = container.querySelectorAll("[data-map-select]");
+        var previewId = container.getAttribute("data-preview-id");
+        var previewEl = previewId ? document.getElementById(previewId) : null;
+        var scope = container.closest("[data-map-cards-scope]") || container.parentElement;
+        var listButtons = Array.prototype.slice.call(container.querySelectorAll("[data-map-select]"));
+        var cardNodes = scope ? Array.prototype.slice.call(scope.querySelectorAll("[data-destination-slug]")) : [];
+        var cardButtons = scope ? Array.prototype.slice.call(scope.querySelectorAll("[data-map-card-select]")) : [];
         var locateBtn = container.querySelector("[data-map-locate]");
         var chuBtn = container.querySelector("[data-map-origin-chu]");
         var statusEl = container.querySelector("[data-map-status]");
 
         var activeOrigin = null;
         var selectedPin = pins[0];
+        var selectedSlug = null;
         var controller = { focusSlug: function () {}, setOrigin: function () {} };
 
         function getOrigin() {
             return activeOrigin;
+        }
+
+        function showStatus(message) {
+            if (!statusEl || !message) {
+                return;
+            }
+            statusEl.textContent = message;
+            statusEl.hidden = false;
         }
 
         function refreshChipDistances() {
@@ -427,19 +582,37 @@
             if (selectedPin) {
                 updatePreview(previewEl, selectedPin, false, activeOrigin);
             }
-            if (statusEl && origin) {
+            if (origin) {
                 var nearest = findNearestPin(origin);
                 if (nearest) {
-                    statusEl.textContent = "Mốc tính: " + origin.label
+                    showStatus("Mốc tính: " + origin.label
                             + " · Điểm gần nhất: " + nearest.pin.title
-                            + " (~" + formatDistanceKm(nearest.km) + ")";
-                    statusEl.hidden = false;
+                            + " (~" + formatDistanceKm(nearest.km) + ")");
                 }
             }
         }
 
-        var selectedSlug = null;
-        function selectPin(pin, shouldPan) {
+        function syncCards(slug) {
+            cardNodes.forEach(function (card) {
+                var active = card.getAttribute("data-destination-slug") === slug;
+                card.classList.toggle("is-selected", active);
+                card.setAttribute("data-map-selected", active ? "true" : "false");
+            });
+            cardButtons.forEach(function (btn) {
+                var active = btn.getAttribute("data-map-card-select") === slug;
+                btn.classList.toggle("is-active", active);
+                btn.setAttribute("aria-pressed", active ? "true" : "false");
+                var labelNode = btn.querySelector("[data-map-card-label]");
+                if (labelNode) {
+                    labelNode.textContent = active ? "Đang chọn trên bản đồ" : "Xem trên bản đồ";
+                }
+            });
+        }
+
+        function selectPin(pin, options) {
+            var opts = typeof options === "boolean"
+                    ? { pan: options, openPopup: options }
+                    : (options || {});
             selectedPin = pin;
             if (selectedSlug !== pin.slug) {
                 updatePreview(previewEl, pin, selectedSlug !== null, activeOrigin);
@@ -449,29 +622,96 @@
                 var active = btn.getAttribute("data-map-select") === pin.slug;
                 btn.classList.toggle("is-active", active);
                 btn.setAttribute("aria-pressed", active ? "true" : "false");
+                if (active && opts.scrollChip && typeof btn.scrollIntoView === "function") {
+                    btn.scrollIntoView({
+                        behavior: reducedMotion.matches ? "auto" : "smooth",
+                        inline: "nearest",
+                        block: "nearest"
+                    });
+                }
             });
-            controller.focusSlug(pin.slug, shouldPan);
+            syncCards(pin.slug);
+            controller.focusSlug(pin.slug, Boolean(opts.pan), opts.openPopup);
+
+            if (opts.scrollToPreview) {
+                var scrollTarget = window.matchMedia("(max-width: 54rem)").matches && previewEl
+                        ? previewEl
+                        : container;
+                if (scrollTarget && typeof scrollTarget.scrollIntoView === "function") {
+                    scrollTarget.scrollIntoView({
+                        behavior: reducedMotion.matches ? "auto" : "smooth",
+                        block: "nearest"
+                    });
+                }
+            }
+        }
+
+        function activateSvgFallback(message) {
+            container.dataset.mapFallback = "svg";
+            controller = renderSvgFallback(canvas, pins, mode, selectPin, activeOrigin);
+            if (selectedPin) {
+                controller.focusSlug(selectedPin.slug, false);
+            }
+            if (mode !== "detail" && message) {
+                showStatus(message);
+            }
         }
 
         container.dataset.mapReady = "true";
-        if (typeof window.L !== "undefined") {
-            controller = renderLeaflet(canvas, pins, mode, selectPin, getOrigin);
-        } else {
-            controller = renderSvgFallback(canvas, pins, mode, selectPin);
+        if (scope) {
+            scope.dataset.mapReady = "true";
         }
 
-        listButtons.forEach(function (btn) {
+        if (typeof window.L !== "undefined") {
+            controller = renderLeaflet(canvas, pins, mode, selectPin, getOrigin, function () {
+                activateSvgFallback("Nền bản đồ trực tuyến tạm không tải được — đã chuyển sang sơ đồ Lục Ngạn cục bộ. Bạn vẫn có thể chọn ghim hoặc mở hồ sơ từ danh sách bên dưới.");
+            });
+        } else {
+            activateSvgFallback("Đang dùng sơ đồ Lục Ngạn cục bộ do nền bản đồ trực tuyến chưa tải được. Bạn vẫn có thể chọn ghim hoặc mở hồ sơ từ danh sách bên dưới.");
+        }
+
+        listButtons.forEach(function (btn, index) {
             btn.setAttribute("role", "button");
+            if (previewId) {
+                btn.setAttribute("aria-controls", previewId);
+            }
             btn.addEventListener("keydown", function (event) {
-                if (event.key === " ") { event.preventDefault(); btn.click(); }
+                if (event.key === " ") {
+                    event.preventDefault();
+                    btn.click();
+                    return;
+                }
+                var targetIdx = nextIndexForKey(event.key, index, listButtons.length);
+                if (targetIdx >= 0) {
+                    event.preventDefault();
+                    var targetBtn = listButtons[targetIdx];
+                    targetBtn.focus();
+                    var slug = targetBtn.getAttribute("data-map-select");
+                    var match = pins.find(function (item) { return item.slug === slug; });
+                    if (match) {
+                        selectPin(match, { pan: true, openPopup: true, scrollChip: true });
+                    }
+                }
             });
             btn.addEventListener("click", function (event) {
-                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                    return;
+                }
                 event.preventDefault();
                 var slug = btn.getAttribute("data-map-select");
                 var match = pins.find(function (item) { return item.slug === slug; });
                 if (match) {
-                    selectPin(match, true);
+                    selectPin(match, { pan: true, openPopup: true, scrollChip: true });
+                }
+            });
+        });
+
+        cardButtons.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var slug = btn.getAttribute("data-map-card-select");
+                var match = pins.find(function (item) { return item.slug === slug; });
+                if (match) {
+                    selectPin(match, { pan: true, openPopup: true, scrollChip: true, scrollToPreview: true });
                 }
             });
         });
@@ -481,7 +721,7 @@
                 applyOrigin(CHU_CENTER);
                 var nearest = findNearestPin(CHU_CENTER);
                 if (nearest && mode !== "detail") {
-                    selectPin(nearest.pin, true);
+                    selectPin(nearest.pin, { pan: true, openPopup: true, scrollChip: true });
                 }
             });
         }
@@ -490,16 +730,10 @@
             locateBtn.addEventListener("click", function () {
                 if (!navigator.geolocation) {
                     applyOrigin(CHU_CENTER);
-                    if (statusEl) {
-                        statusEl.textContent = "Trình duyệt không hỗ trợ GPS. Đang tính khoảng cách từ Trung tâm Chũ (QL31).";
-                        statusEl.hidden = false;
-                    }
+                    showStatus("Trình duyệt không hỗ trợ GPS. Đang tính khoảng cách từ Trung tâm Chũ (QL31).");
                     return;
                 }
-                if (statusEl) {
-                    statusEl.textContent = "Đang xác định tọa độ GPS của bạn...";
-                    statusEl.hidden = false;
-                }
+                showStatus("Đang xác định tọa độ GPS của bạn...");
                 navigator.geolocation.getCurrentPosition(
                         function (pos) {
                             var userOrigin = {
@@ -510,22 +744,19 @@
                             applyOrigin(userOrigin);
                             var nearest = findNearestPin(userOrigin);
                             if (nearest && mode !== "detail") {
-                                selectPin(nearest.pin, true);
+                                selectPin(nearest.pin, { pan: true, openPopup: true, scrollChip: true });
                             }
                         },
                         function () {
                             applyOrigin(CHU_CENTER);
-                            if (statusEl) {
-                                statusEl.textContent = "Chưa cấp quyền vị trí GPS. Đã chuyển sang mốc Trung tâm Chũ (QL31).";
-                                statusEl.hidden = false;
-                            }
+                            showStatus("Chưa cấp quyền vị trí GPS. Đã chuyển sang mốc Trung tâm Chũ (QL31).");
                         },
                         { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
                 );
             });
         }
 
-        selectPin(pins[0], false);
+        selectPin(pins[0], { pan: false, openPopup: false });
     }
 
     document.addEventListener("DOMContentLoaded", function () {

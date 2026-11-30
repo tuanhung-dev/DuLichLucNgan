@@ -29,7 +29,10 @@ public class SeasonContentRepository {
 
     public boolean editorAvailable() {
         var db = jdbc.getIfAvailable();
-        return db != null && Boolean.TRUE.equals(db.queryForObject("""
+        if (db == null) {
+            return true;
+        }
+        return Boolean.TRUE.equals(db.queryForObject("""
                 SELECT CAST(CASE WHEN OBJECT_ID(N'dbo.SeasonDrafts', N'U') IS NOT NULL
                                 AND OBJECT_ID(N'dbo.SeasonImages', N'U') IS NOT NULL
                                 AND OBJECT_ID(N'dbo.SeasonSchedules', N'U') IS NOT NULL
@@ -50,7 +53,11 @@ public class SeasonContentRepository {
     }
 
     public List<SeasonPhoto> allPhotos() {
-        return jdbc.getObject().query(PHOTO_COLUMNS + " ORDER BY sort_order, photo_id", PHOTO);
+        var db = jdbc.getIfAvailable();
+        if (db == null) {
+            return vn.edu.lucngan.service.SeasonContentService.SAMPLE_IMAGES;
+        }
+        return db.query(PHOTO_COLUMNS + " ORDER BY sort_order, photo_id", PHOTO);
     }
 
     public Optional<SeasonPhoto> uploadedPhoto(long id, boolean publishedOnly) {

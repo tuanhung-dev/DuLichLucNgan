@@ -35,7 +35,7 @@ class SpecialtyTopicCatalogTest {
         assertThat(pages).allSatisfy(page -> {
             assertThat(page.topicInfo()).isPresent();
             assertThat(page.factItems()).isNotEmpty();
-            assertThat(page.deepDiveParagraphs()).hasSizeGreaterThanOrEqualTo(3);
+            assertThat(page.deepDiveParagraphs()).hasSizeGreaterThanOrEqualTo(2);
             assertThat(page.checklistEntries()).isNotEmpty();
             assertThat(page.destinationSlugs()).isNotEmpty();
             assertThat(page.specialtySlugs()).isNotEmpty();

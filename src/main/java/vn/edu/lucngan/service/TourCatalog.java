@@ -33,7 +33,7 @@ public class TourCatalog {
         if (repository.databaseConfigured()) {
             return repository.available() ? repository.detail(slug) : Optional.empty();
         }
-        return TourDemo.TOURS.stream().filter(detail -> detail.tour().slug().equals(slug)).findFirst();
+        return TourDemo.detail(slug);
     }
 
     public Optional<Tour.Photo> publicPhoto(String slug, long photoId) {
@@ -52,8 +52,6 @@ public class TourCatalog {
         if (repository.databaseConfigured()) {
             return repository.available() ? repository.published(destinationSlug) : List.of();
         }
-        return TourDemo.TOURS.stream().filter(detail -> destinationSlug.isEmpty() || detail.stops().stream()
-                        .anyMatch(stop -> destinationSlug.equals(stop.destinationSlug())))
-                .map(Tour.Detail::tour).toList();
+        return TourDemo.published(destinationSlug);
     }
 }

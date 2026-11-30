@@ -31,9 +31,17 @@ BEGIN
         sort_order INT NOT NULL CONSTRAINT DF_FieldHubs_SortOrder DEFAULT (10),
         status VARCHAR(16) COLLATE Latin1_General_100_BIN2 NOT NULL CONSTRAINT DF_FieldHubs_Status DEFAULT ('PUBLISHED'),
         updated_at DATETIME2(3) NOT NULL CONSTRAINT DF_FieldHubs_UpdatedAt DEFAULT SYSUTCDATETIME(),
-        CONSTRAINT CK_FieldHubs_Status CHECK (status COLLATE Latin1_General_100_BIN2 IN ('DRAFT', 'PUBLISHED')),
+        CONSTRAINT CK_FieldHubs_Status CHECK (status COLLATE Latin1_General_100_BIN2 IN ('DRAFT', 'PUBLISHED', 'ARCHIVED')),
         CONSTRAINT CK_FieldHubs_SourceUrl CHECK (source_url IS NULL OR source_url LIKE N'https://%')
     );
+END;
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = N'IX_FieldHubs_Status_SortOrder' AND object_id = OBJECT_ID(N'dbo.FieldHubs', N'U')
+)
+BEGIN
+    CREATE INDEX IX_FieldHubs_Status_SortOrder ON dbo.FieldHubs (status, sort_order, hub_id);
 END;
 
 DECLARE @SeedHubs TABLE (

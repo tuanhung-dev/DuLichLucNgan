@@ -17,7 +17,7 @@ IF OBJECT_ID(N'dbo.SeasonTopicPages', N'U') IS NULL
 BEGIN
     EXEC (N'
         CREATE TABLE dbo.SeasonTopicPages (
-            topic_key VARCHAR(24) NOT NULL CONSTRAINT PK_SeasonTopicPages PRIMARY KEY,
+            topic_key VARCHAR(32) NOT NULL CONSTRAINT PK_SeasonTopicPages PRIMARY KEY,
             slug VARCHAR(80) NOT NULL CONSTRAINT UQ_SeasonTopicPages_Slug UNIQUE,
             eyebrow NVARCHAR(120) NOT NULL,
             title NVARCHAR(180) NOT NULL,

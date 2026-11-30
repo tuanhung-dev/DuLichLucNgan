@@ -1,10 +1,10 @@
 package vn.edu.lucngan.controller;
 
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,54 +17,106 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.lucngan.dto.Booking;
 import vn.edu.lucngan.dto.BookingForm;
+import vn.edu.lucngan.dto.TourLockState;
+import vn.edu.lucngan.entity.SessionSlot;
 import vn.edu.lucngan.service.BookingService;
+import vn.edu.lucngan.service.CustomerAccountService;
+import vn.edu.lucngan.service.SeasonVisitService;
+import vn.edu.lucngan.service.TourCatalog;
+import vn.edu.lucngan.service.TourLockService;
 
 @Controller
 public class BookingController {
-    private static final Logger LOGGER = LoggerFactory.getLogger(BookingController.class);
     private static final String ROOT = "/dang-ky-tham-quan";
     private final BookingService bookings;
+    private final ObjectProvider<CustomerAccountService> customers;
+    private final ObjectProvider<TourLockService> locksProvider;
+    private final ObjectProvider<TourCatalog> toursProvider;
+    private final ObjectProvider<SeasonVisitService> seasonsProvider;
 
-    public BookingController(BookingService bookings) {
+    public BookingController(BookingService bookings,
+                             ObjectProvider<CustomerAccountService> customers,
+                             ObjectProvider<TourLockService> locksProvider,
+                             ObjectProvider<TourCatalog> toursProvider) {
+        this(bookings, customers, locksProvider, toursProvider, null);
+    }
+
+    @Autowired
+    public BookingController(BookingService bookings,
+                             ObjectProvider<CustomerAccountService> customers,
+                             ObjectProvider<TourLockService> locksProvider,
+                             ObjectProvider<TourCatalog> toursProvider,
+                             ObjectProvider<SeasonVisitService> seasonsProvider) {
         this.bookings = bookings;
+        this.customers = customers;
+        this.locksProvider = locksProvider;
+        this.toursProvider = toursProvider;
+        this.seasonsProvider = seasonsProvider;
     }
 
     @GetMapping(ROOT)
     public String form(@RequestParam(name = "tour", defaultValue = "") String tour,
                        @RequestParam(name = "diaDiem", defaultValue = "") String place,
                        @RequestParam(name = "ngay", defaultValue = "") String date,
-                       @RequestParam(name = "soNguoi", defaultValue = "") String group, Model model) {
+                       @RequestParam(name = "soNguoi", defaultValue = "") String group,
+                       @RequestParam(name = "ca", defaultValue = "") String slot,
+                       Principal principal,
+                       Model model) {
         if ((!tour.isEmpty() && !place.isEmpty()) || !validSlug(tour) || !validSlug(place)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         var selected = !tour.isEmpty() ? "tour:" + tour : !place.isEmpty() ? "dia-diem:" + place : "";
         var choices = bookings.choices();
-        var request = new BookingForm(selected, "", "", "",
-                date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ? date : "",
-                prefillGroup(group, choices.suggestedGroup(selected)), "", UUID.randomUUID().toString());
+        SessionSlot chosenSlot = slot.isBlank() ? SessionSlot.MORNING : SessionSlot.fromValue(slot);
+        String fullName = "";
+        String phone = "";
+        String email = "";
+        String defaultNote = "";
+        boolean prefilledFromAccount = false;
+
+        var customerService = customers == null ? null : customers.getIfAvailable();
+        if (principal != null && customerService != null) {
+            var profile = customerService.findProfile(principal.getName()).orElse(null);
+            if (profile != null) {
+                fullName = profile.name();
+                phone = profile.phone();
+                email = profile.email();
+                if (slot.isBlank() && profile.preferredSlot() != null) {
+                    chosenSlot = profile.preferredSlot();
+                }
+                if (profile.defaultNote() != null && !profile.defaultNote().isBlank()) {
+                    defaultNote = profile.defaultNote();
+                }
+                prefilledFromAccount = true;
+            }
+        }
+        var request = new BookingForm(selected, fullName, phone, email,
+                date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ? date : bookings.today().toString(),
+                prefillGroup(group, choices.suggestedGroup(selected)), defaultNote, UUID.randomUUID().toString(),
+                chosenSlot.name());
         model.addAttribute("form", request);
-        return render(model, request, choices, bookings.available());
+        model.addAttribute("prefilledFromAccount", prefilledFromAccount);
+        return render(model, request, choices);
     }
 
     @PostMapping(ROOT)
     public String submit(@Valid @ModelAttribute("form") BookingForm form, BindingResult errors,
-                         Model model, RedirectAttributes redirect) {
-        if (!bookings.available()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-        }
+                         Principal principal, Model model, RedirectAttributes redirect) {
         if (!errors.hasErrors()) {
             try {
-                String reference = bookings.submit(form);
+                var customerService = customers == null ? null : customers.getIfAvailable();
+                Long customerUserId = (principal != null && customerService != null)
+                        ? customerService.resolveActiveUserId(principal.getName()).orElse(null)
+                        : null;
+                String reference = bookings.submit(form, customerUserId);
                 redirect.addAttribute("ma", reference);
                 return "redirect:" + ROOT + "/da-gui";
             } catch (BookingService.InvalidBooking exception) {
                 errors.rejectValue(exception.field(), "booking.invalid", exception.getMessage());
-            } catch (DataAccessException exception) {
-                LOGGER.warn("Could not register a visit: {}", exception.getClass().getSimpleName());
-                errors.reject("booking.store", "Chưa gửi được yêu cầu. Hãy thử lại trên biểu mẫu này.");
             }
         }
-        return render(model, form, bookings.choices(), true);
+        model.addAttribute("prefilledFromAccount", principal != null);
+        return render(model, form, bookings.choices());
     }
 
     @GetMapping(ROOT + "/da-gui")
@@ -73,14 +125,53 @@ public class BookingController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("reference", reference);
+        model.addAttribute("receipt", bookings.receipt(reference).orElse(null));
         return "bookings/receipt";
     }
 
-    private String render(Model model, BookingForm form, Booking.Choices choices, boolean available) {
+    @GetMapping(ROOT + "/tra-cuu")
+    public String lookup(@RequestParam(name = "ma", defaultValue = "") String reference,
+                         @RequestParam(name = "sdt", defaultValue = "") String phone,
+                         Model model) {
+        model.addAttribute("reference", reference.strip());
+        model.addAttribute("phone", phone.strip());
+        if (!reference.isBlank() || !phone.isBlank()) {
+            try {
+                var result = bookings.lookupPublic(reference, phone);
+                model.addAttribute("searched", true);
+                model.addAttribute("result", result.orElse(null));
+            } catch (BookingService.InvalidBooking invalid) {
+                model.addAttribute("searched", true);
+                model.addAttribute("lookupError", invalid.getMessage());
+            }
+        } else {
+            model.addAttribute("searched", false);
+        }
+        return "bookings/lookup";
+    }
+
+    private String render(Model model, BookingForm form, Booking.Choices choices) {
+        var selected = bookings.selection(form.target());
+        var locks = locksProvider == null ? null : locksProvider.getIfAvailable();
+        var globalLock = locks != null ? locks.globalLock() : TourLockState.GlobalLock.unlocked();
+        TourLockState.LockDecision selectedLock = TourLockState.LockDecision.open();
+        var tourCatalog = toursProvider == null ? null : toursProvider.getIfAvailable();
+        var seasonService = seasonsProvider == null ? null : seasonsProvider.getIfAvailable();
+        if (locks != null && tourCatalog != null && form.target() != null && form.target().startsWith("tour:")) {
+            String slug = form.target().substring("tour:".length()).strip();
+            var tourOpt = tourCatalog.detail(slug);
+            if (tourOpt.isPresent()) {
+                selectedLock = locks.checkTourDisplayLock(tourOpt.get().tour().id());
+            }
+        }
         model.addAttribute("choices", choices);
-        model.addAttribute("ready", available);
         model.addAttribute("today", bookings.today());
+        model.addAttribute("slots", SessionSlot.values());
+        model.addAttribute("lycheeSchedule", seasonService != null ? seasonService.publishedSchedule().orElse(null) : null);
+        model.addAttribute("globalLock", globalLock);
+        model.addAttribute("selectedLock", selectedLock);
         model.addAttribute("unavailableTarget", !choices.contains(form.target()));
+        model.addAttribute("selectedSummary", selected == null ? null : selected.orElse(null));
         return "bookings/form";
     }
 
@@ -93,7 +184,7 @@ public class BookingController {
             return suggested;
         }
         try {
-            return Math.max(1, Integer.parseInt(value));
+            return Math.max(1, Math.min(50, Integer.parseInt(value)));
         } catch (NumberFormatException exception) {
             return suggested;
         }

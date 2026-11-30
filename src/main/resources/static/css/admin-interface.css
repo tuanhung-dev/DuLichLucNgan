@@ -35,12 +35,12 @@
 .season-admin :is([data-state="PUBLISHED"],[data-status="PUBLISHED"]) { color: #225232; background: #e0f0df; }
 .season-admin :is([data-state="ARCHIVED"],[data-status="ARCHIVED"]) { color: #524f4a; background: #efede7; }
 @media (max-width: 53.75rem) {
-    .admin-sidebar { max-height: none; overflow: visible; }
-    .admin-sidebar nav { width: 100%; max-height: 12rem; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .admin-sidebar nav a { min-height: 2.75rem; }
-    .admin-sidebar .admin-nav-group { display: block; grid-column: 1 / -1; }
+    .season-admin .admin-sidebar { display: block; max-height: none; overflow: visible; }
+    .season-admin .admin-sidebar nav { width: 100%; max-height: 14rem; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem; }
+    .season-admin .admin-sidebar nav a { min-height: 2.65rem; }
+    .season-admin .admin-sidebar .admin-nav-group { display: block; grid-column: 1 / -1; }
     .season-admin .admin-main table :is(td,th):first-child { position: sticky; left: 0; z-index: 1; min-width: 7rem; max-width: min(12rem,34vw); background: var(--surface); overflow-wrap: anywhere; }
-    .season-admin .admin-main table th:first-child { background: #e2eadf; }
+    .season-admin .admin-main table th:first-child { background: #ebf1e8; }
 }
 @media (max-width: 38rem) {
     .admin-form-columns,.admin-content-grid { grid-template-columns: minmax(0,1fr); }
@@ -55,11 +55,457 @@
 }
 .season-admin table tbody td { border-bottom: 1px solid #e2e9db; }
 .season-admin table :is(.workspace-badge,.specialty-status,.destination-admin-status,.booking-admin-status) {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     min-width: max-content;
     font-size: .8rem;
 }
 .season-admin .admin-form :is(input,select,textarea):focus-visible {
     outline: 2px solid #39674a;
     outline-offset: 2px;
+}
+
+/* Làm rõ bản nháp, bản đang công bố và liên kết nội dung trong các màn hình quản trị. */
+.admin-state-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .85rem;
+    margin-bottom: 1rem;
+    padding: .65rem .9rem;
+    border: 1px solid #d2dccb;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: .88rem;
+}
+.admin-publication-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem 1.1rem;
+    margin-bottom: 1.15rem;
+    padding: .85rem 1.05rem;
+    border: 1px solid #d2dccb;
+    border-inline-start: 4px solid var(--leaf);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+.admin-publication-banner[data-state="DRAFT"] {
+    border-inline-start-color: #9a681e;
+    background: #fffaf0;
+}
+.admin-publication-banner[data-state="ARCHIVED"] {
+    border-inline-start-color: #6b6760;
+    background: #f5f3ee;
+}
+.admin-publication-banner p {
+    margin: 0;
+    flex: 1 1 20rem;
+    color: var(--ink);
+    font-size: .92rem;
+}
+.admin-pending-badge {
+    display: inline-block;
+    margin-top: .25rem;
+    padding: .15rem .5rem;
+    border: 1px solid #d7a64d;
+    border-radius: 100vmax;
+    background: #fff4d8;
+    color: #6b4715;
+    font-size: .78rem;
+    font-weight: 700;
+}
+.admin-compare-box {
+    padding: .9rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #d5ddd0;
+    border-radius: var(--radius-sm);
+    background: #fafbf8;
+}
+.admin-compare-box h3,
+.admin-compare-box h2 {
+    margin: .45rem 0 .35rem;
+    font-size: 1.05rem;
+}
+.admin-related-links {
+    margin-top: 1rem;
+    padding-top: .9rem;
+    border-top: 1px solid var(--line);
+}
+.admin-related-links h3 {
+    margin: 0 0 .5rem;
+    font-size: .98rem;
+    color: var(--leaf);
+}
+.admin-related-links ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: .35rem;
+    font-size: .9rem;
+}
+.admin-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .75rem;
+}
+.admin-inline-btn {
+    padding: .22rem .58rem;
+    border: 1px solid #bfd0b9;
+    border-radius: .28rem;
+    background: var(--surface);
+    color: var(--leaf);
+    font: 600 .82rem/1.3 var(--body-font);
+    cursor: pointer;
+}
+.admin-inline-btn:hover,
+.admin-inline-btn:focus-visible {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: #fff;
+}
+.admin-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1.1rem;
+}
+.admin-header-logout {
+    margin: 0;
+    display: inline-flex;
+}
+.admin-header-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .32rem .75rem;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: var(--radius-sm, 6px);
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.admin-header-logout-btn:hover {
+    background: rgba(214, 51, 68, .3);
+    border-color: rgba(255, 120, 120, .6);
+    color: #fff;
+}
+.admin-role-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .22rem .7rem;
+    border-radius: 100vmax;
+    font-size: .78rem;
+    font-weight: 700;
+    background: #27533b;
+    color: #fff6dc;
+    border: 1px solid #3c7456;
+}
+.admin-role-pill[data-role="OPERATOR"] {
+    background: #f5ebd2;
+    color: #2c2415;
+    border-color: #d6c090;
+}
+.admin-staff-box {
+    padding: .4rem .6rem .75rem;
+    margin-bottom: .45rem;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: .1rem;
+}
+.admin-staff-box strong {
+    color: var(--leaf);
+    font-size: .85rem;
+}
+.admin-staff-box small {
+    color: var(--muted);
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+}
+.admin-nav-count {
+    margin-left: auto;
+    padding: .08rem .46rem;
+    border-radius: 100vmax;
+    background: #d7e5d2;
+    color: #193524;
+    font-size: .74rem;
+    font-weight: 700;
+}
+.admin-nav-count-warn {
+    background: #f6e1bf;
+    color: #6b4209;
+}
+.departure-progress {
+    width: 100%;
+    max-width: 12.5rem;
+    height: .62rem;
+    border-radius: 100vmax;
+    background: #e5eae2;
+    overflow: hidden;
+    margin-top: .32rem;
+}
+.departure-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: 100vmax;
+    background: linear-gradient(90deg, #1f5a38 0%, #318253 100%);
+    transition: width 260ms ease;
+}
+.departure-progress[data-tier="under"] > span { background: linear-gradient(90deg, #a42b36 0%, #cc4c58 100%); }
+.departure-progress[data-tier="mid"] > span { background: linear-gradient(90deg, #b88732 0%, #dba84c 100%); }
+.departure-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    max-width: 12.5rem;
+}
+.departure-pct-pill {
+    padding: .08rem .44rem;
+    border-radius: 100vmax;
+    background: #edf3ea;
+    color: #1f442e;
+    font-size: .74rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+.guide-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+}
+.guide-avatar-chip {
+    display: inline-grid;
+    place-items: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    border-radius: 50%;
+    background: #1c3f2b;
+    color: #ffe8b5;
+    font-size: .82rem;
+    font-weight: 750;
+    flex-shrink: 0;
+}
+.guide-unassigned {
+    display: inline-flex;
+    padding: .18rem .58rem;
+    border-radius: 100vmax;
+    background: #f4f1ea;
+    color: #6c665d;
+    font-weight: 600;
+}
+.workspace-badge[data-status="FORMING"] { background: #fff1d1; color: #6b4715; }
+.workspace-badge[data-status="IN_PROGRESS"] { background: #ddebf7; color: #19456b; }
+.workspace-badge[data-status="AUDITED"] { background: #1e462a; color: #fff; }
+
+/* ==========================================================================
+   Phần C — Modern Botanical SaaS Admin Workspace Shell
+   ========================================================================== */
+.season-admin {
+    background: #f2f5f0;
+    --radius-sm: .55rem;
+    --radius-md: .95rem;
+    --radius-lg: 1.25rem;
+}
+.season-admin-header {
+    background: linear-gradient(90deg, #122b1e 0%, #1a3b29 100%);
+    border-bottom: 1px solid rgba(230, 194, 122, .24);
+    box-shadow: 0 4px 16px rgba(14, 30, 20, .14);
+}
+.admin-lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .3rem .78rem;
+    border-radius: 100vmax;
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: rgba(54, 179, 108, .18);
+    border: 1px solid rgba(124, 224, 162, .38);
+    color: #dcfce7;
+    white-space: nowrap;
+}
+.admin-lock-pill[data-locked="true"] {
+    background: rgba(196, 52, 66, .28);
+    border-color: rgba(255, 168, 176, .55);
+    color: #ffe4e6;
+}
+.admin-lock-dot {
+    width: .52rem;
+    height: .52rem;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, .25);
+}
+.admin-lock-pill[data-locked="true"] .admin-lock-dot {
+    background: #fb7185;
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, .28);
+}
+
+/* Deep Pine Botanical SaaS Sidebar */
+.season-admin .admin-sidebar {
+    padding: 1rem .85rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(175deg, #163223 0%, #102419 100%);
+    border: 1px solid rgba(230, 194, 122, .18);
+    box-shadow: 0 12px 30px rgba(16, 36, 25, .14);
+    color: #eef4ec;
+}
+.season-admin .admin-staff-box {
+    padding: .55rem .7rem .85rem;
+    margin-bottom: .6rem;
+    border-bottom: 1px solid rgba(220, 234, 220, .14);
+}
+.season-admin .admin-staff-box strong {
+    color: #f4d38e;
+    font-size: .86rem;
+}
+.season-admin .admin-staff-box small {
+    color: #b4c8ba;
+}
+.season-admin .admin-nav-group {
+    color: #93b39d;
+    font-size: .72rem;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    margin-top: .75rem;
+    padding-inline: .55rem;
+}
+.season-admin .admin-sidebar nav a {
+    color: #dce8de;
+    border-radius: var(--radius-sm);
+    padding: .52rem .68rem;
+    border-left: 3px solid transparent;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.season-admin .admin-sidebar nav a i {
+    color: #9dc2a8;
+    width: 1.15rem;
+    text-align: center;
+}
+.season-admin .admin-sidebar nav a:hover {
+    background: rgba(255, 250, 240, .09);
+    color: #fff;
+}
+.season-admin .admin-sidebar nav a[aria-current="page"] {
+    background: rgba(230, 194, 122, .16);
+    border-left-color: #e6c27a;
+    box-shadow: none;
+    color: #fffaf0;
+    font-weight: 700;
+}
+.season-admin .admin-sidebar nav a[aria-current="page"] i {
+    color: #f4d38e;
+}
+.season-admin .admin-sidebar form {
+    margin-top: .45rem;
+    padding-top: .7rem;
+    border-top: 1px solid rgba(220, 234, 220, .16);
+}
+.season-admin .admin-sidebar form button {
+    background: rgba(255, 250, 240, .1);
+    color: #fffaf0;
+    border: 1px solid rgba(255, 250, 240, .22);
+    border-radius: var(--radius-sm);
+}
+.season-admin .admin-sidebar form button:hover {
+    background: rgba(207, 70, 83, .3);
+    border-color: rgba(255, 168, 176, .55);
+    color: #fff;
+}
+.season-admin .admin-nav-count {
+    background: rgba(154, 212, 170, .24);
+    color: #e2f8e8;
+}
+.season-admin .admin-nav-count-warn {
+    background: rgba(230, 180, 80, .3);
+    color: #ffefc8;
+}
+
+/* Elevated SaaS Cards, Lock Strip & Signal Dot Pills */
+.season-admin .admin-card {
+    background: #ffffff;
+    border: 1px solid #d5ded1;
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 16px rgba(21, 46, 33, .05);
+}
+.admin-lock-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: 1.2rem;
+}
+.admin-lock-strip-item {
+    display: grid;
+    gap: .25rem;
+    padding: .85rem 1rem;
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    border: 1px solid #d5ded1;
+    border-top: 3px solid #1f442e;
+    box-shadow: 0 3px 10px rgba(21, 46, 33, .04);
+}
+.admin-lock-strip-label {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #5b6d60;
+}
+.admin-lock-strip-item strong {
+    font-size: .95rem;
+    color: #1a3326;
+}
+.workspace-metric-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    font-size: .9rem;
+}
+.workspace-metric-head i {
+    font-size: 1rem;
+    opacity: .85;
+    color: var(--leaf);
+}
+.workspace-metric-focus .workspace-metric-head i {
+    color: #f4d38e;
+}
+.season-admin .workspace-badge::before {
+    content: "";
+    display: inline-block;
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: .38rem;
+}
+.season-admin table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #ebf1e8;
+    border-bottom: 1px solid #cdd8c8;
+}
+@media (max-width: 64rem) {
+    .admin-lock-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 38rem) {
+    .admin-lock-strip {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    .season-admin-header, .admin-sidebar, .admin-print-hide { display: none !important; }
+    .admin-shell { display: block; width: 100%; padding: 0; }
+    .admin-card { border: 0; padding: 0; box-shadow: none; }
 }

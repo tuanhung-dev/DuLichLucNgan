@@ -12,8 +12,8 @@ final class DestinationTopicDemo {
                     "Chuyên đề 01 · Hồ nước & Rừng thông",
                     "Hồ Khuôn Thần & Hồ Cấm Sơn: Hai mặt nước xanh giữa vùng đồi",
                     "So sánh trọn vẹn hai hồ sinh thái tiêu biểu của Lục Ngạn — từ không gian rừng thông, 5 đảo nổi dễ đi ở Khuôn Thần đến mặt hồ 2.600 ha kỳ vĩ vùng núi Kẹm Cấm Sơn.",
-                    "doi-ho.webp",
-                    "Mặt hồ xanh biếc và triền đồi thông yên bình tại Lục Ngạn",
+                    "ho-cam-son.webp",
+                    "Toàn cảnh bình minh trên quần đảo xanh hồ Cấm Sơn tại Lục Ngạn",
                     "Hồ Khuôn Thần: Rộng ~240 ha · 5 đảo thông · Cách Chũ ~11 km (xã Kiên Lao)\n"
                             + "Hồ Cấm Sơn: Rộng >2.600 ha · Hàng chục đảo & núi Kẹm · Cách Chũ ~30 km\n"
                             + "Khung giờ đẹp: 06:00 – 09:00 sáng & 15:30 – 17:30 chiều\n"
@@ -41,8 +41,8 @@ final class DestinationTopicDemo {
                     "Chuyên đề 02 · Vườn cây & Sinh thái nông nghiệp",
                     "Từ vườn vải Hồng Giang – Bầu Tiên đến thung lũng cam bưởi Tân Mộc",
                     "Bản đồ các vùng vườn cây ăn quả mở đón khách theo mùa: sắc đỏ vải thiều tháng 5–7, không gian hồ – vườn bốn mùa ở Bầu Tiên và sắc vàng cam bưởi thu đông.",
-                    "vuon-vai.webp",
-                    "Những chùm vải chín đỏ trên triền đồi vườn cây ăn quả Lục Ngạn",
+                    "bau-tien-glamping.webp",
+                    "Không gian hồ sinh thái Bầu Tiên giữa vùng cây ăn quả xã Quý Sơn",
                     "Mùa vải chín: Tháng 5 – Tháng 7 tại Hồng Giang, Quý Sơn, Giáp Sơn, Phượng Sơn\n"
                             + "Mùa cam bưởi: Tháng 9 – Tháng 1 tại Tân Mộc, Quý Sơn, Trù Hựu, Thanh Hải\n"
                             + "Mô hình kết hợp: Điểm sinh thái Bầu Tiên (thôn Đồng Giao, xã Quý Sơn)\n"
@@ -98,8 +98,8 @@ final class DestinationTopicDemo {
                     "Chuyên đề 04 · Di tích lịch sử & Tâm linh",
                     "Hành trình di tích Lục Ngạn: Đền Hả linh thiêng & Chùa Am Vãi trên mây",
                     "Tìm hiểu dấu ấn phòng tuyến chống Tống thế kỷ XI tại Đền Hả Hồng Giang và nét cổ kính thời Lý – Trần cùng phiên chợ Âm Dương kỳ bí trên đỉnh núi Am Vãi.",
-                    "gioi-thieu-luc-ngan.webp",
-                    "Cảnh quan vùng đồi cây xanh quanh các điểm di tích lịch sử Lục Ngạn",
+                    "den-ha.webp",
+                    "Kiến trúc mái ngói cổ kính và sân Đền Từ Hả tại xã Hồng Giang, Lục Ngạn",
                     "Đền Hả (Hồng Giang): Di tích Quốc gia · Thờ danh tướng Vũ Thành & Thân Cảnh Phúc\n"
                             + "Lễ hội Đền Hả: Tổ chức vào mùng 8 tháng Giêng âm lịch hằng năm\n"
                             + "Chùa Am Vãi (Nam Dương): Xây từ thời Lý – Trần trên đỉnh núi thuộc dãy Huyền Đinh\n"
@@ -127,8 +127,8 @@ final class DestinationTopicDemo {
                     "Chuyên đề 05 · Văn hóa dân tộc & Chợ phiên",
                     "Chợ phiên Tân Sơn, hát Sloong hao & bản làng đồng bào vùng cao",
                     "Hành trình ngược lên vùng núi phía Bắc Lục Ngạn để hòa mình vào phiên chợ sáng Tày – Nùng, nghe dân ca giao duyên mùa xuân và nếp sống ven lòng hồ Cấm Sơn.",
-                    "thu-hoach-vai.webp",
-                    "Nhịp sống lao động và sắc màu bản địa tại vùng Lục Ngạn",
+                    "cho-phien-tan-son.webp",
+                    "Hội hát đối đáp dân ca Sloong hao tại chợ xuân vùng cao Tân Sơn",
                     "Không gian văn hóa: Xã Tân Sơn, Sơn Hải, Cấm Sơn, Hộ Đáp, Kiên Thành\n"
                             + "Mùa hội đặc sắc: Tháng Giêng – Tháng 3 (Hội hát Sloong hao, hát Sli, Soọng Cô)\n"
                             + "Giờ họp chợ phiên: Rất sớm từ 06:00 – 10:30 sáng tại Tân Sơn\n"
@@ -155,8 +155,8 @@ final class DestinationTopicDemo {
                     "Chuyên đề 06 · Cung đường, bản đồ & Lưu ý di chuyển",
                     "Cách ghép cụm điểm đến Lục Ngạn, xem tọa độ & kinh nghiệm di chuyển",
                     "Hướng dẫn chi tiết ba cụm tuyến không chạy vòng vèo từ thị trấn Chũ, cách tra địa chỉ hành chính hiện hành, đỗ xe và chuẩn bị trang phục cho từng địa hình.",
-                    "cam.webp",
-                    "Sản vật vùng đồi dọc các cung đường trải nghiệm quanh Lục Ngạn",
+                    "ho-khuon-than-ben-thuyen.webp",
+                    "Bến thuyền gỗ ven hồ Khuôn Thần giữa vùng đồi xanh Lục Ngạn",
                     "Cụm Tây & Trung tâm (3–11 km): Vườn vải Hồng Giang ↔ Đền Hả ↔ Hồ Khuôn Thần\n"
                             + "Cụm Nam cầu Chũ (3–10 km): Làng nghề mì Chũ Thủ Dương ↔ Núi Chùa Am Vãi\n"
                             + "Cụm Đông Bắc vùng cao (30–35 km): Hồ Cấm Sơn ↔ Chợ phiên Tân Sơn\n"

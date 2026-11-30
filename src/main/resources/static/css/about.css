@@ -60,6 +60,61 @@
 .about-story + .about-story { margin-top: clamp(2rem, 4.8vw, 4.2rem); padding-top: clamp(1.6rem, 4vw, 3.4rem); border-top: 1px solid var(--line); }
 .about-story:nth-child(even) .about-story-photo { order: 2; }
 .about-story-photo { margin: 0; min-width: 0; }
+.about-story-photo-link {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: .25rem;
+}
+.about-story-photo-link:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.about-photo-enlarge {
+    position: absolute;
+    right: .65rem;
+    bottom: .65rem;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    background: rgba(255, 254, 251, .9);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--ease), background-color var(--ease), color var(--ease);
+}
+.about-story-photo-link:hover .about-photo-enlarge {
+    transform: scale(1.06);
+    background: var(--red);
+    color: #fff;
+}
+.about-story-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .55rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+.about-story-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.5rem;
+    padding: .28rem .78rem;
+    border: 1px solid #c7d4c2;
+    border-radius: 100vmax;
+    background: var(--leaf-soft);
+    color: var(--about-forest);
+    font-size: .86rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+}
+.about-story-chip:hover,
+.about-story-chip:focus-visible {
+    background: var(--about-forest);
+    border-color: var(--about-forest);
+    color: #fff;
+}
 .about-story-photo img {
     width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover;
     border-radius: var(--radius-md); background: #e3ebdf; box-shadow: var(--shadow-md);

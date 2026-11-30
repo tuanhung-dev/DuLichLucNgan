@@ -7,6 +7,16 @@
         <h1 th:text="${record == null ? 'Thêm đặc sản' : 'Chỉnh sửa đặc sản'}">Chỉnh sửa đặc sản</h1>
         <a class="text-link" th:href="${record == null} ? @{/admin/dac-san} : @{/admin/dac-san/{id}(id=${record.id})}">Quay lại</a>
     </div>
+    <div class="admin-publication-banner" th:attr="data-state=${record == null ? 'DRAFT' : record.status.name()}">
+        <span class="specialty-status" th:attr="data-state=${record == null ? 'DRAFT' : record.status.name()}"
+              th:text="${record == null ? 'Bản nháp mới' : record.statusLabel()}">Bản nháp</span>
+        <p th:if="${record == null}">Đặc sản mới tạo sẽ lưu ở trạng thái <strong>Bản nháp</strong> (ẩn với khách) cho đến khi bạn chọn <strong>Công bố</strong> ở màn hình chi tiết.</p>
+        <p th:if="${record != null && record.status.name() == 'PUBLISHED'}">Sản vật này đang <strong>công bố</strong> tại <code th:text="${'/dac-san/' + record.item.slug}"></code>. Thay đổi sau khi lưu sẽ cập nhật trực tiếp bản công khai; muốn tạm ẩn hãy chuyển về Bản nháp ở màn hình chi tiết.</p>
+        <p th:if="${record != null && record.status.name() == 'DRAFT'}">Sản vật này đang ở trạng thái <strong>Bản nháp</strong> (ẩn khỏi trang khách). Sau khi lưu thay đổi, quay lại màn hình chi tiết để bấm <strong>Công bố</strong>.</p>
+        <p th:if="${record != null && record.status.name() == 'ARCHIVED'}">Sản vật này đang <strong>lưu trữ</strong> (ẩn khỏi trang khách). Hãy khôi phục về Bản nháp rồi Công bố khi sẵn sàng hiển thị lại.</p>
+        <a class="text-link" th:if="${record != null && record.status.name() == 'PUBLISHED'}"
+           th:href="@{/dac-san/{slug}(slug=${record.item.slug})}">Mở trang công khai ↗</a>
+    </div>
     <p class="admin-alert" th:unless="${richProfileAvailable}">
         Để lưu các trường hồ sơ chuyên sâu (câu chuyện, mùa vụ, quy trình, nhóm mới), hãy chạy thêm script
         <code>database/17_rich_specialties.sql</code> trên SQL Server.

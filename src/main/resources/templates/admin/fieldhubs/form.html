@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell(${record == null ? 'Thêm HTX & Vùng nguyên liệu' : 'Sửa HTX & Vùng nguyên liệu'}, 'field-hubs', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <div>
+            <h1 th:text="${record == null ? 'Thêm HTX & Vùng nguyên liệu' : record.hub.name}">Chỉnh sửa HTX</h1>
+            <p class="admin-hint" th:if="${record != null}">
+                Đường dẫn: <code th:text="${record.hub.slug}">htx-mi-chu</code>
+                · Cập nhật lúc <span th:text="${record.updatedLabel()}"></span>
+            </p>
+        </div>
+        <a class="text-link" th:href="@{/admin/htx}">← Về danh sách HTX</a>
+    </header>
+
+    <div class="admin-publication-banner"
+         th:attr="data-state=${record == null ? 'DRAFT' : record.status.name()}">
+        <span class="workspace-badge" th:attr="data-status=${record == null ? 'DRAFT' : record.status.name()}"
+              th:text="${record == null ? 'Bản nháp mới' : record.statusLabel()}">Bản nháp</span>
+        <p th:if="${record == null}">Hồ sơ mới mặc định ở trạng thái <strong>Bản nháp</strong> (ẩn với khách) để bạn kiểm tra đầy đủ liên kết và nguồn trước khi công bố.</p>
+        <p th:if="${record != null && record.published()}">Hồ sơ này đang <strong>công bố đồng bộ</strong> trên trang Đặc sản và trang Địa điểm theo danh sách slug liên kết bên dưới.</p>
+        <p th:if="${record != null && !record.published()}">Hồ sơ này đang ở trạng thái <strong>Bản nháp</strong> và tạm ẩn khỏi cả trang Đặc sản lẫn trang Địa điểm.</p>
+    </div>
+
+    <div class="admin-content-grid">
+        <form class="admin-card admin-form" method="post" th:object="${form}"
+              th:action="${record == null} ? @{/admin/htx/moi} : @{/admin/htx/{id}(id=${record.id})}">
+            <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+
+            <h2>Thông tin hồ sơ HTX / Vùng nguyên liệu</h2>
+            <label>Tên hợp tác xã / vùng nguyên liệu
+                <input th:field="*{name}" maxlength="200" required>
+                <span class="workspace-field-error" th:errors="*{name}"></span>
+            </label>
+            <div class="admin-form-columns">
+                <label>Đường dẫn (slug)
+                    <input th:field="*{slug}" maxlength="100" th:readonly="${record != null}"
+                           placeholder="Để trống để tạo tự động từ tên">
+                    <span class="workspace-field-error" th:errors="*{slug}"></span>
+                </label>
+                <label>Nhãn vai trò
+                    <input th:field="*{roleBadge}" maxlength="100" required placeholder="Ví dụ: HTX Làng nghề & OCOP">
+                    <span class="workspace-field-error" th:errors="*{roleBadge}"></span>
+                </label>
+            </div>
+            <label>Địa chỉ thôn / xã
+                <input th:field="*{location}" maxlength="220" required placeholder="Ví dụ: Thôn Trại Lâm, xã Nam Dương">
+                <span class="workspace-field-error" th:errors="*{location}"></span>
+            </label>
+            <label>Đặc điểm sản xuất / cảnh quan nổi bật
+                <textarea th:field="*{highlight}" rows="3" maxlength="1000" required></textarea>
+                <span class="workspace-field-error" th:errors="*{highlight}"></span>
+            </label>
+            <label>Hướng dẫn thực địa &amp; cách chọn mua cho khách
+                <textarea th:field="*{visitorGuide}" rows="3" maxlength="1000" required></textarea>
+                <span class="workspace-field-error" th:errors="*{visitorGuide}"></span>
+            </label>
+
+            <h2>Liên kết chéo &amp; Nguồn tư liệu</h2>
+            <div class="admin-form-columns">
+                <label>Slug địa điểm liên kết (cách nhau bằng dấu phẩy)
+                    <input th:field="*{destinationSlugs}" maxlength="300" placeholder="Ví dụ: lang-nghe-mi-chu, chua-am-vai">
+                    <small th:unless="${destinationSuggestions.isEmpty()}">
+                        Gợi ý: <span th:each="d, st : ${destinationSuggestions}" th:text="${d.slug + (st.last ? '' : ', ')}"></span>
+                    </small>
+                    <span class="workspace-field-error" th:errors="*{destinationSlugs}"></span>
+                </label>
+                <label>Slug đặc sản liên kết (cách nhau bằng dấu phẩy)
+                    <input th:field="*{specialtySlugs}" maxlength="300" placeholder="Ví dụ: mi-chu, vai-thieu">
+                    <small th:unless="${specialtySuggestions.isEmpty()}">
+                        Gợi ý: <span th:each="s, st : ${specialtySuggestions}" th:text="${s.slug + (st.last ? '' : ', ')}"></span>
+                    </small>
+                    <span class="workspace-field-error" th:errors="*{specialtySlugs}"></span>
+                </label>
+            </div>
+            <div class="admin-form-columns">
+                <label>Tên nguồn tư liệu đối chiếu
+                    <input th:field="*{sourceLabel}" maxlength="240" placeholder="Ví dụ: Báo Nhân Dân · Phóng sự làng nghề">
+                    <span class="workspace-field-error" th:errors="*{sourceLabel}"></span>
+                </label>
+                <label>URL nguồn tư liệu (HTTPS)
+                    <input type="url" th:field="*{sourceUrl}" maxlength="1500" placeholder="https://...">
+                    <span class="workspace-field-error" th:errors="*{sourceUrl}"></span>
+                </label>
+            </div>
+            <div class="admin-form-columns">
+                <label>Thứ tự hiển thị
+                    <input type="number" th:field="*{sortOrder}" min="0" max="10000" required>
+                    <span class="workspace-field-error" th:errors="*{sortOrder}"></span>
+                </label>
+                <label>Trạng thái công bố
+                    <select th:field="*{status}">
+                        <option th:each="item : ${statuses}" th:value="${item}"
+                                th:text="${item.name() == 'PUBLISHED' ? 'Đang công bố (hiển thị công khai)' : 'Bản nháp (ẩn khỏi trang khách)'}"></option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="admin-actions">
+                <button class="site-button site-button-primary" type="submit"
+                        th:text="${record == null ? 'Tạo hồ sơ HTX' : 'Lưu thay đổi'}">Lưu thay đổi</button>
+                <a class="site-button admin-secondary" th:href="@{/admin/htx}">Hủy</a>
+            </div>
+        </form>
+
+        <aside class="admin-card" th:if="${record != null}">
+            <div th:class="${record.published() ? 'admin-compare-box admin-public-version' : 'admin-compare-box admin-draft-version'}">
+                <span class="workspace-badge" th:attr="data-status=${record.status.name()}" th:text="${record.statusLabel()}">Đang công bố</span>
+                <h2 th:text="${record.published() ? 'Đang hiển thị công khai' : 'Đang giữ ở bản nháp'}">Trạng thái hiển thị</h2>
+                <p class="admin-hint" th:if="${record.published()}">
+                    Khách tham quan có thể đối chiếu hồ sơ này trên trang Đặc sản và trang Địa điểm tương ứng.
+                </p>
+                <p class="admin-hint" th:unless="${record.published()}">
+                    Hồ sơ đang tạm ẩn khỏi mọi trang công khai cho đến khi bạn bấm Công bố.
+                </p>
+                <form method="post" th:action="@{/admin/htx/{id}/trang-thai(id=${record.id})}">
+                    <input type="hidden" name="target" th:value="${record.published() ? 'DRAFT' : 'PUBLISHED'}">
+                    <button type="submit"
+                            th:class="${record.published() ? 'site-button admin-secondary' : 'site-button site-button-primary'}"
+                            th:text="${record.published() ? 'Ẩn về bản nháp' : 'Công bố ngay'}">Ẩn về bản nháp</button>
+                </form>
+            </div>
+
+            <div class="admin-related-links">
+                <h3>Nơi hiển thị trên website</h3>
+                <ul>
+                    <li><a class="text-link" th:href="@{/dac-san#vung-nguyen-lieu-htx}">Mục HTX tại trang Đặc sản ↗</a></li>
+                    <li><a class="text-link" th:href="@{/dia-diem#dau-moi-thuc-dia}">Mục Điểm dừng thực địa tại trang Địa điểm ↗</a></li>
+                    <li th:each="slug : ${record.hub.specialtySlugs}">
+                        <a class="text-link" th:href="@{/dac-san/{slug}#co-so-va-vung-nguyen-lieu(slug=${slug})}">
+                            Hồ sơ đặc sản: <code th:text="${slug}"></code> ↗
+                        </a>
+                    </li>
+                    <li th:each="slug : ${record.hub.destinationSlugs}">
+                        <a class="text-link" th:href="@{/dia-diem/{slug}#diem-dung-ve-tinh(slug=${slug})}">
+                            Hồ sơ địa điểm: <code th:text="${slug}"></code> ↗
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</section>
+</body>
+</html>

@@ -28,13 +28,13 @@
         </div>
         <div class="specialty-cover-photos">
             <figure class="cover-photo-main" data-cover-image>
-                <img src="/images/ro-vai.webp" th:src="@{/images/ro-vai.webp}" alt="Vải tươi trong rổ tre"
-                     width="1440" height="960" fetchpriority="high">
-                <figcaption>Ảnh minh họa</figcaption>
+                <img src="/images/ro-vai.webp" th:src="@{/images/ro-vai.webp}" alt="Chùm vải thiều chín đỏ căng mọng trên cành"
+                     width="1600" height="1200" fetchpriority="high">
+                <figcaption>Vải thiều chín đỏ · Wikimedia Commons (CC-BY-SA-3.0)</figcaption>
             </figure>
             <figure class="cover-photo-side">
-                <img src="/images/mi-gao.webp" th:src="@{/images/mi-gao.webp}" alt="Mì gạo khô trên mẹt tre"
-                     width="1440" height="960">
+                <img src="/images/mi-chu-bo.webp" th:src="@{/images/mi-chu-bo.webp}" alt="Những bó Mì gạo Chũ đóng gói chuẩn đặc sản làng nghề"
+                     width="1280" height="957" loading="lazy" decoding="async">
             </figure>
         </div>
     </section>
@@ -266,7 +266,7 @@
         </div>
         <div class="field-hub-grid">
             <article class="field-hub-card" th:each="hub : ${fieldHubs}"
-                     th:if="${hub.primarySpecialtySlug() != null}">
+                     th:if="${hub.primarySpecialtySlug() != null && publishedSpecialtySlugs.contains(hub.primarySpecialtySlug())}">
                 <div class="field-hub-head">
                     <span class="field-hub-badge" th:text="${hub.roleBadge}">HTX &amp; Vùng trồng</span>
                     <span class="field-hub-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${hub.location}">Nam Dương</span></span>

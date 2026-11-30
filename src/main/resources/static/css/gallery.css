@@ -44,10 +44,11 @@
 }
 .landing-lightbox::backdrop { background: rgb(12 24 15 / 87%); }
 .landing-lightbox .gallery-frame {
+    position: relative;
     display: grid;
     place-items: center;
     overflow: hidden;
-    height: min(67dvh, 44rem);
+    height: min(65dvh, 42rem);
     background: #112117;
 }
 .landing-lightbox img {
@@ -56,15 +57,68 @@
     height: 100%;
     max-height: 100%;
     object-fit: contain;
+    transition: opacity 160ms ease-out;
 }
-.landing-lightbox figcaption {
+.landing-lightbox[aria-busy="true"] .gallery-frame img {
+    opacity: .68;
+}
+.gallery-loading {
+    position: absolute;
+    left: 50%;
+    bottom: .85rem;
+    transform: translateX(-50%);
+    padding: .3rem .75rem;
+    border: 1px solid rgba(255, 250, 240, .25);
+    border-radius: 100vmax;
+    background: rgba(17, 33, 23, .9);
+    color: #fffaf0;
+    font-size: .82rem;
+    font-weight: 600;
+}
+.gallery-loading[hidden] { display: none; }
+.landing-lightbox .gallery-caption {
     max-width: 72ch;
     overflow-wrap: anywhere;
-    margin: .7rem auto 0;
+    margin: .75rem auto 0;
     text-align: center;
-    font-size: .94rem;
     color: #e0eadb;
 }
+.gallery-caption-title {
+    display: block;
+    margin-bottom: .25rem;
+    color: #fffaf0;
+    font-size: 1.02rem;
+    font-weight: 700;
+}
+.gallery-caption-title[hidden] { display: none; }
+.gallery-caption-text {
+    margin: 0;
+    font-size: .94rem;
+    line-height: 1.55;
+    color: #e0eadb;
+}
+.gallery-caption-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem .85rem;
+    margin: .45rem 0 0;
+    font-size: .84rem;
+    color: #bfd0ba;
+}
+.gallery-caption-meta[hidden] { display: none; }
+.gallery-caption-source {
+    color: #ffde91;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+.gallery-caption-source:hover,
+.gallery-caption-source:focus-visible {
+    color: #fff;
+}
+.gallery-caption-source[hidden] { display: none; }
 .landing-lightbox .gallery-close,
 .gallery-controls button {
     min-width: 2.75rem;
@@ -87,7 +141,7 @@
 }
 .landing-lightbox .gallery-close:hover,
 .gallery-controls button:hover:not([aria-disabled="true"]) { background: #2e5138; }
-.landing-lightbox :focus-visible { outline-color: #ffde91; }
+.landing-lightbox :focus-visible { outline: 3px solid #ffde91; outline-offset: 2px; }
 .gallery-controls {
     display: flex;
     justify-content: center;
@@ -108,5 +162,14 @@
     .landing-lightbox { width: calc(100% - .9rem); }
     .landing-lightbox figure { margin-top: 2.75rem; }
     .landing-lightbox .gallery-close { top: .42rem; right: .65rem; }
-    .landing-lightbox .gallery-frame { height: min(56dvh, 25rem); }
+    .landing-lightbox .gallery-frame { height: min(54dvh, 24rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .landing-gallery img,
+    .landing-lightbox img {
+        transition: none;
+    }
+    .landing-gallery-tile:hover img {
+        transform: none;
+    }
 }

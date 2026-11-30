@@ -61,7 +61,9 @@ public class EditorialAdminController {
                         @RequestParam(name = "status", required = false) PublicationStatus status,
                         @RequestParam(name = "page", defaultValue = "1") int page, Model model) {
         boolean ready = editor.available(module);
+        boolean databaseReady = editor.databaseReady(module);
         model.addAttribute("ready", ready);
+        model.addAttribute("databaseReady", databaseReady);
         if (ready) {
             String search = query.length() <= 120 ? query.strip() : query.substring(0, 120).strip();
             model.addAttribute("result", editor.manage(module, search, status, page));
@@ -74,11 +76,10 @@ public class EditorialAdminController {
     @GetMapping("/chuyen-de")
     public String topics(@ModelAttribute(binding = false, name = "editorial") Module module, Model model) {
         requireArticleModule(module);
-        boolean ready = articleTopics.databaseReady();
-        model.addAttribute("ready", ready);
-        if (ready) {
-            model.addAttribute("topics", articleTopics.allForAdmin());
-        }
+        boolean databaseReady = articleTopics.databaseReady();
+        model.addAttribute("ready", true);
+        model.addAttribute("databaseReady", databaseReady);
+        model.addAttribute("topics", articleTopics.allForAdmin());
         return "admin/editorial/topics";
     }
 

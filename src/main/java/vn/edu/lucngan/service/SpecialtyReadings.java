@@ -21,6 +21,12 @@ public final class SpecialtyReadings {
         public Source sourceFor(Chapter chapter) {
             return chapter.sourceIndex() == null ? null : sources.get(chapter.sourceIndex());
         }
+
+        public List<Source> extraSources(String originalSource) {
+            return sources.stream()
+                    .filter(source -> !source.url().equals(originalSource))
+                    .toList();
+        }
     }
 
     static List<Specialty> previewProducts() {

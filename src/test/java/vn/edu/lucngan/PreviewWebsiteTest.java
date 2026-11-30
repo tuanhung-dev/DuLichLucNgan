@@ -123,7 +123,7 @@ class PreviewWebsiteTest {
         mvc.perform(get("/thu-vien").param("chu-de", "phong-canh"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Mặt hồ giữa đồi")))
-                .andExpect(content().string(containsString("Ảnh minh họa của dự án")))
+                .andExpect(content().string(containsString("Nguyễn Thành Sơn · Cổng Thông tin Du lịch Bắc Ninh")))
                 .andExpect(content().string(containsString("data-gallery-dialog")))
                 .andExpect(content().string(not(containsString("Vườn vải vào mùa"))));
         mvc.perform(get("/thu-vien/anh/1")).andExpect(status().isNotFound());
@@ -249,7 +249,7 @@ class PreviewWebsiteTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("tour:mot-ngay-qua-ho-va-lang-nghe")))
                 .andExpect(content().string(containsString("2027-06-12")))
-                .andExpect(content().string(containsString("Chế độ xem trước")));
+                .andExpect(content().string(containsString("Đăng ký tham quan")));
         mvc.perform(get("/tour/mot-ngay-qua-ho-va-lang-nghe"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("/dang-ky-tham-quan?tour=mot-ngay-qua-ho-va-lang-nghe")));
@@ -308,7 +308,7 @@ class PreviewWebsiteTest {
         mvc.perform(get("/dia-diem/vuon-vai-luc-ngan"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-gallery-dialog")))
-                .andExpect(content().string(containsString("Thu hoạch vải ở nhà vườn")))
+                .andExpect(content().string(containsString("Mùa vải thiều Lục Ngạn · Ảnh: Nguyễn Hữu Thông (Du lịch Bắc Ninh)")))
                 .andExpect(content().string(containsString("Xem mùa vải chín")))
                 .andExpect(content().string(containsString("Vẻ đẹp cảnh quan")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
@@ -337,7 +337,16 @@ class PreviewWebsiteTest {
         mvc.perform(get("/dia-diem/den-ha-hong-giang"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Vũ Thành")))
+                .andExpect(content().string(containsString("154/QĐ")))
                 .andExpect(content().string(containsString("href=\"/dac-san/mi-chu\"")));
+        mvc.perform(get("/dia-diem/doi-cam-buoi-tan-moc"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Điểm du lịch sinh thái Hoa Quả Sơn")))
+                .andExpect(content().string(containsString("00144")));
+        mvc.perform(get("/dia-diem/ban-bac-hoa"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bản Bắc Hoa")))
+                .andExpect(content().string(containsString("nhà trình tường")));
     }
 
     @Test
@@ -551,6 +560,12 @@ class PreviewWebsiteTest {
         mvc.perform(get("/dac-san/mi-chu"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Nhìn phên phơi để hiểu nghề")));
+        mvc.perform(get("/dac-san/vai-thieu"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("OCOP 5 sao Quốc gia (Hồng Xuân)")));
+        mvc.perform(get("/dac-san/cam-luc-ngan"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chỉ dẫn địa lý Cam Lục Ngạn số 00144")));
         mvc.perform(get("/dac-san/mat-ong"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Nhìn gần một thùng ong")));
@@ -866,5 +881,159 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("id=\"co-so-va-vung-nguyen-lieu\"")))
                 .andExpect(content().string(containsString("Hợp tác xã Mì gạo Chũ Trại Lâm")))
                 .andExpect(content().string(containsString("specialty-price-note")));
+    }
+
+    @Test
+    void destinationFiltersVietnameseSearchPinCardSyncAndMapFallbackWorkTogether() throws Exception {
+        mvc.perform(get("/dia-diem"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-map-cards-scope")))
+                .andExpect(content().string(containsString("data-destination-slug=\"ho-khuon-than\"")))
+                .andExpect(content().string(containsString("data-map-card-select=\"ho-khuon-than\"")))
+                .andExpect(content().string(containsString("data-map-select=\"ho-khuon-than\"")))
+                .andExpect(content().string(containsString("aria-controls=\"explorer-map-preview\"")))
+                .andExpect(content().string(containsString("Xem hồ sơ chi tiết")));
+
+        mvc.perform(get("/dia-diem").param("nhom", "vuon-cay"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nhóm: Vườn cây")))
+                .andExpect(content().string(containsString("data-map-select=\"vuon-vai-luc-ngan\"")))
+                .andExpect(content().string(containsString("data-map-card-select=\"vuon-vai-luc-ngan\"")))
+                .andExpect(content().string(containsString("data-map-select=\"doi-cam-buoi-tan-moc\"")))
+                .andExpect(content().string(containsString("data-map-select=\"sinh-thai-bau-tien\"")))
+                .andExpect(content().string(not(containsString("data-map-select=\"ho-khuon-than\""))))
+                .andExpect(content().string(not(containsString("data-map-card-select=\"den-ha-hong-giang\""))));
+
+        for (String query : new String[] { "Hồ Khuôn Thần", "ho khuon than" }) {
+            mvc.perform(get("/dia-diem").param("q", query))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("1 địa điểm phù hợp")))
+                    .andExpect(content().string(containsString("data-map-select=\"ho-khuon-than\"")))
+                    .andExpect(content().string(containsString("data-map-card-select=\"ho-khuon-than\"")))
+                    .andExpect(content().string(containsString("\"slug\":\"ho-khuon-than\"")))
+                    .andExpect(content().string(not(containsString("\"slug\":\"ho-cam-son\""))));
+        }
+
+        for (String query : new String[] { "Đền Hả", "den ha" }) {
+            mvc.perform(get("/dia-diem").param("q", query))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("data-map-select=\"den-ha-hong-giang\"")))
+                    .andExpect(content().string(containsString("\"slug\":\"den-ha-hong-giang\"")))
+                    .andExpect(content().string(not(containsString("\"slug\":\"ho-khuon-than\""))));
+        }
+
+        mvc.perform(get("/js/destination-map.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-map-card-select")))
+                .andExpect(content().string(containsString("tileerror")))
+                .andExpect(content().string(containsString("ArrowRight")))
+                .andExpect(content().string(containsString("renderSvgFallback")));
+
+        mvc.perform(get("/css/destinations.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("grid-template-areas")))
+                .andExpect(content().string(containsString(".destination-card.is-selected")));
+    }
+
+    @Test
+    void aboutGuideAndGalleryCrossLinkByThemeWithAccessibleLightboxAndVariantSupport() throws Exception {
+        mvc.perform(get("/gioi-thieu"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
+                .andExpect(content().string(containsString("href=\"/dia-diem/lang-nghe-mi-chu\"")))
+                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
+                .andExpect(content().string(containsString("href=\"/thu-vien?chu-de=phong-canh\"")))
+                .andExpect(content().string(containsString("href=\"/thu-vien?chu-de=mua-vai\"")))
+                .andExpect(content().string(containsString("data-gallery-group=\"gioi-thieu\"")))
+                .andExpect(content().string(containsString("data-gallery-source-url=")))
+                .andExpect(content().string(containsString("data-gallery-dialog")))
+                .andExpect(content().string(containsString("src=\"/js/gallery.js\"")));
+
+        mvc.perform(get("/bai-viet/mot-buoi-theo-nhip-thu-hoach-vai"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"bo-anh-cung-chu-de\"")))
+                .andExpect(content().string(containsString("href=\"/thu-vien?chu-de=mua-vai\"")))
+                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
+                .andExpect(content().string(containsString("data-gallery-group=\"mua-vai\"")))
+                .andExpect(content().string(containsString("data-gallery-full-src=\"/images/")))
+                .andExpect(content().string(containsString("data-gallery-credit=\"Nguyễn Hữu Thông · Cổng Thông tin Du lịch Bắc Ninh\"")))
+                .andExpect(content().string(containsString("data-gallery-dialog")))
+                .andExpect(content().string(containsString("src=\"/js/gallery.js\"")));
+
+        mvc.perform(get("/thu-vien").param("chu-de", "mua-vai"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chủ đề: Mùa vải chín")))
+                .andExpect(content().string(containsString("data-gallery-group=\"mua-vai\"")))
+                .andExpect(content().string(not(containsString("data-gallery-group=\"phong-canh\""))))
+                .andExpect(content().string(containsString("data-gallery-title=\"Vườn vải vào mùa\"")))
+                .andExpect(content().string(containsString("data-gallery-credit=\"Nguyễn Hữu Thông · Cổng Thông tin Du lịch Bắc Ninh\"")))
+                .andExpect(content().string(containsString("Bài viết cùng chủ đề")))
+                .andExpect(content().string(containsString("href=\"/bai-viet/mot-buoi-theo-nhip-thu-hoach-vai\"")))
+                .andExpect(content().string(containsString("Địa điểm gắn với bộ ảnh này")))
+                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
+                .andExpect(content().string(containsString("href=\"/css/destinations.css\"")));
+
+        mvc.perform(get("/js/gallery.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("galleryFullSrc")))
+                .andExpect(content().string(containsString("data-gallery-source")))
+                .andExpect(content().string(containsString("ArrowLeft")))
+                .andExpect(content().string(containsString("Home")))
+                .andExpect(content().string(containsString("opener.focus")))
+                .andExpect(content().string(containsString("prefers-reduced-motion: reduce")));
+
+        mvc.perform(get("/css/gallery.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(".gallery-caption-meta")))
+                .andExpect(content().string(containsString("prefers-reduced-motion: reduce")));
+    }
+
+    @Test
+    void destinationToTourToPrefilledBookingAndAdminFieldHubsSecurityWork() throws Exception {
+        mvc.perform(get("/dia-diem/vuon-vai-luc-ngan"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/tour?diem=vuon-vai-luc-ngan\"")));
+
+        mvc.perform(get("/tour").param("diem", "vuon-vai-luc-ngan"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lịch trình qua Vườn vải Lục Ngạn")))
+                .andExpect(content().string(containsString("Điểm dừng: Vườn vải Lục Ngạn")))
+                .andExpect(content().string(containsString("href=\"/tour/mot-buoi-ghe-vuon-vai\"")));
+
+        mvc.perform(get("/dang-ky-tham-quan")
+                        .param("tour", "mot-ngay-qua-ho-va-lang-nghe")
+                        .param("ngay", "2027-06-12")
+                        .param("soNguoi", "4"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Tour đã chọn")))
+                .andExpect(content().string(containsString("Một ngày qua hồ và làng nghề")))
+                .andExpect(content().string(containsString("href=\"/tour/mot-ngay-qua-ho-va-lang-nghe\"")))
+                .andExpect(content().string(containsString("value=\"2027-06-12\"")))
+                .andExpect(content().string(containsString("value=\"4\"")));
+
+        mvc.perform(get("/lien-he"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/dang-ky-tham-quan\"")));
+
+        mvc.perform(get("/admin/htx"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", endsWith("/admin/login")));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void regularUserCannotOpenFieldHubsAdmin() throws Exception {
+        mvc.perform(get("/admin/htx")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminFieldHubsShowsSqlSetupInPreviewAndRequiresCsrfOnMutation() throws Exception {
+        mvc.perform(get("/admin/htx"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("30_field_hubs_and_cooperatives.sql")))
+                .andExpect(content().string(containsString("HTX &amp; Vùng nguyên liệu")));
+        mvc.perform(post("/admin/htx/1/trang-thai").param("target", "DRAFT"))
+                .andExpect(status().isForbidden());
     }
 }

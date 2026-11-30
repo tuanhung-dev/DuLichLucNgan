@@ -5,9 +5,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -26,7 +23,6 @@ import vn.edu.lucngan.service.BookingAdminService;
 @Controller
 @RequestMapping("/admin/dang-ky-tham-quan")
 public class BookingAdminController {
-    private static final Logger LOGGER = LoggerFactory.getLogger(BookingAdminController.class);
     private static final String ROOT = "redirect:/admin/dang-ky-tham-quan";
     private final BookingAdminService bookings;
 
@@ -42,18 +38,15 @@ public class BookingAdminController {
                        @RequestParam(name = "luuTru", defaultValue = "false") boolean archived,
                        @RequestParam(name = "trang", defaultValue = "1") int page,
                        Principal principal, Model model) {
-        boolean ready = bookings.available();
-        model.addAttribute("ready", ready);
-        if (!ready) {
-            return "admin/bookings/index";
-        }
-        bookings.requireActiveAdmin(principal.getName());
+        bookings.requireActiveStaff(principal.getName());
         query = query.strip();
         if (query.length() > 120 || from.length() > 10 || to.length() > 10) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         var chosen = Arrays.stream(BookingStatus.values()).filter(option -> option.name().equals(status))
                 .findFirst().orElse(null);
+        model.addAttribute("ready", true);
+        model.addAttribute("dbReady", bookings.available());
         model.addAttribute("query", query);
         model.addAttribute("statusOptions", BookingStatus.values());
         model.addAttribute("selectedStatus", chosen == null ? "" : chosen.name());
@@ -77,11 +70,10 @@ public class BookingAdminController {
 
     @GetMapping("/{id}")
     public String detail(@PathVariable("id") long id, Principal principal, Model model) {
-        requireReady();
-        bookings.requireActiveAdmin(principal.getName());
+        bookings.requireActiveStaff(principal.getName());
         var detail = bookings.detail(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("booking", detail.booking());
-        model.addAttribute("target", detail.target());
+        model.addAttribute("target", detail.targetPath());
         model.addAttribute("history", detail.history());
         model.addAttribute("actions", detail.actions());
         model.addAttribute("today", detail.today());
@@ -94,35 +86,26 @@ public class BookingAdminController {
                              @RequestParam("target") BookingStatus target,
                              @RequestParam(name = "note", defaultValue = "") String note,
                              Principal principal, RedirectAttributes flash) {
-        return update(id, flash, () -> bookings.transition(id, revision, target, principal.getName(), note),
-                "Đã cập nhật trạng thái yêu cầu.");
+        try {
+            bookings.transition(id, revision, target, note, principal.getName());
+            flash.addFlashAttribute("notice", "Đã cập nhật trạng thái đơn.");
+        } catch (OptimisticLockingFailureException | IllegalArgumentException | IllegalStateException exception) {
+            flash.addFlashAttribute("error", exception.getMessage());
+        }
+        return ROOT + "/" + id;
     }
 
     @PostMapping("/{id}/luu-tru")
     public String archive(@PathVariable("id") long id, @RequestParam("revision") int revision,
                           @RequestParam(name = "note", defaultValue = "") String note,
                           Principal principal, RedirectAttributes flash) {
-        return update(id, flash, () -> bookings.archive(id, revision, principal.getName(), note), "Đã lưu trữ yêu cầu.");
-    }
-
-    private String update(long id, RedirectAttributes flash, Runnable action, String success) {
-        requireReady();
         try {
-            action.run();
-            flash.addFlashAttribute("notice", success);
-        } catch (OptimisticLockingFailureException | IllegalArgumentException exception) {
+            bookings.archive(id, revision, note, principal.getName());
+            flash.addFlashAttribute("notice", "Đã lưu trữ đơn.");
+        } catch (OptimisticLockingFailureException | IllegalArgumentException | IllegalStateException exception) {
             flash.addFlashAttribute("error", exception.getMessage());
-        } catch (DataAccessException exception) {
-            LOGGER.warn("Could not update a visit booking: {}", exception.getClass().getSimpleName());
-            flash.addFlashAttribute("error", "Chưa lưu được thay đổi. Hãy tải lại trang và thử lại.");
         }
         return ROOT + "/" + id;
-    }
-
-    private void requireReady() {
-        if (!bookings.available()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-        }
     }
 
     private static LocalDate parseDate(String input) {
@@ -135,8 +118,7 @@ public class BookingAdminController {
                 return date;
             }
         } catch (DateTimeParseException ignored) {
-            // The filter expects calendar dates.
         }
-        throw new IllegalArgumentException("Chọn khoảng ngày tham quan hợp lệ.");
+        throw new IllegalArgumentException("Chọn khoảng ngày hợp lệ.");
     }
 }

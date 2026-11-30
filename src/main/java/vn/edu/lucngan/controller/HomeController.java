@@ -1,8 +1,11 @@
 package vn.edu.lucngan.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,6 +17,7 @@ import vn.edu.lucngan.service.FourSeasonsCatalog;
 import vn.edu.lucngan.service.HomePageService;
 import vn.edu.lucngan.service.HomeTopicCatalog;
 import vn.edu.lucngan.service.SeasonVisitService;
+import vn.edu.lucngan.service.SeoHelper;
 import vn.edu.lucngan.service.SiteContentService;
 import vn.edu.lucngan.service.TopicCrossLinkService;
 
@@ -25,26 +29,42 @@ public class HomeController {
     private final TopicCrossLinkService crossLinks;
     private final SiteContentService siteContent;
     private final SeasonVisitService visits;
+    private final ObjectProvider<SeoHelper> seoProvider;
 
     public HomeController(HomePageService homePageService, FourSeasonsCatalog fourSeasons,
                           HomeTopicCatalog homeTopics, TopicCrossLinkService crossLinks,
                           SiteContentService siteContent, SeasonVisitService visits) {
+        this(homePageService, fourSeasons, homeTopics, crossLinks, siteContent, visits, null);
+    }
+
+    @Autowired
+    public HomeController(HomePageService homePageService, FourSeasonsCatalog fourSeasons,
+                          HomeTopicCatalog homeTopics, TopicCrossLinkService crossLinks,
+                          SiteContentService siteContent, SeasonVisitService visits,
+                          ObjectProvider<SeoHelper> seoProvider) {
         this.homePageService = homePageService;
         this.fourSeasons = fourSeasons;
         this.homeTopics = homeTopics;
         this.crossLinks = crossLinks;
         this.siteContent = siteContent;
         this.visits = visits;
+        this.seoProvider = seoProvider;
     }
 
     @GetMapping("/")
-    public String home(Model model) {
+    public String home(HttpServletRequest request, Model model) {
         var home = homePageService.findPublishedHomePage()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var topicPages = homeTopics.publishedPages();
         Map<String, String> topicLinksByKey = new LinkedHashMap<>();
         for (HomeTopicPage topicPage : topicPages) {
             topicLinksByKey.put(topicPage.topicKey(), topicPage.detailPath());
+        }
+        var seo = seoProvider == null ? null : seoProvider.getIfAvailable();
+        if (seo != null) {
+            model.addAttribute("seoImage", "/images/vuon-vai.webp");
+            model.addAttribute("structuredDataJson",
+                    seo.homeJsonLd(SeoHelper.baseUrl(request), home.hero().title(), home.hero().description()));
         }
         model.addAttribute("home", home);
         model.addAttribute("fourSeasons", fourSeasons.seasons());

@@ -9,8 +9,7 @@
         <p class="admin-alert" role="status" th:if="${param.logout != null}">Đã đăng xuất.</p>
         <p class="admin-alert" role="status" th:if="${param.changed != null}">Đã đổi mật khẩu. Hãy đăng nhập lại.</p>
         <p class="admin-alert" role="status" th:if="${param.sessionExpired != null}">Phiên quản trị đã kết thúc. Hãy đăng nhập lại.</p>
-        <p th:unless="${accountsAvailable}">Để dùng trang quản trị, chạy script quản trị mùa vải và khởi động với hồ sơ SQL Server.</p>
-        <form th:if="${accountsAvailable}" th:action="@{/admin/login}" method="post" class="admin-form">
+        <form th:action="@{/admin/login}" method="post" class="admin-form">
             <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
             <label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required></label>
             <button type="submit" class="site-button site-button-primary">Đăng nhập</button>

@@ -1,5 +1,6 @@
 package vn.edu.lucngan.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +25,7 @@ import vn.edu.lucngan.service.EditorialService;
 import vn.edu.lucngan.service.FourSeasonsCatalog;
 import vn.edu.lucngan.service.LocalImageStorage.ImageFile;
 import vn.edu.lucngan.service.SeasonVisitService;
+import vn.edu.lucngan.service.SeoHelper;
 import vn.edu.lucngan.service.SiteContentService;
 import vn.edu.lucngan.service.TopicCrossLinkService;
 
@@ -36,10 +38,11 @@ public class EditorialController {
     private final TopicCrossLinkService crossLinks;
     private final SiteContentService siteContent;
     private final SeasonVisitService visits;
+    private final SeoHelper seo;
 
     public EditorialController(EditorialService editor, EditorialReading reading, FourSeasonsCatalog fourSeasons,
                                ArticleTopicCatalog articleTopics, TopicCrossLinkService crossLinks,
-                               SiteContentService siteContent, SeasonVisitService visits) {
+                               SiteContentService siteContent, SeasonVisitService visits, SeoHelper seo) {
         this.editor = editor;
         this.reading = reading;
         this.fourSeasons = fourSeasons;
@@ -47,6 +50,7 @@ public class EditorialController {
         this.crossLinks = crossLinks;
         this.siteContent = siteContent;
         this.visits = visits;
+        this.seo = seo;
     }
 
     @GetMapping("/{section:bai-viet|thu-vien}")
@@ -57,34 +61,50 @@ public class EditorialController {
         var module = Module.fromPath(section);
         var topic = module.topic(topicKey);
         String search = query.length() <= 120 ? query.strip() : query.substring(0, 120).strip();
+        boolean showSeason = siteContent.findPublished("SEASON").isPresent();
+        boolean showSpecialties = siteContent.findPublished("SPECIALTIES").isPresent();
         model.addAttribute("editorial", module);
         model.addAttribute("isArticle", module == Module.ARTICLE);
-        boolean overview = search.isEmpty() && topicKey.isEmpty() && page <= 1;
+        model.addAttribute("showSeason", showSeason);
+        model.addAttribute("showSpecialties", showSpecialties);
+        boolean overview = search.isEmpty() && topic == null && page <= 1;
         model.addAttribute("overview", overview);
         if (overview) {
-            model.addAttribute("groups", editor.topics(module));
+            var groups = editor.topics(module);
+            model.addAttribute("groups", groups);
             if (module == Module.ARTICLE) {
                 var topicPages = articleTopics.publishedPages();
                 Map<String, String> topicLinksByKey = new LinkedHashMap<>();
                 for (ArticleTopicPage topicPage : topicPages) {
                     topicLinksByKey.put(topicPage.topicKey(), topicPage.detailPath());
                 }
+                Map<String, String> groupGalleryKeys = new LinkedHashMap<>();
+                for (var group : groups) {
+                    String galleryKey = reading.galleryTopicKeyForArticleGroup(group.topic());
+                    if (galleryKey != null) {
+                        groupGalleryKeys.put(group.topic().key(), galleryKey);
+                    }
+                }
                 model.addAttribute("fourSeasons", fourSeasons.seasons());
                 model.addAttribute("topicPages", topicPages);
                 model.addAttribute("topicLinksByKey", topicLinksByKey);
+                model.addAttribute("groupGalleryKeys", groupGalleryKeys);
             }
         } else {
             model.addAttribute("result", editor.browse(module, search, topic, page));
         }
-        if (module == Module.GALLERY && search.isEmpty() && page == 1
-                && ("dac-san".equals(topicKey) || "mua-vai".equals(topicKey))) {
-            String slug = "dac-san".equals(topicKey) ? "mi-chu" : "vai-thieu";
-            var associated = crossLinks.resolveSpecialties(
-                    List.of(slug), siteContent.findPublished("SPECIALTIES").isPresent());
-            associated.stream().findFirst().ifPresent(item -> model.addAttribute("galleryReading", item));
+        if (module == Module.GALLERY && topic != null && search.isEmpty() && page <= 1) {
+            if ("dac-san".equals(topic.key()) || "mua-vai".equals(topic.key())) {
+                String slug = "dac-san".equals(topic.key()) ? "mi-chu" : "vai-thieu";
+                var associated = crossLinks.resolveSpecialties(List.of(slug), showSpecialties);
+                associated.stream().findFirst().ifPresent(item -> model.addAttribute("galleryReading", item));
+            }
+            model.addAttribute("galleryArticles", reading.articlesForGallery(topic));
+            model.addAttribute("galleryDestinations", reading.destinationsForGallery(topic));
         }
         model.addAttribute("query", search);
         model.addAttribute("topicKey", topic == null ? "" : topic.key());
+        model.addAttribute("selectedTopicLabel", topic == null ? "" : topic.label());
         return "editorial/index";
     }
 
@@ -122,13 +142,18 @@ public class EditorialController {
     }
 
     @GetMapping("/bai-viet/{slug}")
-    public String article(@PathVariable("slug") String slug, Model model) {
+    public String article(@PathVariable("slug") String slug, Model model, HttpServletRequest request) {
         var article = editor.article(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("article", article);
         model.addAttribute("paragraphs", Arrays.stream(article.content().body().split("\\R\\h*\\R"))
                 .map(String::strip).filter(paragraph -> !paragraph.isEmpty()).toList());
         model.addAttribute("reading", reading.forArticle(article));
         model.addAttribute("related", editor.related(article));
+        model.addAttribute("seoType", "article");
+        if (article.publicImage() != null) {
+            model.addAttribute("seoImage", article.publicImage());
+        }
+        model.addAttribute("structuredDataJson", seo.articleJsonLd(SeoHelper.baseUrl(request), article));
         return "editorial/article";
     }
 

@@ -6,11 +6,12 @@
     <header class="destination-admin-heading">
         <h1>Quản trị địa điểm</h1>
         <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/admin/htx}">HTX &amp; Vùng nguyên liệu</a>
             <a class="site-button admin-secondary" th:href="@{/admin/dia-diem/chuyen-de}">6 trang thông tin chuyên đề</a>
             <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/dia-diem/moi}">Thêm địa điểm</a>
         </div>
     </header>
-    <div class="admin-card" th:unless="${ready}">
+    <div class="admin-card" th:unless="${databaseReady}">
         <p>Chạy <code>database/10_destinations.sql</code> trong SSMS rồi mở ứng dụng với profile <code>sqlserver</code>.</p>
     </div>
 
@@ -41,10 +42,17 @@
                     <h2><a class="text-link" th:href="@{/admin/dia-diem/{id}(id=${place.id})}"
                            th:text="${place.editing().title}">Hồ Khuôn Thần</a></h2>
                     <p th:text="${place.editing().category.label() + ' · ' + place.editing().area}">Hồ và cảnh quan</p>
+                    <p class="admin-hint" th:if="${place.published() && place.draft != null && place.draft.title != place.content.title}"
+                       th:text="${'Bản đang công bố: ' + place.content.title}">Bản đang công bố</p>
+                    <span class="admin-pending-badge"
+                          th:if="${place.published() && (place.draft != null || place.coverId != place.draftCoverId)}">
+                        Có bản nháp chờ công bố
+                    </span>
                 </div>
                 <div class="admin-actions">
                     <span class="destination-admin-status" th:attr="data-state=${place.status.name()}"
                           th:text="${place.statusLabel()}">Đang công bố</span>
+                    <a class="text-link" th:if="${place.published()}" th:href="@{/dia-diem/{slug}(slug=${place.slug})}">Trang khách ↗</a>
                     <a class="site-button admin-secondary" th:href="@{/admin/dia-diem/{id}(id=${place.id})}">Mở địa điểm</a>
                 </div>
             </article>

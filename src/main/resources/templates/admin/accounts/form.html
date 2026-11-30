@@ -22,6 +22,22 @@
             </select>
             <span class="workspace-field-error" th:errors="*{role}"></span>
         </label>
+        <div class="admin-compare-box">
+            <strong>Phân quyền áp dụng:</strong>
+            <p class="admin-hint">
+                <strong>Admin điều hành:</strong> Toàn quyền + Kiểm tra &amp; Đối soát + Phân quyền + Duyệt đoàn dưới 3 người.<br>
+                <strong>Quản trị viên:</strong> Quản lý nội dung, ghép đoàn 5–10 khách, dẫn tour, duyệt đoàn 3–10 người (không vào Kiểm tra, Phân quyền và không duyệt đoàn &lt; 3 khách).
+            </p>
+        </div>
+        <th:block th:if="${guideProfileReady}">
+            <div class="admin-form-columns">
+                <label>Số điện thoại liên hệ<input type="tel" th:field="*{phone}" maxlength="32" placeholder="Hiện cho khách khi phân công dẫn tour">
+                    <span class="workspace-field-error" th:errors="*{phone}"></span></label>
+                <label>Tuyến sở trường / ghi chú HDV<input th:field="*{guideSpecialty}" maxlength="200" placeholder="Ví dụ: Vườn vải Chũ, Hồ Cấm Sơn">
+                    <span class="workspace-field-error" th:errors="*{guideSpecialty}"></span></label>
+            </div>
+            <label class="admin-checkbox"><input type="checkbox" th:field="*{canGuide}"> Tham gia dẫn tour (hiện trong danh sách phân công hướng dẫn viên)</label>
+        </th:block>
         <label class="admin-checkbox"><input type="checkbox" th:field="*{enabled}"> Cho phép đăng nhập</label>
         <th:block th:if="${account == null}">
             <label>Mật khẩu<input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>

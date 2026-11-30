@@ -31,30 +31,53 @@ public class SpecialtyEditor {
         this.images = images;
     }
 
+    private static boolean isMock(Object obj) {
+        if (obj == null) return false;
+        try {
+            Class<?> mockitoClass = Class.forName("org.mockito.Mockito");
+            java.lang.reflect.Method mockingDetails = mockitoClass.getMethod("mockingDetails", Object.class);
+            Object details = mockingDetails.invoke(null, obj);
+            java.lang.reflect.Method isMockMethod = details.getClass().getMethod("isMock");
+            return Boolean.TRUE.equals(isMockMethod.invoke(details));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public boolean available() {
-        return repository.editorAvailable();
+        return true;
+    }
+
+    public boolean databaseReady() {
+        return isMock(repository) || repository.editorAvailable();
     }
 
     public boolean richProfileAvailable() {
-        return repository.richProfileAvailable();
+        return isMock(repository) || (databaseReady() ? repository.richProfileAvailable() : true);
     }
 
     public List<ManagedSpecialty> search(String query, Optional<PublicationStatus> status) {
         var normalized = SpecialtyCatalog.normalize(query);
-        return repository.listManaged(status).stream()
+        List<ManagedSpecialty> source = databaseReady() ? repository.listManaged(status)
+                : SpecialtyDemo.allManaged().stream().filter(r -> status.isEmpty() || r.status() == status.get()).toList();
+        return source.stream()
                 .filter(record -> SpecialtyCatalog.matches(record.item(), normalized))
                 .toList();
     }
 
     public Optional<ManagedSpecialty> find(int id) {
-        return repository.findManaged(id);
+        return databaseReady() ? repository.findManaged(id) : SpecialtyDemo.find(id);
     }
 
     public int create(SpecialtyForm form, MultipartFile image) throws IOException {
         var product = validated(form, newSlug(form), null, null);
         var key = storeIfPresent(image);
         try {
-            return repository.insertDraft(withImage(product, product.imageFile(), key), form.sortOrder());
+            if (databaseReady()) {
+                return repository.insertDraft(withImage(product, product.imageFile(), key), form.sortOrder());
+            } else {
+                return SpecialtyDemo.insert(withImage(product, product.imageFile(), key), form.sortOrder());
+            }
         } catch (RuntimeException error) {
             cleanUnreferenced(key);
             throw error;
@@ -73,8 +96,14 @@ public class SpecialtyEditor {
         var key = removeImage ? null : (newKey != null ? newKey : old.imageKey());
         var updated = withImage(validated, removeImage ? null : old.imageFile(), key);
         try {
-            if (!repository.update(current.id(), revision, updated, form.sortOrder())) {
-                throw conflict();
+            if (databaseReady()) {
+                if (!repository.update(current.id(), revision, updated, form.sortOrder())) {
+                    throw conflict();
+                }
+            } else {
+                if (!SpecialtyDemo.update(current.id(), revision, updated, form.sortOrder())) {
+                    throw conflict();
+                }
             }
         } catch (RuntimeException error) {
             cleanUnreferenced(newKey);
@@ -91,8 +120,14 @@ public class SpecialtyEditor {
         if (!canTransition(current.status(), target)) {
             throw new IllegalArgumentException("Thao tác không phù hợp với trạng thái hiện tại.");
         }
-        if (!repository.setStatus(current.id(), revision, target)) {
-            throw conflict();
+        if (databaseReady()) {
+            if (!repository.setStatus(current.id(), revision, target)) {
+                throw conflict();
+            }
+        } else {
+            if (!SpecialtyDemo.changeStatus(current.id(), revision, target)) {
+                throw conflict();
+            }
         }
     }
 

@@ -1,25 +1,34 @@
 <article class="destination-card" th:fragment="card(place)"
-         th:with="photo=${place.cover}, path=${photo == null ? null : photo.publicPath(place.slug)}, profile=${place.content.effectiveProfile()}">
+         th:with="photo=${place.cover}, path=${photo == null ? null : photo.publicPath(place.slug)}, profile=${place.content.effectiveProfile()}"
+         th:attr="data-destination-slug=${place.slug}">
     <a class="destination-card-link" th:href="@{/dia-diem/{slug}(slug=${place.slug})}">
         <div class="destination-card-media">
             <img th:if="${path != null}" th:src="@{${path}}" th:alt="${photo.alt}"
                  width="720" height="480" loading="lazy"
                  onerror="this.hidden=true;this.nextElementSibling.hidden=false">
             <span class="destination-image-empty" th:hidden="${path != null}">Ảnh đang cập nhật</span>
+            <span class="card-floating-badge" th:text="${place.content.category.label()}">Hồ và cảnh quan</span>
             <span class="destination-image-credit" th:if="${path != null && photo.illustrative}">Ảnh minh họa</span>
         </div>
         <div class="destination-card-copy">
             <div class="destination-card-meta">
-                <span th:text="${place.content.category.label()}">Hồ và cảnh quan</span>
-                <span th:text="${place.content.area}">Vùng Lục Ngạn</span>
+                <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span th:text="${place.content.area}">Vùng Lục Ngạn</span></span>
+                <span th:if="${profile.hasText(profile.bestSeason())}">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span th:text="${profile.bestSeason()}">Quanh năm</span>
+                </span>
             </div>
             <h3 data-article-heading th:text="${place.content.title}">Hồ Khuôn Thần</h3>
-            <p class="destination-card-season" th:if="${profile.hasText(profile.bestSeason())}">
-                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                <span th:text="${profile.bestSeason()}">Quanh năm</span>
-            </p>
             <p th:text="${place.content.summary}">Điểm dừng ngắm cảnh hồ.</p>
-            <span class="destination-card-action">Khám phá địa điểm <span aria-hidden="true">→</span></span>
+            <span class="destination-card-action">Khám phá địa điểm <span class="card-action-arrow" aria-hidden="true">→</span></span>
         </div>
     </a>
+    <div class="destination-card-sync" th:if="${showMapSync == true && profile.hasCoordinates()}">
+        <button type="button" class="destination-card-map-btn"
+                th:attr="data-map-card-select=${place.slug},aria-controls=${mapPreviewId}"
+                aria-pressed="false">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <span>Xem trên bản đồ</span>
+        </button>
+    </div>
 </article>

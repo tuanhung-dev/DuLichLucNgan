@@ -2,10 +2,14 @@ package vn.edu.lucngan.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,11 +20,13 @@ import org.springframework.web.server.ResponseStatusException;
 import vn.edu.lucngan.dto.Destination;
 import vn.edu.lucngan.dto.DestinationCategory;
 import vn.edu.lucngan.dto.DestinationTopicPage;
+import vn.edu.lucngan.dto.FieldHub;
 import vn.edu.lucngan.dto.Specialty;
 import vn.edu.lucngan.service.DestinationCatalog;
 import vn.edu.lucngan.service.DestinationTopicCatalog;
 import vn.edu.lucngan.service.EditorialService;
 import vn.edu.lucngan.service.FieldHubCatalog;
+import vn.edu.lucngan.service.SeoHelper;
 import vn.edu.lucngan.service.SiteContentService;
 import vn.edu.lucngan.service.SpecialtyCatalog;
 import vn.edu.lucngan.service.TopicCrossLinkService;
@@ -38,11 +44,21 @@ public class DestinationController {
     private final TopicCrossLinkService crossLinks;
     private final FieldHubCatalog fieldHubs;
     private final ObjectMapper json;
+    private final ObjectProvider<SeoHelper> seoProvider;
 
     public DestinationController(DestinationCatalog catalog, SiteContentService content,
                                  TourCatalog tours, SpecialtyCatalog specialties,
                                  EditorialService editorial, DestinationTopicCatalog destinationTopics,
                                  TopicCrossLinkService crossLinks, FieldHubCatalog fieldHubs, ObjectMapper json) {
+        this(catalog, content, tours, specialties, editorial, destinationTopics, crossLinks, fieldHubs, json, null);
+    }
+
+    @Autowired
+    public DestinationController(DestinationCatalog catalog, SiteContentService content,
+                                 TourCatalog tours, SpecialtyCatalog specialties,
+                                 EditorialService editorial, DestinationTopicCatalog destinationTopics,
+                                 TopicCrossLinkService crossLinks, FieldHubCatalog fieldHubs, ObjectMapper json,
+                                 ObjectProvider<SeoHelper> seoProvider) {
         this.catalog = catalog;
         this.content = content;
         this.tours = tours;
@@ -52,6 +68,7 @@ public class DestinationController {
         this.crossLinks = crossLinks;
         this.fieldHubs = fieldHubs;
         this.json = json;
+        this.seoProvider = seoProvider;
     }
 
     @GetMapping("/dia-diem")
@@ -72,16 +89,31 @@ public class DestinationController {
         }
 
         model.addAttribute("results", catalog.browse(query, category, page, PAGE_SIZE));
+        model.addAttribute("mapPoints", mapPoints);
+        model.addAttribute("featuredMapPoint", mapPoints.isEmpty() ? null : mapPoints.get(0));
         model.addAttribute("mapPointsCount", mapPoints.size());
         model.addAttribute("mapPinsJson", toPinJson(mapPoints));
         model.addAttribute("query", query);
         model.addAttribute("selectedGroup", category.map(DestinationCategory::code).orElse(""));
+        model.addAttribute("selectedGroupLabel", category.map(DestinationCategory::label).orElse(""));
         model.addAttribute("categories", DestinationCategory.values());
         model.addAttribute("unfiltered", unfiltered);
         model.addAttribute("topicPages", topicPages);
         model.addAttribute("topicLinksByKey", topicLinksByKey);
+        var publishedDestinationSlugs = unfiltered ? crossLinks.publishedDestinationSlugs() : Set.<String>of();
+        var hubs = unfiltered
+                ? fieldHubs.allHubs().stream()
+                        .filter(hub -> hub.primaryDestinationSlug() != null
+                                && publishedDestinationSlugs.contains(hub.primaryDestinationSlug()))
+                        .toList()
+                : List.<FieldHub>of();
+        var publishedSpecialtySlugs = hubs.isEmpty()
+                ? Set.<String>of()
+                : crossLinks.publishedSpecialtySlugs(content.findPublished("SPECIALTIES").isPresent());
         model.addAttribute("destinationArticles", unfiltered ? editorial.articlesForDestinations() : List.of());
-        model.addAttribute("fieldHubs", unfiltered ? fieldHubs.allHubs() : List.of());
+        model.addAttribute("fieldHubs", hubs);
+        model.addAttribute("publishedDestinationSlugs", publishedDestinationSlugs);
+        model.addAttribute("publishedSpecialtySlugs", publishedSpecialtySlugs);
         return "destinations/index";
     }
 
@@ -110,6 +142,8 @@ public class DestinationController {
         model.addAttribute("topicPage", topicPage);
         model.addAttribute("sources", sources);
         model.addAttribute("linkedDestinations", linkedDestinations);
+        model.addAttribute("topicMapPoints", topicMapPoints);
+        model.addAttribute("featuredTopicMapPoint", topicMapPoints.isEmpty() ? null : topicMapPoints.get(0));
         model.addAttribute("topicMapPointsCount", topicMapPoints.size());
         model.addAttribute("topicMapPinsJson", toPinJson(topicMapPoints));
         model.addAttribute("linkedSpecialties", linkedSpecialties);
@@ -121,7 +155,7 @@ public class DestinationController {
     }
 
     @GetMapping("/dia-diem/{slug}")
-    public String detail(@PathVariable("slug") String slug, Model model) {
+    public String detail(@PathVariable("slug") String slug, HttpServletRequest request, Model model) {
         var detail = catalog.detail(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var place = detail.place();
         var profile = place.content().effectiveProfile();
@@ -154,6 +188,16 @@ public class DestinationController {
         model.addAttribute("hasItineraries", tours.hasPublishedItinerary(slug));
         model.addAttribute("showSeason", category == DestinationCategory.ORCHARD && content.findPublished("SEASON").isPresent());
         model.addAttribute("showSpecialties", category == DestinationCategory.CRAFT && specialtiesPublished);
+        String coverPath = place.cover() != null ? place.cover().publicPath(place.slug()) : null;
+        if (coverPath != null) {
+            model.addAttribute("seoImage", coverPath);
+        }
+        model.addAttribute("seoType", "article");
+        var seo = seoProvider == null ? null : seoProvider.getIfAvailable();
+        if (seo != null) {
+            model.addAttribute("structuredDataJson",
+                    seo.destinationJsonLd(SeoHelper.baseUrl(request), place, coverPath));
+        }
         return "destinations/detail";
     }
 
@@ -164,6 +208,10 @@ public class DestinationController {
                     var info = place.content();
                     var p = info.effectiveProfile();
                     String cover = place.cover() == null ? null : place.cover().publicPath(place.slug());
+                    String coverAlt = place.cover() == null || place.cover().alt() == null || place.cover().alt().isBlank()
+                            ? info.title()
+                            : place.cover().alt();
+                    boolean illustrative = place.cover() != null && place.cover().illustrative();
                     return new MapPin(
                             place.slug(),
                             info.title(),
@@ -173,8 +221,13 @@ public class DestinationController {
                             info.summary(),
                             p.bestSeason(),
                             p.idealHours(),
+                            p.suggestedDuration(),
                             p.distanceFromCenter(),
                             cover,
+                            coverAlt,
+                            illustrative,
+                            info.verifiedMap(),
+                            info.verifiedSource(),
                             p.latitude(),
                             p.longitude(),
                             "/dia-diem/" + place.slug()
@@ -197,8 +250,13 @@ public class DestinationController {
             String summary,
             String bestSeason,
             String idealHours,
+            String suggestedDuration,
             String distanceFromCenter,
             String imagePath,
+            String imageAlt,
+            boolean illustrative,
+            String mapUrl,
+            String sourceUrl,
             double lat,
             double lng,
             String url

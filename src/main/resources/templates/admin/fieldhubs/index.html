@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/season/layout :: shell('HTX & Vùng nguyên liệu', 'field-hubs', ~{::section})}">
+<body>
+<section class="admin-section admin-workspace">
+    <header class="workspace-heading">
+        <div>
+            <h1>Quản trị HTX &amp; Vùng nguyên liệu</h1>
+            <p class="admin-hint">Một hồ sơ ở đây tự động hiển thị đồng bộ trên cả trang <strong>Đặc sản</strong> và trang <strong>Địa điểm</strong> khi ở trạng thái Đang công bố.</p>
+        </div>
+        <div class="admin-actions">
+            <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/htx/moi}">Thêm HTX / Vùng nguyên liệu</a>
+        </div>
+    </header>
+
+    <div class="admin-card" th:unless="${databaseReady}">
+        <h2>Cần khởi tạo bảng dữ liệu HTX trên SQL Server</h2>
+        <p>Chạy script <code>database/30_field_hubs_and_cooperatives.sql</code> trên SQL Server rồi mở ứng dụng với profile <code>sqlserver</code> để quản lý Hợp tác xã và vùng nguyên liệu trực tiếp từ khu quản trị.</p>
+        <p class="admin-hint">Khi bảng <code>dbo.FieldHubs</code> chưa tồn tại trên cơ sở dữ liệu cũ, website công khai vẫn tự động hiển thị danh sách HTX chuẩn đã kiểm chứng mà không bị lỗi.</p>
+    </div>
+
+    <th:block th:if="${ready}">
+        <div class="admin-state-strip" aria-label="Tổng quan trạng thái HTX">
+            <span class="workspace-badge" data-status="PUBLISHED" th:text="${'Đang công bố: ' + publishedCount}">Đang công bố: 11</span>
+            <span class="workspace-badge" data-status="DRAFT" th:text="${'Bản nháp (ẩn khách): ' + draftCount}">Bản nháp (ẩn khách): 0</span>
+        </div>
+
+        <form class="admin-card admin-form" role="search" method="get" th:action="@{/admin/htx}">
+            <div class="admin-form-columns">
+                <label>Tìm theo tên HTX, xã/thôn hoặc slug liên kết
+                    <input type="search" name="q" maxlength="100" th:value="${query}" placeholder="Ví dụ: Trại Lâm, mi-chu, vuon-vai">
+                </label>
+                <label>Trạng thái hiển thị
+                    <select name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="PUBLISHED" th:selected="${selectedStatus == 'PUBLISHED'}">Đang công bố</option>
+                        <option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Bản nháp (ẩn khách)</option>
+                    </select>
+                </label>
+            </div>
+            <div class="admin-actions">
+                <button class="site-button admin-secondary" type="submit">Lọc danh sách</button>
+                <a class="text-link" th:if="${!query.isEmpty() || !selectedStatus.isEmpty()}" th:href="@{/admin/htx}">Xóa bộ lọc</a>
+            </div>
+        </form>
+
+        <p class="admin-card admin-empty" th:if="${items.isEmpty()}">Chưa có hồ sơ HTX hoặc vùng nguyên liệu phù hợp.</p>
+
+        <div class="admin-card admin-records" th:unless="${items.isEmpty()}">
+            <div class="workspace-table-wrap" tabindex="0" role="region" aria-label="Danh sách HTX và vùng nguyên liệu">
+                <table class="workspace-table" aria-label="Danh sách HTX và vùng nguyên liệu">
+                    <thead>
+                    <tr>
+                        <th scope="col">HTX / Vùng nguyên liệu</th>
+                        <th scope="col">Liên kết công khai</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Cập nhật</th>
+                        <th scope="col">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="record : ${items}">
+                        <td>
+                            <a class="text-link" th:href="@{/admin/htx/{id}(id=${record.id})}" th:text="${record.hub.name}">Tên HTX</a>
+                            <small th:text="${record.hub.roleBadge + ' · ' + record.hub.location}">Vai trò · Địa chỉ</small>
+                        </td>
+                        <td>
+                            <small th:if="${!record.destinationSlugText().isEmpty()}">
+                                <strong>Địa điểm:</strong> <code th:text="${record.destinationSlugText()}"></code>
+                            </small>
+                            <small th:if="${!record.specialtySlugText().isEmpty()}">
+                                <strong>Đặc sản:</strong> <code th:text="${record.specialtySlugText()}"></code>
+                            </small>
+                        </td>
+                        <td>
+                            <span class="workspace-badge" th:attr="data-status=${record.status.name()}"
+                                  th:text="${record.statusLabel()}">Đang công bố</span>
+                            <small th:text="${record.published() ? 'Hiện ở Đặc sản & Địa điểm' : 'Đang ẩn khỏi trang khách'}"></small>
+                        </td>
+                        <td th:text="${record.updatedLabel()}">Thời gian</td>
+                        <td>
+                            <div class="admin-table-actions">
+                                <a class="text-link" th:href="@{/admin/htx/{id}(id=${record.id})}">Sửa</a>
+                                <form method="post" th:action="@{/admin/htx/{id}/trang-thai(id=${record.id})}">
+                                    <input type="hidden" name="target" th:value="${record.published() ? 'DRAFT' : 'PUBLISHED'}">
+                                    <button type="submit" class="admin-inline-btn"
+                                            th:text="${record.published() ? 'Về nháp' : 'Công bố'}">Về nháp</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>

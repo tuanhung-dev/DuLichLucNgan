@@ -1,16 +1,87 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: site('Đã gửi yêu cầu tham quan', 'Yêu cầu tham quan đã được ghi nhận.', 'booking-receipt', ~{::main})}">
+      th:replace="~{fragments/layout :: site('Đặt tour thành công', 'Đơn đặt tour của bạn đã được ghi nhận.', 'booking-receipt', ~{::main})}">
 <body>
 <main id="noi-dung" class="page-width booking-page" tabindex="-1">
-    <section class="booking-receipt" aria-labelledby="receipt-title">
-        <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
-        <h1 id="receipt-title">Đã gửi yêu cầu tham quan</h1>
-        <p>Lưu mã yêu cầu để đối chiếu khi quản trị viên liên hệ.</p>
-        <dl><dt>Mã yêu cầu</dt><dd th:text="${reference}">LN-0123456789ABCDEF0123</dd></dl>
-        <div class="booking-receipt-actions">
-            <a class="site-button site-button-primary" href="/" th:href="@{/}">Về trang chủ</a>
-            <a class="text-link" href="/dang-ky-tham-quan" th:href="@{/dang-ky-tham-quan}">Gửi yêu cầu khác</a>
+    <section class="ticket-pass booking-receipt-card" aria-labelledby="receipt-title">
+        <header class="ticket-pass-head">
+            <div>
+                <span class="ticket-pass-brand"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Du Lịch Lục Ngạn</span>
+                <h1 id="receipt-title">Đặt tour thành công</h1>
+                <p>Đơn đặt tour của bạn đã được ghi nhận ở trạng thái <strong th:text="${receipt != null ? receipt.status.label() : 'Chờ xác nhận'}">Chờ xác nhận</strong>.</p>
+            </div>
+            <span class="ticket-pass-badge">
+                <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                <span th:text="${receipt != null ? receipt.status.label() : 'Đã tiếp nhận'}">Đã tiếp nhận</span>
+            </span>
+        </header>
+
+        <div class="ticket-perforation" aria-hidden="true"><span></span></div>
+
+        <div class="ticket-pass-body">
+            <div class="ticket-code-strip">
+                <dl style="margin:0;">
+                    <dt>Mã đơn đặt tour</dt>
+                    <dd th:text="${reference}">LN-0123456789ABCDEF0123</dd>
+                </dl>
+                <button type="button" class="ticket-copy-btn" th:attr="data-copy-code=${reference}">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    <span>Sao chép mã</span>
+                </button>
+            </div>
+
+            <ol class="ticket-timeline" aria-label="Trạng thái xử lý đơn">
+                <li class="is-done">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    <span>1. Đã tiếp nhận</span>
+                </li>
+                <li th:classappend="${receipt != null && receipt.status.name() != 'PENDING' ? 'is-done' : 'is-current'}">
+                    <i class="fa-solid fa-phone-volume" aria-hidden="true"></i>
+                    <span>2. Xác nhận lịch trình</span>
+                </li>
+                <li th:classappend="${receipt != null && receipt.status.name() == 'COMPLETED' ? 'is-done' : ''}">
+                    <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                    <span>3. Tham quan Lục Ngạn</span>
+                </li>
+            </ol>
+
+            <dl class="ticket-pass-grid" th:if="${receipt != null}">
+                <div>
+                    <dt>Hành trình</dt>
+                    <dd th:text="${receipt.targetTitle}">Tour Lục Ngạn</dd>
+                </div>
+                <div>
+                    <dt>Ngày &amp; buổi đi</dt>
+                    <dd th:text="${receipt.visitDateLabel() + ' · ' + receipt.sessionSlot.label()}">12/06/2026</dd>
+                </div>
+                <div>
+                    <dt>Số lượng khách</dt>
+                    <dd th:text="${receipt.groupSize + ' khách'}">4 khách</dd>
+                </div>
+                <div th:if="${receipt.totalPriceLabel() != null}">
+                    <dt>Tổng tiền dự kiến</dt>
+                    <dd th:text="${receipt.totalPriceLabel()}">1.200.000 đ</dd>
+                </div>
+            </dl>
+
+            <ol class="booking-receipt-steps">
+                <li>Lưu lại mã đơn <code>LN-...</code> ở trên để tra cứu trạng thái cùng số điện thoại đã đăng ký.</li>
+                <li>Nhân viên điều hành sẽ liên hệ xác nhận điểm đón và thời gian xuất phát trước ngày đi.</li>
+                <li th:if="${currentVisitor != null}">Bạn có thể xem lại chi tiết hoặc tự hủy đơn trực tuyến trong mục <a class="text-link" th:href="@{/tai-khoan}">Tài khoản</a>.</li>
+            </ol>
+
+            <div class="booking-receipt-actions">
+                <a class="site-button site-button-primary" th:if="${currentVisitor != null}" th:href="@{/tai-khoan}">
+                    Xem trong Tài khoản <span aria-hidden="true">→</span>
+                </a>
+                <a class="site-button"
+                   th:classappend="${currentVisitor == null ? ' site-button-primary' : ' site-button-secondary'}"
+                   th:href="@{/dang-ky-tham-quan/tra-cuu(ma=${reference})}">
+                    Tra cứu đơn <span aria-hidden="true">→</span>
+                </a>
+                <a class="text-link" th:href="@{/dat-tour}">Đặt tour khác →</a>
+                <a class="text-link" th:href="@{/tour}">Danh sách tour →</a>
+            </div>
         </div>
     </section>
 </main>

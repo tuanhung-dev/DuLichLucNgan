@@ -19,6 +19,10 @@ public class DashboardRepository {
         this.jdbc = jdbc;
     }
 
+    public boolean databaseConfigured() {
+        return jdbc.getIfAvailable() != null;
+    }
+
     public boolean exists(String table) {
         var db = jdbc.getIfAvailable();
         return db != null && Boolean.TRUE.equals(db.queryForObject("""

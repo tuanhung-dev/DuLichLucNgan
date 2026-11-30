@@ -1,192 +1,289 @@
 package vn.edu.lucngan.service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import vn.edu.lucngan.dto.Destination;
 import vn.edu.lucngan.dto.Destination.Profile;
 import vn.edu.lucngan.dto.DestinationCategory;
+import vn.edu.lucngan.entity.PublicationStatus;
 
 final class DestinationDemo {
-    private static final String LANDSCAPE_SOURCE =
-            "https://dulichbacninh.gov.vn/kham-pha/vung-dat-con-nguoi-bac-giang/du-lich-cong-dong-huong-di-ben-vung-cua-luc-ngan-642.html";
-    private static final String ORCHARD_SOURCE =
-            "https://dulichbacninh.gov.vn/kham-pha/vung-dat-con-nguoi-bac-giang/nha-vuon-hut-khach-tham-quan-1027.html";
-    private static final String CRAFT_SOURCE =
-            "https://dulichbacninh.gov.vn/tin-du-lich/bac-ninh-khao-sat-diem-den-du-lich-vung-cay-an-qua-c0d2805.html";
+    private static final Map<Integer, Destination.Detail> STORE = new ConcurrentHashMap<>();
+    private static final Map<Integer, PublicationStatus> STATUSES = new ConcurrentHashMap<>();
+
+    static void reset() {
+        STORE.clear();
+        STATUSES.clear();
+        for (var p : PLACES) {
+            STORE.put(p.place().id(), p);
+            STATUSES.put(p.place().id(), PublicationStatus.PUBLISHED);
+        }
+    }
+
+    static List<Destination.Detail> allDetails() {
+        return new ArrayList<>(STORE.values());
+    }
+
+    static PublicationStatus status(int id) {
+        return STATUSES.getOrDefault(id, PublicationStatus.PUBLISHED);
+    }
+
+    static void updateStatus(int id, PublicationStatus status) {
+        STATUSES.put(id, status);
+    }
+
+    static void savePlace(Destination.Detail detail, PublicationStatus status) {
+        STORE.put(detail.place().id(), detail);
+        STATUSES.put(detail.place().id(), status);
+    }
+
+    static Optional<Destination.Detail> detail(String slug) {
+        return STORE.values().stream()
+                .filter(d -> d.place().slug().equals(slug) && status(d.place().id()) == PublicationStatus.PUBLISHED)
+                .findFirst();
+    }
+
+    static List<Destination> published() {
+        return STORE.values().stream()
+                .filter(d -> status(d.place().id()) == PublicationStatus.PUBLISHED)
+                .map(Destination.Detail::place)
+                .sorted(Comparator.comparingInt(p -> p.content().sortOrder()))
+                .toList();
+    }
+    private static final String KHUON_THAN_SOURCE =
+            "https://dulichbacninh.gov.vn/kham-pha/danh-thang/mot-thoang-yen-binh-ho-khuon-thanluc-ngan-202.html";
+    private static final String CAM_SON_SOURCE =
+            "https://dulichbacninh.gov.vn/kham-pha/danh-thang/cam-son-ha-long-tren-can-dia-diem-du-lich-sinh-thai-thu-vi-o-tinh-bac-giang-802.html";
+    private static final String LYCHEE_SOURCE =
+            "https://dulichbacninh.gov.vn/kham-pha/vung-dat-con-nguoi-bac-ninh/luc-ngan-du-khach-trai-nghiem-ben-vuon-vai-triu-canh-922.html";
+    private static final String MI_CHU_SOURCE =
+            "https://dulichbacninh.gov.vn/kham-pha/lang-nghe-va-dac-san/bac-ninh-khai-thac-gia-tri-lang-nghe-truyen-thong-de-phat-trien-du-lich-1226.html";
+    private static final String BAU_TIEN_SOURCE =
+            "https://dulichbacninh.gov.vn/tin-du-lich/diem-du-lich-sinh-thai-ho-bau-tien-don-khoang-20-nghin-luot-khach-c251d2432.html";
+    private static final String CITRUS_SOURCE =
+            "https://dulichbacninh.gov.vn/kham-pha/vung-dat-con-nguoi-bac-giang/bac-ninh-nhon-nhip-mua-cam-buoi-1103.html";
+    private static final String DEN_HA_SOURCE =
+            "https://dulichbacninh.gov.vn/rMjQwMHY.html";
+    private static final String AM_VAI_SOURCE =
+            "https://dulichbacninh.gov.vn/rMjM4OXY.html";
+    private static final String TAN_SON_SOURCE =
+            "https://dulichbacninh.gov.vn/kham-pha/vung-dat-con-nguoi-bac-ninh/sloong-hao-va-cho-xuan-vung-cao-sac-mau-van-hoa-doc-dao-995.html";
 
     static final List<Destination.Detail> PLACES = List.of(
             place(1, "ho-khuon-than", new Destination.Content(
                             "Hồ Khuôn Thần", DestinationCategory.LANDSCAPE,
-                            "Xã Kiên Lao – Lục Ngạn",
-                            "Mặt hồ rộng 240 ha với năm đảo thông xanh soi bóng, là điểm dã ngoại và ngắm cảnh yên bình giữa vùng đồi cây ăn quả.",
-                            "Hồ Khuôn Thần là một trong những điểm cảnh quan được giới thiệu trong hành trình khám phá Lục Ngạn. Bạn có thể dành thời gian ngắm cảnh ven hồ, đi dạo dưới tán rừng thông và ghé thêm vườn cây trong cùng chuyến đi.",
-                            LANDSCAPE_SOURCE, null, 10, true,
+                            "Xã Kiên Lao – tỉnh Bắc Ninh (hợp nhất Kiên Lao & Kiên Thành)",
+                            "Mặt hồ rộng ~240 ha với năm đảo thông xanh soi bóng, thuộc quy hoạch Khu du lịch sinh thái – thể thao Khuôn Thần (~873 ha) gần vùng rừng Kiên Thành.",
+                            "Hồ Khuôn Thần là điểm du lịch sinh thái trọng điểm ở phía Bắc vùng Chũ – Lục Ngạn. Mặt nước phẳng lặng bao bọc bởi rừng thông nhựa tạo tiểu khí hậu mát mẻ quanh năm, thuận tiện kết hợp dạo rừng thông, đi thuyền thăm năm đảo và ghé các vườn vải, vườn cam lân cận.",
+                            KHUON_THAN_SOURCE, null, 10, true,
                             new Profile(
                                     "Quanh năm (Đẹp nhất mùa Thu & mùa Vải chín)",
                                     "06:00 – 09:00 & 15:30 – 17:30",
                                     "Nửa ngày – 1 ngày",
-                                    "Cách trung tâm thị trấn Chũ ~11 km về phía Bắc",
-                                    "Nằm gọn giữa vùng đồi xã Kiên Lao, hồ Khuôn Thần rộng khoảng 240 ha với năm hòn đảo nhỏ nổi lên giữa làn nước xanh biếc như những đồi thông thu nhỏ. Phía bờ hồ là cánh rừng thông nhựa và keo xanh mướt rì rào quanh năm, tạo nên bầu không khí mát lành giúp điều hòa tiểu khí hậu cho cả vùng vườn vải xung quanh.\n\nVào sáng sớm, làn sương mỏng bảng lảng trên mặt hồ cùng bóng thông nghiêng soi mặt nước tạo nên khung cảnh tĩnh lặng rất hợp cho người muốn rời xa phố thị ồn ào.",
-                                    "Đạp vịt hoặc đi thuyền ngắm 5 đảo thông: Thuê thuyền nhỏ dạo quanh các đảo và ngắm rừng thông xanh từ giữa lòng hồ.\nĐi bộ & chụp ảnh rừng thông ven bờ: Dạo dưới tán thông mát rượi, đặc biệt rực rỡ vào nắng sớm hoặc hoàng hôn.\nCắm trại & dã ngoại cuối tuần: Bãi cỏ thoai thoải ven hồ thích hợp cho các nhóm gia đình chuẩn bị đồ ăn nhẹ.\nKết hợp ghé vườn vải lân cận: Chỉ mất vài phút di chuyển sang các sườn đồi Kiên Lao, Hồng Giang.",
-                                    "Từ thị trấn Chũ theo đường đi xã Kiên Lao khoảng 11 km đường nhựa bằng phẳng, ô tô con và xe máy đều di chuyển thuận tiện. Có bãi gửi xe rộng tại khu vực đập hồ.",
-                                    "Giữ vệ sinh chung, thu gom toàn bộ rác sau khi dã ngoại hoặc cắm trại. Không tự ý đốt lửa trong khu vực rừng thông và mặc áo phao đầy đủ khi lên thuyền tham quan lòng hồ.",
+                                    "Cách trung tâm phường Chũ ~11 km về phía Bắc",
+                                    "Nằm gọn giữa vùng đồi xã Kiên Lao (từ 01/07/2025 hợp nhất từ Kiên Lao và Kiên Thành, tỉnh Bắc Ninh), hồ Khuôn Thần sở hữu ~240 ha mặt nước trong xanh cùng năm hòn đảo nhỏ phủ thông đứng soi bóng. Xung quanh lòng hồ là các cánh rừng thông nhựa và keo xanh mướt giúp điều hòa tiểu khí hậu cho cả vùng cây ăn quả xung quanh.\n\nTheo Quyết định 1496/QĐ-UBND ngày 22/12/2021, khu vực này được quy hoạch thành Khu đô thị, du lịch sinh thái thể thao Khuôn Thần quy mô gần 873 ha. Sáng sớm, làn sương mỏng trên mặt hồ cùng tiếng thông reo mang lại không gian yên tĩnh tách biệt hẳn nhịp sống đô thị.",
+                                    "Đi thuyền khám phá 5 đảo thông: Lên thuyền tại khu vực bến đập ngắm thảm thông xanh phủ kín năm hòn đảo giữa lòng hồ.\nĐi bộ & chụp ảnh rừng thông ven bờ: Men theo các triền đồi thông rợp bóng, đặc biệt đẹp lúc nắng sớm xuyên tán lá.\nDã ngoại gia đình cuối tuần: Bãi cỏ bằng phẳng gần đập chính rất phù hợp nghỉ trưa cùng giỏ trái cây địa phương.\nKết hợp tuyến Kiên Lao – Kiên Thành: Tham quan vùng vải thiều và tìm hiểu nghề nấu rượu men lá cổ truyền của người Nùng.",
+                                    "Từ trung tâm phường Chũ di chuyển theo hướng Bắc vào xã Kiên Lao khoảng 11 km đường nhựa bằng phẳng, ô tô con và xe máy vào tận khu vực đập chính hồ Khuôn Thần.",
+                                    "Mặc áo phao đầy đủ khi lên thuyền tham quan lòng hồ; tuyệt đối không đốt lửa dưới tán rừng thông khô và mang toàn bộ rác cá nhân về điểm tập kết.",
                                     "vai-thieu,mat-ong,cam-luc-ngan",
                                     21.4092, 106.5618
                             )),
-                    image(1, "doi-ho.webp", "Mặt hồ và các sườn đồi xanh", "Cảnh quan hồ Khuôn Thần và rừng thông", 10)),
+                    image(1, "doi-ho.webp", "Toàn cảnh mặt nước hồ Khuôn Thần nhìn từ đồi thông xã Kiên Lao", "Toàn cảnh hồ Khuôn Thần · Cổng Du lịch Bắc Ninh", 10),
+                    image(2, "ho-khuon-than-ben-thuyen.webp", "Những chiếc thuyền gỗ neo dọc bờ hồ Khuôn Thần xanh mát", "Bến thuyền ven hồ Khuôn Thần · Cổng Du lịch Bắc Ninh", 20)),
             place(2, "ho-cam-son", new Destination.Content(
                             "Hồ Cấm Sơn", DestinationCategory.LANDSCAPE,
-                            "Sơn Hải, Hộ Đáp, Cấm Sơn, Tân Sơn – Lục Ngạn",
-                            "Hồ nước ngọt rộng hơn 2.600 ha được ví như Hạ Long trên núi, bao bọc bởi hàng chục hòn đảo và bản làng dân tộc vùng cao.",
-                            "Hồ Cấm Sơn là điểm dừng dành cho người muốn khám phá cảnh quan mặt nước hùng vĩ và đời sống bản làng ven hồ. Có thể kết hợp tham quan hồ với tìm hiểu ẩm thực và văn hóa vùng cao.",
-                            LANDSCAPE_SOURCE, null, 20, true,
+                            "Xã Sơn Hải & xã Tân Sơn – tỉnh Bắc Ninh (vùng Cấm Sơn, Hộ Đáp cũ)",
+                            "Công trình đại thủy nông dài gần 30 km, rộng 2.600 – 3.000 ha mặt nước với hàng chục đảo xanh quanh dãy núi Kẹm — nguồn cảm hứng của ca khúc “Hồ trên núi”.",
+                            "Được ví như “Hạ Long trên núi”, hồ Cấm Sơn mang vẻ đẹp non nước hùng vĩ gắn liền với bản làng Tày, Nùng ven hồ. Du khách có thể thuê thuyền dạo lòng hồ, đón sương sớm giữa dãy núi Kẹm và thưởng thức ẩm thực bản địa.",
+                            CAM_SON_SOURCE, null, 20, true,
                             new Profile(
-                                    "Quanh năm (Rực rỡ nhất tháng 3–5 & 9–11)",
+                                    "Quanh năm (Đẹp nhất tháng 3–5 & 9–11)",
                                     "05:30 – 08:30 & 15:00 – 17:30",
-                                    "Nửa ngày – 1 ngày",
-                                    "Cách thị trấn Chũ ~30 km về phía Đông Bắc",
-                                    "Nằm ở vùng núi phía bắc Lục Ngạn giáp ranh Lạng Sơn, hồ Cấm Sơn có diện tích mặt nước trung bình 2.600 ha (mùa mưa lên tới 3.000 ha), len lỏi giữa dãy núi Kẹm trập trùng. Mặt hồ mênh mông với hàng chục đảo lớn nhỏ tạo nên khung cảnh sơn thủy hữu tình, từng đi vào bài hát nổi tiếng \"Hồ trên núi\".\n\nVen lòng hồ là nơi sinh sống lâu đời của đồng bào Tày, Nùng với những nếp nhà sàn, bến thuyền mộc và nhịp sống chậm rãi gắn liền với nghề chài lưới, trồng rừng.",
-                                    "Du thuyền ngắm núi Kẹm và các đảo nổi: Lên thuyền từ bến đập Cấm Sơn khám phá những eo hồ tĩnh lặng.\nĐón bình minh & sương sớm trên mặt hồ: Khoảnh khắc mây sà xuống mặt nước giữa bốn bề núi xanh.\nThưởng thức cá lòng hồ & ẩm thực bản địa: Cá chép, cá lăng lòng hồ cùng xôi ngũ sắc của đồng bào vùng cao.\nGhé thăm bản làng ven hồ: Tìm hiểu đời sống của người Tày, Nùng xã Sơn Hải, Cấm Sơn.",
-                                    "Từ ngã ba Kép hoặc thị trấn Chũ đi theo Quốc lộ 279 hoặc tuyến đường Sơn Hải qua vùng đồi cao. Đoạn cuối đường đèo uốn lượn cảnh đẹp nhưng nhiều khúc cua, nên đi tốc độ vừa phải.",
-                                    "Chuẩn bị áo khoác nhẹ nếu đi thuyền sáng sớm hoặc chiều muộn. Luôn mặc áo phao khi đi thuyền trên hồ rộng và xin phép trước khi chụp ảnh tại các hộ gia đình bản địa.",
-                                    "xoi-ngu-sac-banh-trung-kien,ruou-men-la-kien-thanh",
+                                    "Nửa ngày – 2 ngày 1 đêm",
+                                    "Cách phường Chũ ~30 km về phía Đông Bắc (QL 279 / Sơn Hải)",
+                                    "Trải dài gần 30 km qua địa bàn xã Sơn Hải (hợp nhất Sơn Hải & Hộ Đáp) và xã Tân Sơn (hợp nhất Tân Sơn & Cấm Sơn) thuộc tỉnh Bắc Ninh, hồ Cấm Sơn có mặt nước bình quân 2.600 ha và mở rộng tới khoảng 3.000 ha vào mùa mưa lũ. Bao quanh lòng hồ là dãy núi Kẹm trùng điệp và hàng chục đảo nổi phủ xanh rợp bóng.\n\nVẻ đẹp sơn thủy hữu tình và cuộc sống chài lưới thanh bình của đồng bào Tày, Nùng bên những nếp nhà sàn ven hồ chính là nguồn cảm hứng để nhạc sĩ Phó Đức Phương sáng tác nhạc phẩm nổi tiếng “Hồ trên núi”.",
+                                    "Du thuyền giữa dãy núi Kẹm & các đảo nổi: Xuất phát từ bến đập Cấm Sơn len lỏi qua những eo nước xanh thẳm yên bình.\nĐón bình minh và sương mù lòng hồ: Khung cảnh mây sà sát mặt nước vào sáng sớm tạo nên bức tranh thủy mặc giữa núi rừng.\nThưởng thức cá lòng hồ & ẩm thực vùng cao: Cá lăng, cá chép lòng hồ ăn cùng xôi ngũ sắc hoặc bánh trứng kiến dịp cuối xuân.\nKết nối bản làng Tày – Nùng Sơn Hải & Tân Sơn: Thăm bến thuyền mộc và trải nghiệm nhịp sống chậm ven hồ.",
+                                    "Từ phường Chũ đi theo Quốc lộ 31 tới ngã ba Kép, rẽ ĐT 290 và Quốc lộ 279 lên khu vực Sơn Hải – đập Cấm Sơn khoảng 30 km. Đường vùng núi có nhiều khúc cua dốc, nên đi ban ngày và kiểm tra phanh xe trước khi đi.",
+                                    "Chuẩn bị áo khoác nhẹ nếu đi thuyền sáng sớm hoặc nghỉ qua đêm; luôn mặc áo phao đúng quy định khi xuống thuyền và hỏi phép trước khi chụp ảnh đời sống gia đình người dân ven hồ.",
+                                    "xoi-ngu-sac-banh-trung-kien,ruou-men-la-kien-thanh,mat-ong",
                                     21.5198, 106.5264
                             )),
-                    image(2, "doi-ho.webp", "Mặt nước rộng giữa các triền đồi", "Cảnh quan vùng hồ Cấm Sơn", 10)),
+                    image(3, "ho-cam-son.webp", "Toàn cảnh bình minh trên quần đảo xanh hồ Cấm Sơn", "Hồ Cấm Sơn · Ảnh: Nguyễn Thành Sơn (Du lịch Bắc Ninh)", 10),
+                    image(4, "ho-cam-son-dao-noi.webp", "Các đảo nổi giữa sương sớm mặt hồ Cấm Sơn", "Đảo nổi lòng hồ Cấm Sơn · Cổng Du lịch Bắc Ninh", 20),
+                    image(5, "ho-cam-son-cam-trai.webp", "Hoàng hôn cắm trại và chèo kayak ven hồ Cấm Sơn", "Hoạt động ven hồ Cấm Sơn · Cổng Du lịch Bắc Ninh", 30)),
             place(3, "vuon-vai-luc-ngan", new Destination.Content(
                             "Vườn vải Lục Ngạn", DestinationCategory.ORCHARD,
-                            "Hồng Giang, Quý Sơn, Giáp Sơn, Phượng Sơn – Lục Ngạn",
-                            "Những triền đồi bát úp phủ kín tán vải xanh mướt, chuyển sang sắc đỏ rực rỡ mỗi độ tháng 5 đến tháng 7.",
-                            "Các nhà vườn trong vùng có thể tổ chức trải nghiệm khi có điều kiện đón khách. Hãy xem mục Mùa vải chín và xác nhận với nhà vườn về ngày, lối vào và hoạt động có thể tham gia trước khi đi.",
-                            ORCHARD_SOURCE, null, 30, true,
+                            "Phường Chũ, P. Phượng Sơn, xã Lục Ngạn & xã Đèo Gia – Bắc Ninh",
+                            "Thủ phủ vải thiều bảo hộ Chỉ dẫn địa lý số 00015 (Việt Nam), hồ sơ số 107 tại Nhật Bản và sản phẩm đạt OCOP 5 sao cấp Quốc gia (Hồng Xuân), mở đón khách mùa vải chín.",
+                            "Các triền đồi bát úp phủ kín tán vải xanh chuyển sắc đỏ rực từ cuối tháng 5 đến tháng 7. Trong vùng có hơn 140 vườn vải đẹp được địa phương giới thiệu đón khách trải nghiệm hái quả, từ vùng vải sớm Đèo Gia (Tân Lập cũ) đến vùng chính vụ phường Chũ và xã Lục Ngạn.",
+                            LYCHEE_SOURCE, null, 30, true,
                             new Profile(
-                                    "Tháng 5 – Tháng 7 (Đỉnh điểm tháng 6)",
-                                    "06:00 – 09:30 & 15:30 – 17:30",
+                                    "Tháng 5 – Tháng 7 (Sớm Đèo Gia, chính vụ rộ tháng 6)",
+                                    "05:30 – 09:00 & 15:30 – 17:30",
                                     "2 – 4 giờ",
-                                    "Cách thị trấn Chũ 3 – 10 km tùy nhà vườn",
-                                    "Vùng trồng vải Lục Ngạn trải dài qua các xã Hồng Giang, Giáp Sơn, Quý Sơn, Phượng Sơn, Thanh Hải. Địa hình đồi thoải hình mâm xôi tạo nên cảnh tượng ngoạn mục vào mùa hè khi hàng vạn cây vải đồng loạt sai trĩu quả đỏ au từ chân đồi lên tới đỉnh.\n\nNgoài mùa quả chín, vào tháng 3 âm lịch nơi đây còn có mùa hoa vải nở trắng xóa phủ khắp các triền đồi và tiếng ong đi lấy mật rộn ràng.",
-                                    "Ngắm toàn cảnh đồi vải chín đỏ: Từ các điểm cao trên đồi có thể thu trọn khung cảnh thung lũng vải đỏ rực.\nTrải nghiệm tự tay cắt chùm vải: Nghe nhà vườn chia sẻ cách chọn chùm vải chín ngon và cắt cuống đúng kỹ thuật.\nThưởng thức vải tươi tại gốc: Cảm nhận vị giòn ngọt thanh mát vừa hái khỏi cành.\nTìm hiểu công việc đóng gói, cân vải: Theo dõi nhịp thu hoạch sôi động buổi sáng tại vườn.",
-                                    "Từ Quốc lộ 31 qua thị trấn Chũ rẽ vào đường liên xã Hồng Giang hoặc Quý Sơn. Các tuyến đường vào hợp tác xã và vườn mẫu đã được trải nhựa/bê tông thuận tiện.",
-                                    "Đi giày đế thấp chống trượt khi leo dốc đồi, mang mũ nón và nước uống. Khi chụp ảnh và hái thử, tuyệt đối không bẻ cành lớn hay giẫm lên rễ cây theo hướng dẫn của chủ vườn.",
+                                    "Cách trung tâm phường Chũ 3 – 12 km tùy khoảnh vườn",
+                                    "Theo Nghị quyết 1658/NQ-UBTVQH15 (từ 01/07/2025), vùng lõi trồng vải thiều Lục Ngạn nằm trên địa bàn phường Chũ (gồm Hồng Giang, Thanh Hải, Trù Hựu cũ), phường Phượng Sơn (gồm Quý Sơn cũ), xã Lục Ngạn (gồm Giáp Sơn, Tân Quang, Phì Điền cũ) và xã Đèo Gia (gồm thôn Trại Thập – Tân Lập cũ chuyên vải chín sớm U Hồng, Thanh Hà).\n\nVải thiều vùng này được Cục Sở hữu trí tuệ cấp Chỉ dẫn địa lý số 00015 từ năm 2008, bảo hộ tại Nhật Bản theo hồ sơ số 107 (năm 2021) và đạt OCOP 5 sao cấp Quốc gia với sản phẩm của HTX Hồng Xuân (Quyết định 2171/QĐ-BNN-VPĐP). Mỗi độ tháng 3 âm lịch, các triền đồi còn phủ hoa trắng thu hút hàng nghìn đàn ong về làm mật.",
+                                    "Chiêm ngưỡng đồi vải chín đỏ mâm xôi: Thu trọn khung cảnh bạt ngàn chùm quả đỏ au từ những điểm cao ven trục đường vườn.\nTrải nghiệm hái vải sớm U Hồng & chính vụ: Tham quan vườn chín sớm tại Trại Thập (Đèo Gia) tháng 5–6 hoặc vườn chính vụ chuẩn VietGAP/GlobalGAP tại Chũ – Phượng Sơn.\nThưởng thức vải tươi tại gốc: Cảm nhận vị giòn ngọt thanh mát của quả vải vừa cắt cuống lúc sớm mai.\nTìm hiểu khâu tuyển chọn – xuất khẩu: Quan sát quy trình đóng gói, dán tem truy xuất nguồn gốc tại các HTX đón khách.",
+                                    "Từ trung tâm phường Chũ theo Quốc lộ 31 rẽ vào các tuyến đường liên thôn khu vực Hồng Giang, Trù Hựu (P. Chũ), Quý Sơn (P. Phượng Sơn) hoặc hướng Giáp Sơn (xã Lục Ngạn) và Tân Lập cũ (xã Đèo Gia).",
+                                    "Đi giày đế thấp chống trượt khi leo dốc đồi, mang mũ rộng vành và nước uống. Khi chụp ảnh và cắt quả thử, tuyệt đối không bẻ cành cấp hai hay giẫm lên gốc theo đúng hướng dẫn chủ vườn.",
                                     "vai-thieu,vai-chin-som,mat-ong",
                                     21.3718, 106.5442
                             )),
-                    image(3, "vuon-vai.webp", "Chùm vải chín trên cành", "Vải chín trong vườn", 10),
-                    image(4, "thu-hoach-vai.webp", "Người làm vườn thu hoạch vải", "Thu hoạch vải ở nhà vườn", 20)),
+                    image(6, "vuon-vai.webp", "Người trồng thu hái giữa đồi vải thiều chín đỏ Lục Ngạn", "Mùa vải thiều Lục Ngạn · Ảnh: Nguyễn Hữu Thông (Du lịch Bắc Ninh)", 10),
+                    image(7, "thu-hoach-vai.webp", "Du khách trải nghiệm hái vải tại nhà vườn Lục Ngạn", "Trải nghiệm hái vải tại vườn · Báo Bắc Giang", 20),
+                    image(8, "vai-tuoi-vuon.webp", "Du khách chụp ảnh cùng chùm vải chín đỏ trĩu cành", "Du khách tại vườn vải Lục Ngạn · Báo Bắc Giang", 30),
+                    image(9, "du-khach-vuon-vai.webp", "Đoàn du khách tham quan vườn vải tại vùng Chũ – Lục Ngạn", "Khách quốc tế thăm vườn vải · Cổng Du lịch Bắc Ninh", 40)),
             place(4, "lang-nghe-mi-chu", new Destination.Content(
                             "Làng nghề mì Chũ Thủ Dương", DestinationCategory.CRAFT,
-                            "Thôn Thủ Dương, xã Nam Dương – Lục Ngạn",
-                            "Làng nghề truyền thống hàng trăm năm với hình ảnh hàng nghìn phên mì gạo trắng muốt phơi dọc đường làng trong nắng.",
-                            "Làng nghề mì Chũ là một trong các điểm được giới thiệu trong chương trình khảo sát du lịch vùng cây ăn quả. Khách có thể tìm hiểu thêm sản phẩm mì gạo trong mục Đặc sản và hỏi trước cơ sở về khả năng đón khách.",
-                            CRAFT_SOURCE, null, 40, false,
+                            "Thôn Thủ Dương & Trại Lâm, xã Nam Dương – tỉnh Bắc Ninh",
+                            "Làng nghề truyền thống trăm năm với hàng trăm hộ sản xuất từ gạo Bao Thai Hồng, nổi tiếng cùng những con đường phên mì trắng muốt phơi nắng và sản phẩm OCOP 3–4 sao.",
+                            "Nằm bên dòng sông Lục Nam, thôn Thủ Dương và xóm nghề Trại Lâm là cái nôi của thương hiệu mì gạo Chũ bảo hộ Nhãn hiệu tập thể. Du khách có thể xem trọn quy trình xay bột cối đá, tráng bánh, phơi phên và chọn mua mì mới tại hợp tác xã.",
+                            MI_CHU_SOURCE, null, 40, false,
                             new Profile(
                                     "Quanh năm (Đẹp nhất ngày nắng hanh Thu – Đông)",
                                     "07:30 – 10:30 & 13:30 – 16:30",
                                     "1 – 2 giờ",
-                                    "Cách thị trấn Chũ ~3 km về phía Nam",
-                                    "Nằm ven dòng sông Lục Nam, thôn Thủ Dương (xã Nam Dương) là cái nôi của thương hiệu mì gạo Chũ nổi tiếng. Vào những ngày trời nắng đẹp, khắp sân nhà, dọc con đường làng và những bãi đất rộng đều rực sáng sắc trắng ngà của hàng nghìn phên bánh tráng phơi trên giàn nứa.\n\nGhé thăm làng nghề, du khách dễ dàng cảm nhận mùi thơm dịu của bột gạo Bao Thai Hồng mới tráng hòa quyện cùng không khí lao động cần mẫn của các gia đình giữ nghề qua nhiều thế hệ.",
-                                    "Tham quan khu tráng bánh thủ công: Quan sát đôi tay thoăn thoắt tráng từng lá bánh mỏng trên bếp hơi nóng.\nChụp ảnh con đường phên mì phơi nắng: Khung cảnh đặc trưng chỉ có ở làng nghề Thủ Dương những ngày nắng ráo.\nXem công đoạn cắt sợi & bó con: Tìm hiểu cách bó con mì đều tăm tắp không bị vụn gãy.\nMua mì Chũ mới làm tại xưởng: Chọn trực tiếp các loại mì gạo truyền thống hoặc mì rau củ.",
-                                    "Từ trung tâm thị trấn Chũ đi qua cầu Chũ rẽ hướng xã Nam Dương chỉ khoảng 3 km. Đường làng rộng, xe máy và ô tô con vào tận đầu xóm nghề.",
-                                    "Liên hệ trước cơ sở sản xuất nếu đi theo đoàn. Giữ khoảng cách an toàn quanh khu vực nồi hơi, bếp tráng nóng và không chạm tay vào các phên bánh đang phơi.",
+                                    "Cách trung tâm phường Chũ ~3 km về phía Nam",
+                                    "Ven sông Lục Nam, thôn Thủ Dương và HTX Trại Lâm thuộc xã Nam Dương (tỉnh Bắc Ninh) lưu giữ nghề làm mì gạo truyền thống từ gạo Bao Thai Hồng trồng trên đất đồi kết hợp nước giếng làng trong lành. Hàng trăm hộ dân vẫn giữ nhịp sống nghề cần mẫn suốt bốn mùa.\n\nVào những ngày nắng hanh, khắp khoảng sân, bờ rào và bãi thoáng dọc đường làng rực sáng hàng nghìn phên nứa trải bánh tráng trắng ngà. Nhiều hợp tác xã như Hiền Phước, Hằng Hiếu hay Trại Lâm còn phát triển mì gạo lứt, mì ngũ sắc đạt chuẩn OCOP 3–4 sao phục vụ cả siêu thị lẫn xuất khẩu.",
+                                    "Tham quan khu xay cối đá & tráng bánh: Quan sát công đoạn nghiền bột nước mịn, ủ qua đêm và tráng lá bánh trên nồi hơi nóng.\nChụp ảnh con đường phên mì phơi nắng: Khung cảnh làng nghề đặc trưng nhất vào sáng nắng hanh ráo từ tháng 9 đến tháng 4.\nXem cắt sợi, bó con đều tăm tắp: Tìm hiểu kỹ thuật gấp cuộn lá bánh để sợi mì dai dẻo, không vụn gãy.\nMua mì OCOP tại cơ sở gốc: Lựa chọn mì gạo truyền thống, mì gạo lứt hoặc mì ngũ sắc rau củ từ Hiền Phước, Trại Lâm.",
+                                    "Từ trung tâm phường Chũ qua cầu Chũ rẽ vào trục đường xã Nam Dương khoảng 3 km. Đường làng đã trải nhựa/bê tông thoáng rộng, xe máy và ô tô con vào thuận tiện.",
+                                    "Nên chọn ngày trời nắng ráo (ngày mưa ẩm nhiều hộ nghỉ tráng bánh); liên hệ trước nếu đi theo đoàn và không chạm tay vào phên bánh đang phơi.",
                                     "mi-chu",
                                     21.3516, 106.5655
                             )),
-                    image(5, "mi-gao.webp", "Những bó mì gạo khô trên mẹt tre", "Mì gạo Chũ", 10)),
+                    image(10, "mi-gao.webp", "Người dân phơi những phên mì gạo Chũ trắng tinh dưới nắng tại thôn Thủ Dương", "Phơi mì tại làng nghề Thủ Dương · Báo Bắc Ninh", 10),
+                    image(11, "mi-chu-bo.webp", "Những bó mì gạo Chũ trắng ngà đóng gói chuẩn đặc sản", "Mì gạo Chũ đóng bó truyền thống · Cổng Du lịch Bắc Ninh", 20),
+                    image(12, "mi-chu-ngu-sac.webp", "Những cuộn mì Chũ ngũ sắc tạo màu từ rau củ tự nhiên", "Mì Chũ ngũ sắc làng nghề · Cổng Du lịch Bắc Ninh", 30)),
             place(5, "sinh-thai-bau-tien", new Destination.Content(
-                            "Điểm sinh thái Bầu Tiên", DestinationCategory.ORCHARD,
-                            "Thôn Đồng Giao, xã Quý Sơn – Lục Ngạn",
-                            "Không gian hồ nước sinh thái kết hợp vườn vải, cam, bưởi xanh mát, thường được chọn tổ chức các hoạt động quảng bá du lịch cộng đồng.",
-                            "Điểm sinh thái Bầu Tiên kết hợp hài hòa giữa mặt hồ yên ả và những triền đồi cây ăn quả đặc sản. Du khách có thể dạo vườn cây theo mùa, nghỉ ngơi bên hồ và tìm hiểu mô hình du lịch nông nghiệp của địa phương.",
-                            ORCHARD_SOURCE, null, 50, false,
+                            "Điểm du lịch sinh thái Bầu Tiên", DestinationCategory.ORCHARD,
+                            "Tổ dân phố Đồng Dao, P. Phượng Sơn – tỉnh Bắc Ninh (Quý Sơn cũ)",
+                            "Được Sở VHTTDL công nhận Điểm du lịch cấp tỉnh từ tháng 6/2022, quy mô hơn 140 ha (120 ha mặt nước) do HTX Du lịch Đồng Dao đầu tư giữa thung lũng vải, cam, bưởi.",
+                            "Điểm du lịch sinh thái cộng đồng Bầu Tiên kết hợp hài hòa giữa mặt hồ Bầu Tiên – Bầu Lầy rộng lớn và những triền đồi cây ăn quả bốn mùa. Đây là một trong 7 điểm du lịch cộng đồng trọng điểm được tỉnh phê duyệt hỗ trợ giai đoạn 2023–2030.",
+                            BAU_TIEN_SOURCE, null, 50, false,
                             new Profile(
-                                    "Tháng 5 – Tháng 7 (Mùa vải) & Tháng 10 – 12 (Mùa cam, bưởi)",
+                                    "Tháng 5 – 7 (Mùa vải) & Tháng 10 – 1 (Mùa cam, bưởi)",
                                     "07:00 – 11:00 & 14:30 – 17:30",
-                                    "Nửa ngày",
-                                    "Cách thị trấn Chũ ~6 km theo hướng xã Quý Sơn",
-                                    "Ẩn mình giữa thung lũng cây ăn quả xã Quý Sơn, Bầu Tiên sở hữu không gian xanh mát quanh năm với hồ nước trong lành nằm lọt giữa các đồi vải thiều, cam lòng vàng và bưởi ngọt. Đây cũng là địa điểm từng đăng cai các hội nghị xúc tiến du lịch mùa vải của tỉnh và địa phương.\n\nNhờ kết hợp nhiều loại cây ăn quả theo mùa, Bầu Tiên đón khách gần như quanh năm với mỗi thời điểm mang một sắc màu quả chín khác nhau.",
-                                    "Dạo bước giữa vườn cây ăn quả bốn mùa: Từ chùm vải đỏ mùa hạ tới đồi cam bưởi trĩu quả mùa đông.\nNghỉ ngơi & chụp ảnh bên hồ Bầu Tiên: Không gian thoáng đãng, có chòi nghỉ và lối đi dạo quanh bờ hồ.\nThưởng thức ẩm thực địa phương: Kết hợp bữa trưa nhẹ với gà đồi, mì Chũ và trái cây tươi tại vườn.",
-                                    "Từ thị trấn Chũ đi theo Quốc lộ 31 hướng về xã Quý Sơn khoảng 6 km, đường vào khu Đồng Giao rộng rãi và có biển chỉ dẫn.",
-                                    "Hỏi trước lịch mở cửa đón khách trong ngày đối với các đoàn lớn hoặc nếu muốn đặt trước bữa ăn đặc sản tại điểm sinh thái.",
+                                    "Nửa ngày – 1 ngày",
+                                    "Cách trung tâm phường Chũ ~6 km theo hướng P. Phượng Sơn",
+                                    "Tọa lạc tại tổ dân phố Đồng Dao, phường Phượng Sơn (xã Quý Sơn cũ, tỉnh Bắc Ninh), Điểm du lịch sinh thái Bầu Tiên được Sở VHTTDL công nhận là Điểm du lịch cấp tỉnh vào tháng 6/2022 và thu hút khoảng 20.000 lượt khách mỗi năm. Khuôn viên do HTX Du lịch Đồng Dao vận hành trải rộng hơn 140 ha, trong đó có khoảng 120 ha mặt nước hồ Bầu Tiên – Bầu Lầy.\n\nNhờ kết hợp mô hình sinh thái hồ nước – cắm trại glamping – nhà vườn đa giống cây ăn quả (vải thiều, cam lòng vàng, bưởi da xanh, ổi), Bầu Tiên có cảnh quan đón khách gần như quanh năm và nằm trong 7 điểm du lịch cộng đồng được tỉnh ưu tiên đầu tư đến năm 2030.",
+                                    "Dạo bước giữa vườn cây ăn quả bốn mùa: Từ chùm vải đỏ tháng 6 đến đồi cam lòng vàng, bưởi ngọt trĩu quả mùa thu đông.\nTrải nghiệm hồ nước & glamping: Nghỉ ngơi tại lều nghỉ ven hồ, chèo SUP, câu cá thư giãn giữa thung lũng xanh.\nTổ chức teambuilding & gia đình: Mặt bằng sân bãi rộng và đường nội bộ thuận tiện cho nhóm đông lẫn trẻ nhỏ.\nThưởng thức ẩm thực đồng quê bên hồ: Kết hợp gà đồi, mì Chũ và trái cây tươi hái tại vườn.",
+                                    "Từ trung tâm phường Chũ đi theo Quốc lộ 31 hướng về phường Phượng Sơn (khu vực Quý Sơn cũ) khoảng 6 km là tới biển chỉ dẫn vào tổ dân phố Đồng Dao, đường nhựa rộng dễ đi.",
+                                    "Liên hệ trước HTX Du lịch Đồng Dao nếu đi đoàn đông, đặt lều glamping nghỉ trưa hoặc đặt trước thực đơn ẩm thực địa phương.",
                                     "vai-thieu,cam-luc-ngan,buoi-ngot-luc-ngan",
                                     21.3845, 106.5122
                             )),
-                    image(6, "gioi-thieu-luc-ngan.webp", "Thung lũng vườn cây xanh giữa triền đồi", "Không gian sinh thái vùng Quý Sơn", 10)),
+                    image(13, "bau-tien-glamping.webp", "Dãy lều nghỉ dưỡng ven hồ sinh thái Bầu Tiên tại phường Phượng Sơn", "Khu glamping ven hồ Bầu Tiên · Hồ Bầu Tiên", 10),
+                    image(14, "bau-tien.webp", "Bungalow trên đồi xanh nhìn ra mặt hồ Bầu Tiên", "Không gian nghỉ dưỡng Hồ Bầu Tiên · Hồ Bầu Tiên", 20)),
             place(6, "doi-cam-buoi-tan-moc", new Destination.Content(
-                            "Thung lũng cam bưởi Tân Mộc – Quý Sơn", DestinationCategory.ORCHARD,
-                            "Tân Mộc, Quý Sơn, Trù Hựu – Lục Ngạn",
-                            "Mỗi độ thu đông, những triền đồi cam lòng vàng, cam ngọt và bưởi da xanh tại đây lại khoác lên sắc vàng rực rỡ dưới nắng hanh.",
-                            "Nếu mùa hè Lục Ngạn nổi tiếng với sắc đỏ của vải thiều thì từ tháng 10 đến giáp Tết Nguyên đán, vùng Tân Mộc – Quý Sơn lại trở thành điểm hẹn của những vườn cam, vườn bưởi sai trĩu quả.",
-                            ORCHARD_SOURCE, null, 60, false,
+                            "Thung lũng cam bưởi & Điểm sinh thái Hoa Quả Sơn", DestinationCategory.ORCHARD,
+                            "Xẻ Cũ (P. Chũ), Tân Mộc (xã Nam Dương) & P. Phượng Sơn – Bắc Ninh",
+                            "Vùng trồng cây có múi trọng điểm mang Chỉ dẫn địa lý Cam Lục Ngạn số 00144 (02/04/2025), nổi bật với Điểm du lịch sinh thái Hoa Quả Sơn tại thôn Xẻ Cũ (công nhận 2023).",
+                            "Từ tháng 10 đến giáp Tết Nguyên đán, các triền đồi Xẻ Cũ, Tân Trường (phường Chũ), Tân Mộc (xã Nam Dương) và phường Phượng Sơn bước vào mùa cam lòng vàng CS1, cam đường Canh, cam V2 và bưởi da xanh trĩu cành.",
+                            CITRUS_SOURCE, null, 60, false,
                             new Profile(
                                     "Tháng 10 – Tháng 1 (Mùa thu đông & giáp Tết)",
                                     "07:30 – 10:30 & 14:00 – 16:30",
                                     "2 – 3 giờ",
-                                    "Cách thị trấn Chũ 5 – 12 km",
-                                    "Khi mùa vải khép lại, vùng đồi Tân Mộc, Quý Sơn và Trù Hựu lại bước vào vụ thu hoạch cây ăn quả có múi rực rỡ nhất trong năm. Những hàng cam lòng vàng, cam đường Canh và bưởi ngọt xếp tầng theo sườn đồi tạo nên bức tranh sắc vàng óng ánh dưới nắng thu đông.\n\nTiết trời hanh khô, mát mẻ cuối năm cực kỳ dễ chịu cho các chuyến dạo vườn cuối tuần và chọn trái cây tươi làm quà biếu.",
-                                    "Tham quan & chụp ảnh vườn cam chín vàng: Những hàng cây trĩu quả sà xuống tận lối đi giữa sườn đồi.\nThưởng thức vị cam bưởi ngọt thanh tại gốc: Tìm hiểu sự khác biệt giữa cam lòng vàng, cam ngọt và bưởi Lục Ngạn.\nChọn mua quà Tết trực tiếp tại nhà vườn: Cắt tại cây với cuống lá xanh tươi.",
-                                    "Đi từ Quốc lộ 31 rẽ vào trục đường đi Quý Sơn hoặc hướng xã Tân Mộc. Có thể di chuyển bằng xe máy hoặc ô tô gia đình.",
-                                    "Xin phép chủ vườn trước khi vào hàng cây chụp ảnh và không chạm mạnh làm rụng quả chín trên cành.",
+                                    "Cách trung tâm phường Chũ 5 – 12 km",
+                                    "Vùng cây có múi tập trung dọc phường Chũ (thôn Xẻ Cũ, Tân Trường – Thanh Hải cũ), xã Nam Dương (vùng Tân Mộc cũ) và phường Phượng Sơn. Ngày 02/04/2025, Cục Sở hữu trí tuệ ban hành Quyết định số 252/QĐ-SHTT cấp Chỉ dẫn địa lý số 00144 cho cam “Lục Ngạn” với 3 giống chủ lực: cam CS1 (lòng vàng), cam đường Canh (cam ngọt) và cam V2.\n\nNổi bật trong cụm trải nghiệm là Điểm du lịch sinh thái Hoa Quả Sơn (tại thôn Xẻ Cũ, P. Chũ, rộng khoảng 10 ha do HTX Thanh Hải vận hành, công nhận năm 2023) — nơi du khách dễ dàng kết hợp tham quan vườn cam bưởi VietGAP/hữu cơ, chụp ảnh mùa quả chín vàng và ghé chùa Sẻ cổ lân cận.",
+                                    "Tham quan Điểm sinh thái Hoa Quả Sơn (Xẻ Cũ): Vườn mẫu ~10 ha trồng đủ cam lòng vàng, cam ngọt, bưởi da xanh, đào đường.\nNếm đối chiếu 3 giống cam Chỉ dẫn địa lý 00144: Thử vị thanh của cam CS1, ngọt sắc của cam Canh và mọng nước của cam V2.\nTìm hiểu vườn bưởi da xanh & bưởi ngọt Tân Mộc – Tân Trường: Quan sát kỹ thuật bao trái chống ruồi vàng chuẩn hữu cơ.\nChọn quà Tết cắt tại cây: Tự tay chọn những cặp cam bưởi còn cuống lá xanh tươi mang về.",
+                                    "Đi từ Quốc lộ 31 rẽ vào đường liên phường hướng Xẻ Cũ – Thanh Hải cũ (cách trung tâm Chũ ~6 km) hoặc rẽ cầu Chũ sang trục Nam Dương – Tân Mộc.",
+                                    "Hỏi nhà vườn trước loại giống đang đúng độ chín hái trong tuần; xin phép trước khi đi sâu vào hàng cây và không bẻ gãy cành mang quả.",
                                     "cam-luc-ngan,buoi-ngot-luc-ngan",
                                     21.3965, 106.4868
                             )),
-                    image(7, "cam.webp", "Những trái cam chín vàng trong giỏ", "Mùa cam chín tại Lục Ngạn", 10)),
+                    image(15, "vuon-cam-tan-moc.webp", "Nhà vườn cắt cam chín vàng trên sườn đồi vùng Chũ – Nam Dương", "Thu hoạch cam tại vườn · Báo Bắc Ninh", 10),
+                    image(16, "cam.webp", "Những sọt cam Lục Ngạn chín vàng thu hái trong ngày", "Phân loại cam chín vàng · Báo Bắc Ninh", 20),
+                    image(17, "buoi-ngot-vuon.webp", "Vườn bưởi ngọt sai trĩu quả tại vùng cây ăn quả Lục Ngạn", "Vườn bưởi Lục Ngạn mùa thu đông · Báo Bắc Ninh", 30)),
             place(7, "den-ha-hong-giang", new Destination.Content(
                             "Đền Hả (Di tích lịch sử Quốc gia)", DestinationCategory.HERITAGE,
-                            "Thôn Kép 1, xã Hồng Giang – Lục Ngạn",
-                            "Ngôi đền cổ linh thiêng thờ danh tướng Vũ Thành thời Lý, lưu giữ dấu ấn lịch sử chống giặc Tống và lễ hội truyền thống mùng 8 tháng Giêng.",
-                            "Đền Hả là di tích lịch sử – văn hóa cấp Quốc gia tiêu biểu của Lục Ngạn, nằm giữa vùng vườn cây xanh mát xã Hồng Giang. Du khách tới đây vừa chiêm bái cảnh quan cổ kính vừa tìm hiểu truyền thống yêu nước của vùng đất.",
-                            LANDSCAPE_SOURCE, null, 70, false,
+                            "Thôn Kép 1, phường Chũ – tỉnh Bắc Ninh (xã Hồng Giang cũ)",
+                            "Tọa lạc trên gò Kỳ Lân (Rừng Từ), được công nhận Di tích lịch sử – văn hóa cấp Quốc gia theo QĐ 154/QĐ ngày 25/01/1991, thờ Thượng tướng quân Thân Cảnh Phúc (tức Vũ Thành tôn thần).",
+                            "Ngôi đền cổ kiến trúc chữ Tam nằm dưới tán cổ thụ xanh mát ngay giữa vùng vải thiều phường Chũ (Hồng Giang cũ). Hàng năm vào mùng 8 tháng Giêng âm lịch, lễ hội Đền Hả diễn ra trang trọng thu hút đông đảo người dân và du khách thập phương.",
+                            DEN_HA_SOURCE, null, 70, false,
                             new Profile(
-                                    "Tháng Giêng (Lễ hội mùng 8/1 âm lịch) & Quanh năm",
+                                    "Lễ hội mùng 8 tháng Giêng âm lịch & Quanh năm",
                                     "07:30 – 11:00 & 14:00 – 16:30",
                                     "1 – 2 giờ",
-                                    "Cách trung tâm thị trấn Chũ ~5 km về phía Tây",
-                                    "Tọa lạc trên gò đất cao rợp bóng cổ thụ tại xã Hồng Giang, Đền Hả thờ Thân Cảnh Phúc và danh tướng Vũ Thành – những thủ lĩnh dân tộc vùng núi phía Bắc có công lớn trong cuộc kháng chiến chống quân Tống thế kỷ XI bên phòng tuyến sông Như Nguyệt.\n\nNgôi đền vẫn lưu giữ nhiều hiện vật cổ quý giá cùng không gian trầm mặc bên sông Lục Nam. Hàng năm vào mùng 8 tháng Giêng, lễ hội Đền Hả thu hút đông đảo người dân và du khách thập phương về dâng hương, xem rước kiệu và các trò chơi dân gian.",
-                                    "Chiêm bái kiến trúc đền cổ & cổ thụ trăm năm: Không gian thanh tịnh tách biệt khỏi nhịp sống ồn ào.\nTìm hiểu lịch sử phòng tuyến chống Tống thế kỷ XI: Câu chuyện về tướng quân Vũ Thành vùng đất Lục Ngạn.\nTrải nghiệm lễ hội Đền Hả đầu xuân: Nghi lễ rước kiệu truyền thống và sinh hoạt văn hóa cộng đồng.\nKết hợp ghé vườn vải Hồng Giang ngay lân cận: Đền nằm ngay trung tâm vùng vải thiều nổi tiếng.",
-                                    "Từ thị trấn Chũ đi theo Quốc lộ 31 hướng về TP. Bắc Giang khoảng 4 km rồi rẽ vào xã Hồng Giang hơn 1 km. Đường lớn, xe du lịch vào tận cổng đền.",
-                                    "Ăn mặc trang nghiêm, lịch sự khi vào khu vực thờ tự; giữ gìn trật tự và không xả rác trong khuôn viên di tích.",
+                                    "Cách trung tâm phường Chũ ~5 km về phía Tây",
+                                    "Tọa lạc trên núi/gò Kỳ Lân (Rừng Từ) thuộc thôn Kép 1, phường Chũ (trước đây là xã Hồng Giang, huyện Lục Ngạn), Đền Hả được công nhận Di tích lịch sử – văn hóa cấp Quốc gia theo Quyết định số 154/QĐ ngày 25/01/1991 của Bộ Văn hóa – Thông tin.\n\nNgôi đền có kiến trúc kiểu chữ Tam truyền thống, thờ Thượng tướng quân Thân Cảnh Phúc (tức Vũ Thành tôn thần) – vị phò mã nhà Lý và thủ lĩnh người Tày vùng Động Giáp có công lớn trong cuộc kháng chiến chống quân Tống thế kỷ XI (1075–1077) bên phòng tuyến sông Như Nguyệt. Vào mùng 8 tháng Giêng hàng năm, lễ hội Đền Hả tái hiện nghi lễ rước kiệu cổ truyền cùng nhiều sinh hoạt văn hóa cộng đồng đặc sắc.",
+                                    "Chiêm bái kiến trúc chữ Tam dưới tán cổ thụ: Không gian linh thiêng, rợp bóng cây cổ thụ ngay cạnh triền đồi vải thiều.\nTìm hiểu lịch sử phòng tuyến chống Tống 1075–1077: Dấu ấn hào khí của tướng quân Thân Cảnh Phúc (Vũ Thành tôn thần).\nHòa mình vào Lễ hội Đền Hả (mùng 8 tháng Giêng): Nghi thức rước kiệu truyền thống và các trò chơi dân gian vùng Chũ.\nGhép tuyến thuận đường cùng vườn vải Hồng Giang & Hồ Khuôn Thần: Cách vườn vải chỉ vài phút chạy xe.",
+                                    "Từ trung tâm phường Chũ đi theo Quốc lộ 31 hướng về phía Tây khoảng 4 km tới khu vực ngã ba Kép – Hồng Giang, rẽ vào hơn 1 km là tới cổng Đền Hả (đường lớn cho ô tô du lịch).",
+                                    "Ăn mặc trang nghiêm, lịch sự khi bước vào nội tự; giữ gìn vệ sinh và không tự ý chạm vào đồ thờ, sắc phong cổ trong khuôn viên di tích.",
                                     "vai-thieu,mi-chu",
                                     21.3764, 106.5338
                             )),
-                    image(8, "gioi-thieu-luc-ngan.webp", "Cảnh quan vùng đồi cây xanh xã Hồng Giang", "Vùng di tích và đồi vườn Hồng Giang", 10)),
+                    image(18, "den-ha.webp", "Kiến trúc mái ngói cổ kính và sân Đền Từ Hả dưới bóng cây xanh", "Đền Từ Hả · Khanhngujen / Wikimedia Commons (Public Domain)", 10),
+                    image(19, "den-ha-le-hoi.webp", "Lễ hội rước kiệu truyền thống đầu xuân tại Đền Hả", "Lễ hội Đền Hả · Cổng Du lịch Bắc Ninh", 20)),
             place(8, "chua-am-vai", new Destination.Content(
-                            "Chùa Am Vãi (Núi Am Vãi)", DestinationCategory.HERITAGE,
-                            "Đỉnh núi Am Vãi, xã Nam Dương – Lục Ngạn",
-                            "Ngôi chùa cổ ẩn mình trên đỉnh núi Am Vãi gắn với truyền thuyết bàn cờ Tiên, dấu chân Phật và phiên chợ Âm Dương độc đáo đêm mùng 1 tháng 3 âm lịch.",
-                            "Chùa Am Vãi là điểm đến tâm linh và trekking nhẹ hấp dẫn của Lục Ngạn, nổi bật với cảnh mây núi bao la nhìn xuống thung lũng sông Lục Nam và những nét sinh hoạt văn hóa cổ truyền.",
-                            LANDSCAPE_SOURCE, null, 80, false,
+                            "Chùa Am Vãi (Am Ni Tự)", DestinationCategory.HERITAGE,
+                            "Đỉnh núi Am Vãi, xã Nam Dương – tỉnh Bắc Ninh",
+                            "Ngôi cổ tự hơn 700 năm gắn với Thiền phái Trúc Lâm Yên Tử thời Lý – Trần, xếp hạng Di tích cấp Quốc gia năm 2017; nổi tiếng với hai tháp đá cổ, dấu chân Phật và Chợ Âm Dương tháng 3 âm lịch.",
+                            "Nằm trên sườn Tây dãy Yên Tử (dãy Huyền Đinh), Chùa Am Vãi thu hút du khách hành hương và leo núi săn mây ngắm trọn thung lũng sông Lục Nam, kết hợp trải nghiệm phiên chợ Âm Dương đặc sắc đêm mùng 1 rạng sáng mùng 2 tháng 3 âm lịch.",
+                            AM_VAI_SOURCE, null, 80, false,
                             new Profile(
-                                    "Tháng 1 – Tháng 3 âm lịch (Đặc biệt đêm mùng 1/3 âm lịch)",
+                                    "Tháng 1 – 3 âm lịch (Chợ Âm Dương 1/3 âm lịch; Hội 23/3 âm lịch)",
                                     "06:30 – 10:30 & 14:30 – 17:00",
                                     "Nửa ngày",
-                                    "Cách thị trấn Chũ ~10 km về phía Nam",
-                                    "Nằm trên đỉnh núi Am Vãi thuộc dãy Huyền Đinh (xã Nam Dương), chùa Am Vãi được xây dựng từ thời Lý – Trần và gắn với nhiều truyền thuyết dân gian như dấu chân Phật in trên đá, Giếng Tiên quanh năm không cạn, Hang Tiền và Bàn cờ Tiên.\n\nTừ sân chùa nhìn xuống là thung lũng Chũ xanh thẳm với dòng sông Lục Nam uốn lượn. Đặc biệt, vào đêm mùng 1 rạng sáng mùng 2 tháng 3 âm lịch hàng năm, nơi đây diễn ra phiên chợ Âm Dương mang đậm màu sắc tín ngưỡng cầu may và giao lưu văn hóa bản địa.",
-                                    "Leo núi & săn mây buổi sớm trên đỉnh Am Vãi: Ngắm toàn cảnh vùng đồi Lục Ngạn từ trên cao.\nKhám phá các điểm tích cổ trên núi: Giếng Tiên, bàn cờ Tiên và phiến đá in dấu chân.\nTìm hiểu phiên chợ Âm Dương truyền thống: Nét văn hóa tâm linh đặc sắc vào tháng 3 âm lịch hàng năm.\nKết hợp ghé làng nghề mì Chũ Thủ Dương: Cùng nằm trên trục xã Nam Dương.",
-                                    "Từ thị trấn Chũ đi qua cầu Chũ hướng xã Nam Dương, đi qua thôn Thủ Dương để lên chân núi Am Vãi. Du khách gửi xe dưới chân núi và đi bộ theo đường bậc lên chùa.",
-                                    "Đi giày thể thao bám tốt và mang đủ nước uống khi leo bậc đá. Nếu đi vào dịp hội đêm tháng 3 âm lịch, mang theo đèn pin nhỏ và áo ấm mỏng.",
+                                    "Cách trung tâm phường Chũ ~10 km về phía Nam",
+                                    "Chùa Am Vãi (tên chữ là Am Ni Tự) tọa lạc trên núi Am Ni thuộc dãy Huyền Đinh — sườn Tây dãy Yên Tử, địa bàn xã Nam Dương, tỉnh Bắc Ninh. Được xếp hạng Di tích cấp tỉnh năm 2002 và chính thức công nhận Di tích lịch sử – văn hóa cấp Quốc gia năm 2017, ngôi cổ tự hình thành từ thời Lý – Trần với hơn 700 năm lịch sử gắn cùng Thiền phái Trúc Lâm Yên Tử.\n\nHiện chùa còn lưu giữ hai ngôi tháp đá cổ, dấu tích Hang Tiền, Hang Gạo, Giếng Tiên quanh năm không cạn, Bàn cờ Tiên và phiến đá dấu chân Phật. Đặc biệt, đêm mùng 1 rạng sáng mùng 2 tháng 3 âm lịch diễn ra phiên chợ Âm Dương độc đáo, nối tiếp bởi ngày hội chùa vào 23 tháng 3 âm lịch.",
+                                    "Chiêm bái Am Ni Tự & hai ngôi tháp đá cổ: Cảm nhận dấu ấn Thiền phái Trúc Lâm Yên Tử trên đỉnh núi thiêng.\nKhám phá hệ thống tích cổ trên núi: Giếng Tiên, Bàn cờ Tiên, Hang Tiền, Hang Gạo và tảng đá in dấu chân Phật.\nSăn mây & ngắm sông Lục Nam uốn lượn: Mở rộng tầm mắt bao quát vùng đồi vải và cánh đồng Nam Dương bên dưới.\nTìm hiểu Chợ Âm Dương (đêm mùng 1/3 âm lịch) & hội 23/3 âm lịch: Kết hợp ghé làng nghề mì Chũ Thủ Dương ngay dưới chân tuyến đường.",
+                                    "Từ trung tâm phường Chũ qua cầu Chũ vào xã Nam Dương, đi qua thôn Thủ Dương hướng về chân núi Am Vãi (~10 km). Du khách gửi xe dưới chân núi rồi đi bộ theo đường bậc đá lên chùa.",
+                                    "Đi giày thể thao bám tốt, mang nước uống và trang phục gọn lịch sự khi hành hương leo bậc núi; nếu dự hội Chợ Âm Dương ban đêm cần chuẩn bị đèn pin và áo khoác ấm.",
                                     "mi-chu,vai-thieu-say-kho",
                                     21.3268, 106.5685
                             )),
-                    image(9, "doi-ho.webp", "Khung cảnh núi đồi và mây trời Lục Ngạn", "Vùng núi đồi phía Nam Lục Ngạn", 10)),
+                    image(20, "chua-am-vai.webp", "Chánh điện mái đỏ và tượng Quan Âm Chùa Am Vãi trên sườn núi Am Ni", "Chùa Am Vãi · Cổng Du lịch Bắc Ninh", 10),
+                    image(21, "chua-am-vai-thap-co.webp", "Tháp cổ thời Trần nằm giữa rừng núi Am Vãi xã Nam Dương", "Tháp đá cổ Chùa Am Vãi · Cổng Du lịch Bắc Ninh", 20)),
             place(9, "cho-phien-tan-son", new Destination.Content(
-                            "Chợ phiên & Không gian văn hóa Tân Sơn", DestinationCategory.CULTURE,
-                            "Xã Tân Sơn – vùng cao Lục Ngạn",
-                            "Điểm hẹn giao thương nông sản rừng và lưu giữ làn điệu dân ca hát Sli, hát Sloong hao truyền thống của đồng bào vùng cao Lục Ngạn.",
-                            "Ghé thăm xã vùng cao Tân Sơn để cảm nhận nhịp sống mộc mạc của đồng bào Tày, Nùng, thưởng thức ẩm thực chợ phiên và lắng nghe những làn điệu dân ca vang vọng qua các sườn đồi.",
-                            LANDSCAPE_SOURCE, null, 90, false,
+                            "Chợ phiên & Hội hát Sloong hao Tân Sơn", DestinationCategory.CULTURE,
+                            "Xã Tân Sơn – tỉnh Bắc Ninh (hợp nhất Tân Sơn & Cấm Sơn)",
+                            "Không gian giao thương vùng cao nổi tiếng với Chợ tình Thác Lười – Phiên chợ Xuân Tân Sơn (11–14 tháng Giêng) và những làn điệu hát đối đáp Sloong hao, hát Sli của đồng bào Nùng, Tày.",
+                            "Ghé xã vùng cao Tân Sơn để hòa mình vào phiên chợ sáng sớm còn vương sương núi, thưởng thức xôi ngũ sắc, bánh trứng kiến mùa xuân và lắng nghe làn điệu dân ca giao duyên vang vọng giữa đồi núi Đông Bắc.",
+                            TAN_SON_SOURCE, null, 90, false,
                             new Profile(
-                                    "Các ngày phiên chợ & Tháng Giêng – Tháng 3 (Mùa hội hát Sloong hao)",
+                                    "Phiên chợ sáng quanh năm · Hội Xuân 11–14 tháng Giêng",
                                     "06:00 – 10:30 sáng",
                                     "2 – 3 giờ",
-                                    "Cách thị trấn Chũ ~35 km về phía Bắc",
-                                    "Tân Sơn là xã vùng cao giàu bản sắc văn hóa dân tộc nhất của Lục Ngạn, nổi tiếng với Hội hát Sloong hao (hát Sli) mùa xuân của đồng bào Nùng, Tày thu hút hàng nghìn người từ khắp vùng Đông Bắc về giao duyên, kết bạn.\n\nVào mỗi buổi chợ phiên sáng sớm, người dân các bản mang xuống chợ đủ loại sản vật núi rừng như măng đắng, mật ong rừng, xôi ngũ sắc, gà đồi và nông sản địa phương, tạo nên bức tranh sinh hoạt vùng cao đầy sức sống.",
-                                    "Hòa mình vào phiên chợ vùng cao sáng sớm: Khám phá sản vật địa phương, nông cụ và trang phục truyền thống.\nNghe làn điệu hát Sli, Sloong hao & Soọng Cô: Trải nghiệm di sản văn hóa phi vật thể độc đáo vào dịp lễ hội xuân.\nThưởng thức ẩm thực chợ phiên: Xôi ngũ sắc, bánh dày, phở chua và rượu men lá vùng cao.",
-                                    "Từ thị trấn Chũ theo đường đi Sơn Hải – Tân Sơn hoặc từ Quốc lộ 279 hướng Lạng Sơn rẽ vào. Đường đồi núi uốn lượn, nên đi vào buổi sáng sớm khi chợ đông vui nhất.",
-                                    "Chợ phiên vùng cao họp rất sớm và tan nhanh từ khoảng 10h30 trưa. Tôn trọng phong tục tập quán địa phương và hỏi ý kiến trước khi chụp ảnh chân dung người dân.",
-                                    "xoi-ngu-sac-banh-trung-kien,ruou-men-la-kien-thanh",
+                                    "Cách phường Chũ ~30 – 35 km về phía Bắc (qua ĐT 290 – QL 279)",
+                                    "Sau Nghị quyết 1658/NQ-UBTVQH15 (từ 01/07/2025), xã Tân Sơn mới được hợp nhất từ xã Tân Sơn và xã Cấm Sơn (tỉnh Bắc Ninh). Đây là vùng cư trú lâu đời và đậm đặc bản sắc của đồng bào Nùng, Tày gắn liền với Phiên chợ Xuân vùng cao Tân Sơn (còn gọi là Chợ tình Thác Lười), diễn ra tưng bừng từ ngày 11 đến 14 tháng Giêng âm lịch.\n\nTại phiên chợ sáng thường nhật cũng như ngày hội xuân, bà con diện áo chàm truyền thống mang nông sản rừng, mật ong hoa vải, xôi ngũ sắc, măng đắng ra trao đổi và cất tiếng hát Sloong hao đối đáp giao duyên đầy trữ tình.",
+                                    "Hòa nhịp Phiên chợ Xuân & Hội hát Sloong hao (11–14 tháng Giêng): Lắng nghe những làn điệu dân ca giao duyên lâu đời của người Nùng.\nKhám phá sạp hàng chợ phiên sáng sớm: Tìm mua mật ong vùng hoa vải, nông sản rừng, dụng cụ mây tre và thổ cẩm thủ công.\nThưởng thức ẩm thực vùng cao nóng hổi: Xôi ngũ sắc, bánh dày, phở chua, bánh trứng kiến cuối xuân và rượu men lá.\nGhép tuyến thăm Bản Bắc Hoa & Hồ Cấm Sơn: Chỉ mất vài phút di chuyển sang các điểm du lịch sinh thái – cộng đồng cùng địa bàn xã.",
+                                    "Từ phường Chũ đi Quốc lộ 31 tới ngã ba Kép, rẽ ĐT 290 qua Phong Vân vào Quốc lộ 279 hướng Lạng Sơn tới trung tâm xã Tân Sơn.",
+                                    "Chợ phiên họp rất sớm từ 06:00 và vãn khách sau 10:30 trưa; tôn trọng phong tục văn hóa và xin phép trước khi chụp ảnh chân dung bà con dân tộc.",
+                                    "xoi-ngu-sac-banh-trung-kien,ruou-men-la-kien-thanh,mat-ong",
                                     21.5462, 106.6085
                             )),
-                    image(10, "gioi-thieu-luc-ngan.webp", "Triền đồi xanh vùng cao Lục Ngạn", "Không gian vùng cao Tân Sơn", 10))
+                    image(22, "cho-phien-tan-son.webp", "Giao lưu hát đối đáp dân ca Sloong hao tại chợ xuân Tân Sơn", "Hội hát Sloong hao Tân Sơn · Báo Bắc Giang", 10),
+                    image(23, "van-hoa-tan-son.webp", "Phụ nữ dân tộc Nùng trong trang phục áo chàm truyền thống ngày hội xuân", "Trang phục truyền thống Tân Sơn · Báo Bắc Giang", 20)),
+            place(10, "ban-bac-hoa", new Destination.Content(
+                            "Bản Bắc Hoa (Làng cổ nhà trình tường)", DestinationCategory.CULTURE,
+                            "Thôn Bắc Hoa, xã Tân Sơn – tỉnh Bắc Ninh",
+                            "Điểm du lịch cộng đồng tiêu biểu trong 7 điểm cộng đồng được tỉnh đầu tư giai đoạn 2023–2030, lưu giữ nguyên vẹn cụm nhà trình tường đất nện dày 40–50 cm lợp ngói âm dương của người Nùng.",
+                            "Nằm yên bình giữa thung lũng núi rừng Tân Sơn gần hồ Cấm Sơn, Bản Bắc Hoa gây ấn tượng bởi kiến trúc nhà trình tường cổ “mùa đông ấm, mùa hè mát”, không hàng rào chia cắt, rực rỡ hoa mận, hoa cải mùa xuân và sinh hoạt văn hóa Sloong hao đặc sắc.",
+                            TAN_SON_SOURCE, null, 100, false,
+                            new Profile(
+                                    "Đẹp nhất Mùa Xuân (hoa cải – hoa mận) & Quanh năm",
+                                    "07:00 – 11:00 & 14:30 – 17:00",
+                                    "2 – 4 giờ",
+                                    "Cách phường Chũ ~24 – 25 km (cách trung tâm xã Tân Sơn ~2 km)",
+                                    "Thôn Bắc Hoa (xã Tân Sơn, tỉnh Bắc Ninh) là ngôi làng cổ của đồng bào dân tộc Nùng còn bảo tồn được cụm kiến trúc nhà trình tường truyền thống hiếm có ở vùng Đông Bắc. Những bức tường đất sét nện thủ công trong khuôn gỗ dày 40–50 cm kết hợp mái ngói âm dương rêu phong mang lại đặc tính “mùa đông ấm, mùa hè mát”, quần tụ thành khu lõi không rào chắn kiên cố mà kết nối bằng lối đi chung và bờ đá mộc mạc.\n\nNhờ giá trị nguyên sơ đó, Bản Bắc Hoa là một trong 7 điểm du lịch cộng đồng tiêu biểu được UBND tỉnh phê duyệt danh sách hỗ trợ quy hoạch 1/500 và đầu tư hạ tầng giai đoạn 2023–2030.",
+                                    "Chiêm ngưỡng cụm nhà trình tường mái ngói âm dương: Khám phá kỹ thuật dựng tường đất nện không cột kèo độc đáo tồn tại qua nhiều thế hệ.\nNgắm thung lũng hoa mùa xuân: Tháng 1–3 âm lịch bản làng rực sắc hoa đào, hoa mận và thảm hoa cải vàng quanh nhà.\nGiao lưu văn hóa Nùng & dệt thổ cẩm: Nghe câu hát Sloong hao của câu lạc bộ văn nghệ bản và thưởng thức xôi ngũ sắc nóng.\nKết hợp tham quan Hồ Cấm Sơn & Chợ phiên Tân Sơn: Ba điểm nằm cùng trục không gian du lịch vùng cao Tân Sơn – Sơn Hải.",
+                                    "Từ trung tâm phường Chũ theo Quốc lộ 31 tới ngã ba Kép, rẽ ĐT 290 khoảng 15 km rồi rẽ Quốc lộ 279 chừng 7 km hướng Lạng Sơn tới trung tâm xã Tân Sơn, đi tiếp đường nhựa ~2 km vào thôn Bắc Hoa.",
+                                    "Giữ yên tĩnh cho không gian sinh hoạt của hộ dân vùng lõi; không tự ý bước vào hiên nhà riêng khi chưa được gia chủ đồng ý và mang giày đế bằng dễ di chuyển trên lối đất đá.",
+                                    "xoi-ngu-sac-banh-trung-kien,mat-ong,ruou-men-la-kien-thanh",
+                                    21.5711, 106.6389
+                            )),
+                    image(24, "ban-bac-hoa-tan-son.webp", "Du khách tham quan cụm nhà trình tường lợp ngói âm dương tại Bản Bắc Hoa, xã Tân Sơn", "Bản Bắc Hoa Tân Sơn · Báo Bắc Giang", 10),
+                    image(25, "van-hoa-tan-son.webp", "Người dân bản địa trong trang phục chàm truyền thống tại vùng cao Tân Sơn", "Văn hóa người Nùng Tân Sơn · Báo Bắc Giang", 20))
     );
+
+    static {
+        reset();
+    }
 
     private DestinationDemo() {}
 
@@ -195,6 +292,6 @@ final class DestinationDemo {
     }
 
     private static Destination.Photo image(long id, String asset, String alt, String caption, int sortOrder) {
-        return new Destination.Photo(id, asset, false, alt, caption, true, sortOrder);
+        return new Destination.Photo(id, asset, false, alt, caption, false, sortOrder);
     }
 }

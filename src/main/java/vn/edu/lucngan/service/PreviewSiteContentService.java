@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.context.annotation.Profile;
@@ -15,9 +16,9 @@ import vn.edu.lucngan.dto.SeasonBlock;
 @Service
 @Profile("preview")
 public class PreviewSiteContentService implements SiteContentService {
-    private static final Map<String, PageContent> PAGES = pages();
+    private static final Map<String, PageContent> PAGES = new ConcurrentHashMap<>(initialPages());
 
-    private static Map<String, PageContent> pages() {
+    private static Map<String, PageContent> initialPages() {
         var pages = new HashMap<>(Map.ofEntries(
                 Map.entry("HOME", new PageContent(
                         "Khám phá Lục Ngạn – mùa vải chín",
@@ -52,12 +53,28 @@ public class PreviewSiteContentService implements SiteContentService {
                         "Xác nhận giờ đón khách, tình trạng thu hoạch, chi phí trải nghiệm và lối đi vào vườn. Hỏi trước xem có thể tự hái vải hay cần người hướng dẫn.")),
                 Map.entry("HOME_GUIDE_GIFTS", new PageContent(
                         "Chọn đặc sản mang về",
-                        "Hỏi thời điểm hái và cách giữ vải tươi trên đường về. Với mì Chũ đóng gói, kiểm tra ngày sản xuất, hạn dùng và hướng dẫn bảo quản."))
+                        "Hỏi thời điểm hái và cách giữ vải tươi trên đường về. Với mì Chũ đóng gói, kiểm tra ngày sản xuất, hạn dùng và hướng dẫn bảo quản.")),
+                Map.entry("CONTACT_ADDRESS", new PageContent("Địa chỉ", "Trục Quốc lộ 31, xã Lục Ngạn, tỉnh Bắc Ninh")),
+                Map.entry("CONTACT_PHONE", new PageContent("Điện thoại", "0987 654 321")),
+                Map.entry("CONTACT_EMAIL", new PageContent("Email", "dulich@lucngan.vn")),
+                Map.entry("CONTACT_FACEBOOK", new PageContent("Facebook", "https://facebook.com/dulichlucngan")),
+                Map.entry("CONTACT_ZALO", new PageContent("Zalo", "https://zalo.me/0987654321"))
         ));
         for (var block : SeasonBlock.values()) {
             pages.putIfAbsent(block.key(), block.sample());
         }
-        return Map.copyOf(pages);
+        return pages;
+    }
+
+    public static void publish(String key, PageContent content) {
+        if (key != null && content != null) {
+            PAGES.put(key, content);
+        }
+    }
+
+    public static void reset() {
+        PAGES.clear();
+        PAGES.putAll(initialPages());
     }
 
     @Override

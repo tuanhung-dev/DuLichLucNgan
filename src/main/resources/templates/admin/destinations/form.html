@@ -143,14 +143,29 @@
         </form>
 
         <div class="admin-card destination-admin-publication" th:if="${place != null}">
-            <h2>Công bố</h2>
-            <div th:if="${place.published()}">
-                <h3 th:text="${place.content.title}">Tên đang hiển thị</h3>
-                <p class="admin-prose" th:text="${place.content.summary}">Mô tả đang hiển thị.</p>
-                <a class="text-link" th:href="@{/dia-diem/{slug}(slug=${place.slug})}">Xem bản công khai ↗</a>
+            <h2>Công bố &amp; Đối chiếu bản nháp</h2>
+            <div class="admin-compare-box admin-public-version">
+                <span class="destination-admin-status" th:attr="data-state=${place.published() ? 'PUBLISHED' : place.status.name()}"
+                      th:text="${place.published() ? 'Bản đang công bố' : place.statusLabel()}">Bản đang công bố</span>
+                <div th:if="${place.published()}">
+                    <h3 th:text="${place.content.title}">Tên đang hiển thị</h3>
+                    <p class="admin-prose" th:text="${place.content.summary}">Mô tả đang hiển thị.</p>
+                    <a class="text-link" th:href="@{/dia-diem/{slug}(slug=${place.slug})}">Xem bản công khai ↗</a>
+                </div>
+                <p th:unless="${place.published()}">Địa điểm đang ẩn trên trang khách cho đến khi được công bố.</p>
             </div>
-            <p th:unless="${place.published()}">Địa điểm đang ẩn trên trang khách.</p>
-            <p class="admin-hint" th:if="${place.editable() && hasChanges}">Có nội dung hoặc ảnh đang chờ công bố.</p>
+            <div class="admin-compare-box admin-draft-version" th:if="${place.editable()}">
+                <span class="destination-admin-status" data-state="DRAFT">Bản nháp đang biên tập</span>
+                <p class="admin-hint" th:if="${hasChanges}">
+                    Có nội dung hoặc ảnh mới đã lưu nháp nhưng <strong>chưa công bố</strong>. Khách tham quan vẫn xem bản cũ cho đến khi bạn bấm Công bố.
+                </p>
+                <p class="admin-hint" th:if="${place.published() && !hasChanges}">
+                    Bản nháp đang khớp với bản đang công bố trên trang khách.
+                </p>
+                <p class="admin-hint" th:if="${!place.published() && !hasChanges}">
+                    Bản nháp đã sẵn sàng để kiểm tra và bấm Công bố khi hoàn chỉnh.
+                </p>
+            </div>
             <div class="destination-admin-mutations">
                 <form method="post" th:if="${place.editable() && (!place.published() || hasChanges)}"
                       th:action="@{/admin/dia-diem/{id}/cong-bo(id=${place.id})}">
@@ -173,6 +188,13 @@
                         <button type="submit" class="site-button admin-secondary">Xác nhận lưu trữ</button>
                     </form>
                 </details>
+            </div>
+            <div class="admin-related-links">
+                <h3>Nội dung liên quan</h3>
+                <ul>
+                    <li><a class="text-link" th:href="@{/admin/htx(q=${place.slug})}">Quản lý HTX gắn với địa điểm này →</a></li>
+                    <li><a class="text-link" th:href="@{/admin/tour}">Xem các tour đi qua địa điểm →</a></li>
+                </ul>
             </div>
         </div>
     </div>

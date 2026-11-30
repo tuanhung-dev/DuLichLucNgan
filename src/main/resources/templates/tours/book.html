@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Đặt tour du lịch Lục Ngạn', 'Chọn tour, ngày khởi hành và gửi yêu cầu đặt tour Lục Ngạn nhanh chóng.', 'tour-booking', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width booking-page booking-studio" tabindex="-1">
+    <nav class="breadcrumb-nav booking-path" aria-label="Đường dẫn">
+        <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="/tour" th:href="@{/tour}">Tour</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Đặt tour</span>
+    </nav>
+
+    <header class="booking-heading">
+        <div>
+            <h1>Đặt tour du lịch Lục Ngạn</h1>
+            <p>Chọn hành trình, ngày khởi hành và thông tin liên hệ để nhận mã vé điện tử ngay.</p>
+        </div>
+        <div class="booking-heading-actions">
+            <a class="text-link" th:href="@{/tour}">Xem chi tiết tour →</a>
+            <a class="text-link" th:href="@{/dang-ky-tham-quan/tra-cuu}">Tra cứu mã đơn →</a>
+        </div>
+    </header>
+
+    <ol class="booking-stepper" id="booking-stepper" aria-label="Các bước đặt tour">
+        <li class="is-active" data-step-item="1">
+            <span>1</span>
+            <div><strong>Chọn hành trình &amp; lịch đi</strong></div>
+        </li>
+        <li data-step-item="2">
+            <span>2</span>
+            <div><strong>Thông tin liên hệ</strong></div>
+        </li>
+        <li data-step-item="3">
+            <span>3</span>
+            <div><strong>Xác nhận &amp; nhận mã vé</strong></div>
+        </li>
+    </ol>
+
+    <aside class="tour-lock-banner" role="alert" th:if="${globalLock != null && globalLock.locked}" style="margin-bottom:1.15rem;">
+        <div>
+            <p class="tour-lock-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> Hệ thống đang tạm khóa nhận đặt tour</p>
+            <p th:text="${globalLock.effectiveReason()}"></p>
+        </div>
+        <a class="site-button site-button-primary" th:href="@{/lien-he}">Liên hệ tư vấn →</a>
+    </aside>
+
+    <aside class="tour-lock-banner" role="status" style="margin-bottom:1.15rem;"
+           th:if="${(globalLock == null || !globalLock.locked) && selectedLock != null && selectedLock.locked}">
+        <div>
+            <p class="tour-lock-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> Tour đã chọn hiện đang tạm khóa</p>
+            <p th:text="${selectedLock.reason}"></p>
+        </div>
+        <a class="text-link" th:href="@{/tour}">Chọn tour khác →</a>
+    </aside>
+
+    <section class="booking-selection" th:if="${currentVisitor == null}" aria-label="Đăng nhập nhanh">
+        <div class="booking-selection-copy">
+            <span>Tài khoản khách hàng</span>
+            <strong>Đăng nhập để tự động điền thông tin &amp; theo dõi lịch sử đặt tour</strong>
+            <p>Bạn vẫn có thể đặt tour trực tiếp mà không cần đăng nhập — hệ thống sẽ cấp mã tra cứu <code>LN-...</code> ngay sau khi gửi.</p>
+        </div>
+        <div class="booking-selection-actions">
+            <a class="site-button site-button-primary" th:href="@{/dang-nhap(next='/dat-tour')}">Đăng nhập</a>
+            <a class="site-button site-button-secondary" th:href="@{/dang-ky(next='/dat-tour')}">Đăng ký</a>
+        </div>
+    </section>
+
+    <div class="booking-layout booking-studio-layout">
+        <section class="booking-form-card" aria-labelledby="tour-booking-form-title">
+            <h2 id="tour-booking-form-title" class="visually-hidden">Biểu mẫu đặt tour</h2>
+
+            <p class="booking-note booking-note-success" role="status" th:if="${prefilledFromAccount}">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                Đã tự điền họ tên, số điện thoại và tùy chọn từ tài khoản của bạn.
+            </p>
+
+            <div class="booking-error booking-message" th:if="${#fields.hasErrors('${form.*}')}" role="alert">
+                <strong>Vui lòng kiểm tra lại thông tin:</strong>
+                <ul>
+                    <li th:each="error : ${#fields.errors('${form.*}')}" th:text="${error}"></li>
+                </ul>
+            </div>
+
+            <form class="booking-form" th:action="@{/dat-tour}" th:object="${form}" method="post" id="tour-booking-form" novalidate>
+                <input type="hidden" th:field="*{token}">
+
+                <div class="booking-tour-picker" th:if="${tourCards != null && !tourCards.isEmpty()}">
+                    <span class="booking-section-eyebrow">1. Chọn hành trình tour</span>
+                    <div class="booking-tour-picker-grid">
+                        <button type="button"
+                                class="booking-tour-card"
+                                th:each="card : ${tourCards}"
+                                th:classappend="${(form.target == card.targetValue ? ' is-selected' : '') + (!card.bookable ? ' is-disabled' : '')}"
+                                th:disabled="${!card.bookable}"
+                                th:attr="data-pick-tour=${card.targetValue},
+                                         data-title=${card.title},
+                                         data-meta=${card.durationLabel + ' · ' + card.groupLabel},
+                                         data-price=${card.rawPrice},
+                                         data-unit=${card.priceUnit},
+                                         data-image=${card.imagePath},
+                                         data-min-group=${card.minGroup},
+                                         data-max-group=${card.maxGroup},
+                                         data-lychee=${card.lycheeOnly},
+                                         data-detail=${card.detailPath}">
+                            <span class="booking-tour-thumb">
+                                <img th:src="@{${card.imagePath}}" th:alt="${card.title}" width="320" height="200" loading="lazy">
+                                <span class="booking-tour-badge" th:if="${card.locked}">
+                                    <i class="fa-solid fa-lock" aria-hidden="true"></i> Tạm khóa
+                                </span>
+                                <span class="booking-tour-badge is-season" th:if="${!card.locked && card.lycheeOnly}">
+                                    <i class="fa-solid fa-seedling" aria-hidden="true"></i> Theo mùa vải
+                                </span>
+                                <span class="booking-tour-badge is-yearround" th:if="${!card.locked && !card.lycheeOnly}">
+                                    Quanh năm
+                                </span>
+                            </span>
+                            <span class="booking-tour-info">
+                                <strong th:text="${card.title}">Tên tour</strong>
+                                <small th:text="${card.durationLabel + ' · ' + card.groupLabel}"></small>
+                                <span class="booking-tour-price" th:if="${card.priceLabel != null}" th:text="${card.priceLabel}"></span>
+                                <small class="booking-tour-lock-note" th:if="${!card.bookable && card.lockReason != null && !card.lockReason.isEmpty()}"
+                                       th:text="${card.lockReason}"></small>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="booking-field">
+                    <label for="visit-target">Hành trình đã chọn <span class="booking-required" aria-hidden="true">*</span></label>
+                    <select id="visit-target" th:field="*{target}" required>
+                        <option value="" data-price="0" data-unit="khách">-- Chọn tour du lịch Lục Ngạn --</option>
+                        <option th:each="choice : ${tours}"
+                                th:value="${choice.value}"
+                                th:attr="data-price=${choice.price != null ? choice.price.toPlainString() : '0'},
+                                         data-unit=${choice.priceUnit != null ? choice.priceUnit : 'khách'}"
+                                th:text="${choice.label + (choice.price != null ? ' — ' + T(vn.edu.lucngan.dto.Tour.Content).formatVnd(choice.price) + '/' + (choice.priceUnit != null ? choice.priceUnit : 'khách') : '')}">
+                        </option>
+                    </select>
+                    <p class="booking-error" role="alert" th:if="${#fields.hasErrors('target')}" th:errors="*{target}"></p>
+                </div>
+
+                <div class="booking-studio-divider">
+                    <span class="booking-section-eyebrow">2. Lịch khởi hành &amp; số lượng khách</span>
+                    <div class="booking-grid-three">
+                        <div class="booking-field">
+                            <label for="visit-date">Ngày đi <span class="booking-required" aria-hidden="true">*</span></label>
+                            <input id="visit-date" type="date" th:field="*{visitDate}" th:min="${today}" required>
+                            <p class="booking-hint" id="lychee-date-hint" hidden></p>
+                            <p class="booking-error" role="alert" th:if="${#fields.hasErrors('visitDate')}" th:errors="*{visitDate}"></p>
+                        </div>
+
+                        <div class="booking-field">
+                            <label for="visit-slot">Buổi khởi hành</label>
+                            <div class="booking-slot-pills" role="group" aria-label="Chọn buổi khởi hành">
+                                <button type="button"
+                                        class="booking-slot-pill"
+                                        th:each="s : ${slots}"
+                                        th:classappend="${form.sessionSlot == s.name() ? ' is-active' : ''}"
+                                        th:attr="data-slot-pill=${s.name()}"
+                                        th:text="${s.label()}">Ca sáng</button>
+                            </div>
+                            <select id="visit-slot" class="booking-slot-select-sync" th:field="*{sessionSlot}" aria-label="Buổi khởi hành">
+                                <option th:each="s : ${slots}" th:value="${s.name()}" th:text="${s.label()}">Ca sáng</option>
+                            </select>
+                        </div>
+
+                        <div class="booking-field">
+                            <label for="visit-group">Số lượng khách <span class="booking-required" aria-hidden="true">*</span></label>
+                            <div class="booking-stepper-input">
+                                <button type="button" class="booking-qty-btn" data-qty-step="-1" aria-label="Giảm số khách">−</button>
+                                <input id="visit-group" type="number" th:field="*{groupSize}" min="1" max="50" required>
+                                <button type="button" class="booking-qty-btn" data-qty-step="1" aria-label="Tăng số khách">+</button>
+                            </div>
+                            <p class="booking-error" role="alert" th:if="${#fields.hasErrors('groupSize')}" th:errors="*{groupSize}"></p>
+                        </div>
+                    </div>
+
+                    <div class="booking-preview-card" id="group-tier-card" aria-live="polite">
+                        <span class="booking-preview-badge" id="group-tier-badge">Đoàn ghép / Nhóm nhỏ</span>
+                        <p id="group-tier-copy">Nhóm dưới 5 khách sẽ được hỗ trợ ghép đoàn 5–10 người hoặc tư vấn đi riêng.</p>
+                    </div>
+                </div>
+
+                <div class="booking-studio-divider">
+                    <span class="booking-section-eyebrow">3. Thông tin người đặt</span>
+                    <div class="booking-grid-two">
+                        <div class="booking-field">
+                            <label for="visit-name">Họ và tên <span class="booking-required" aria-hidden="true">*</span></label>
+                            <input id="visit-name" th:field="*{fullName}" maxlength="120" placeholder="Nguyễn Văn A" required>
+                            <p class="booking-error" role="alert" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                        </div>
+                        <div class="booking-field">
+                            <label for="visit-phone">Số điện thoại <span class="booking-required" aria-hidden="true">*</span></label>
+                            <input id="visit-phone" type="tel" th:field="*{phone}" maxlength="32" placeholder="0912345678" required>
+                            <p class="booking-error" role="alert" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+                        </div>
+                    </div>
+
+                    <div class="booking-field">
+                        <label for="visit-email">Email nhận thông tin (tùy chọn)</label>
+                        <input id="visit-email" type="email" th:field="*{email}" maxlength="254" placeholder="email@example.com">
+                        <p class="booking-error" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                    </div>
+
+                    <div class="booking-field">
+                        <label for="visit-note">Ghi chú &amp; điểm đón (tùy chọn)</label>
+                        <textarea id="visit-note" th:field="*{note}" rows="3" maxlength="1500"
+                                  placeholder="Ví dụ: Điểm đón tại trung tâm Chũ, có trẻ nhỏ hoặc người cao tuổi..."></textarea>
+                    </div>
+                </div>
+
+                <div class="booking-mobile-total">
+                    <span>Tổng tiền dự kiến:</span>
+                    <strong id="basic-total-price">Theo thỏa thuận</strong>
+                </div>
+
+                <div class="booking-submit" style="margin-top:1.1rem;">
+                    <button type="submit" class="site-button site-button-primary" id="booking-submit-btn"
+                            th:disabled="${globalLock != null && globalLock.locked}">
+                        Xác nhận đặt tour →
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="booking-studio-aside" aria-label="Tóm tắt đặt tour">
+            <div class="booking-receipt-live" id="live-receipt-card">
+                <figure class="booking-receipt-hero">
+                    <img id="live-receipt-img" src="/images/tour-vuon-vai.webp" th:src="@{/images/tour-vuon-vai.webp}"
+                         alt="Hình ảnh hành trình Lục Ngạn" width="640" height="360">
+                    <span class="booking-receipt-pill" id="live-receipt-badge">Chưa chọn tour</span>
+                </figure>
+                <div class="booking-receipt-body">
+                    <h2 id="live-receipt-title">Chọn một hành trình tour</h2>
+                    <p class="booking-receipt-meta" id="live-receipt-meta">Chọn thẻ tour ở cột bên trái để xem chi tiết tạm tính.</p>
+
+                    <p class="booking-receipt-lock" id="live-receipt-lock" th:if="${selectedLock != null && selectedLock.locked}"
+                       th:text="${selectedLock.reason}"></p>
+
+                    <dl class="booking-receipt-lines">
+                        <div>
+                            <dt>Ngày khởi hành</dt>
+                            <dd id="live-receipt-date">--/--/----</dd>
+                        </div>
+                        <div>
+                            <dt>Buổi đi</dt>
+                            <dd id="live-receipt-slot">Ca sáng (07:30)</dd>
+                        </div>
+                        <div>
+                            <dt>Số lượng khách</dt>
+                            <dd id="live-receipt-guests">2 khách</dd>
+                        </div>
+                        <div>
+                            <dt>Đơn giá tham khảo</dt>
+                            <dd id="live-receipt-unit">Theo thỏa thuận</dd>
+                        </div>
+                        <div class="is-total">
+                            <dt>Tổng dự kiến</dt>
+                            <dd id="live-receipt-total">Theo thỏa thuận</dd>
+                        </div>
+                    </dl>
+
+                    <div class="booking-note-card" id="live-receipt-detail-wrap" hidden>
+                        <p><a id="live-receipt-detail-link" href="/tour">Xem lịch trình &amp; bản đồ điểm dừng →</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="booking-rules-card">
+                <h2>Quy trình &amp; lưu ý đặt tour</h2>
+                <ol>
+                    <li>Không cần thanh toán trực tuyến khi gửi yêu cầu đặt tour.</li>
+                    <li>Hệ thống cấp ngay mã đơn <code>LN-...</code> để tra cứu mọi lúc.</li>
+                    <li>Nhân viên điều hành xác nhận lịch qua số điện thoại bạn đăng ký.</li>
+                    <li>Nếu đã đăng nhập, bạn có thể tự hủy đơn trực tuyến trong <a class="text-link" th:href="@{/tai-khoan}">Tài khoản</a>.</li>
+                </ol>
+            </div>
+        </aside>
+    </div>
+
+    <script th:inline="javascript">
+        (function() {
+            var select = document.getElementById('visit-target');
+            var dateInput = document.getElementById('visit-date');
+            var slotSelect = document.getElementById('visit-slot');
+            var groupInput = document.getElementById('visit-group');
+            var nameInput = document.getElementById('visit-name');
+            var phoneInput = document.getElementById('visit-phone');
+            var cards = Array.from(document.querySelectorAll('[data-pick-tour]'));
+            var slotPills = Array.from(document.querySelectorAll('[data-slot-pill]'));
+            var qtyButtons = Array.from(document.querySelectorAll('[data-qty-step]'));
+
+            var basicTotalEl = document.getElementById('basic-total-price');
+            var liveImg = document.getElementById('live-receipt-img');
+            var liveBadge = document.getElementById('live-receipt-badge');
+            var liveTitle = document.getElementById('live-receipt-title');
+            var liveMeta = document.getElementById('live-receipt-meta');
+            var liveDate = document.getElementById('live-receipt-date');
+            var liveSlot = document.getElementById('live-receipt-slot');
+            var liveGuests = document.getElementById('live-receipt-guests');
+            var liveUnit = document.getElementById('live-receipt-unit');
+            var liveTotal = document.getElementById('live-receipt-total');
+            var detailWrap = document.getElementById('live-receipt-detail-wrap');
+            var detailLink = document.getElementById('live-receipt-detail-link');
+
+            var tierBadge = document.getElementById('group-tier-badge');
+            var tierCopy = document.getElementById('group-tier-copy');
+            var lycheeHint = document.getElementById('lychee-date-hint');
+
+            var stepperItems = Array.from(document.querySelectorAll('[data-step-item]'));
+            var lycheeStart = /*[[${lycheeSchedule != null ? lycheeSchedule.startsOn.toString() : ''}]]*/ '';
+            var lycheeEnd = /*[[${lycheeSchedule != null ? lycheeSchedule.endsOn.toString() : ''}]]*/ '';
+            var lycheeDisplay = /*[[${lycheeSchedule != null ? lycheeSchedule.displayDates() : ''}]]*/ '';
+            var autoApproveMin = /*[[${autoApproveMinGroup}]]*/ 5;
+            var groupEdited = false;
+
+            function formatDateVi(iso) {
+                if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '--/--/----';
+                var p = iso.split('-');
+                return p[2] + '/' + p[1] + '/' + p[0];
+            }
+
+            function formatVnd(amount) {
+                return Number(amount).toLocaleString('vi-VN') + ' đ';
+            }
+
+            function findCardByValue(val) {
+                return cards.find(function(c) { return c.getAttribute('data-pick-tour') === val; }) || null;
+            }
+
+            function syncStepper() {
+                var hasTour = !!(select && select.value);
+                var hasContact = !!(nameInput && nameInput.value.trim() && phoneInput && phoneInput.value.trim());
+                stepperItems.forEach(function(item) {
+                    var step = item.getAttribute('data-step-item');
+                    item.classList.remove('is-active', 'is-done');
+                    if (step === '1') {
+                        item.classList.add(hasTour ? 'is-done' : 'is-active');
+                    } else if (step === '2') {
+                        if (hasTour && hasContact) item.classList.add('is-done');
+                        else if (hasTour) item.classList.add('is-active');
+                    } else if (step === '3') {
+                        if (hasTour && hasContact) item.classList.add('is-active');
+                    }
+                });
+            }
+
+            function updateSummary() {
+                if (!select) return;
+                var val = select.value;
+                var card = findCardByValue(val);
+                var opt = select.options[select.selectedIndex];
+                var price = card ? parseFloat(card.getAttribute('data-price') || '0')
+                                 : (opt ? parseFloat(opt.getAttribute('data-price') || '0') : 0);
+                var unit = card ? (card.getAttribute('data-unit') || 'khách')
+                                : (opt ? (opt.getAttribute('data-unit') || 'khách') : 'khách');
+                var guests = Math.max(1, Math.min(50, parseInt(groupInput?.value || '1', 10) || 1));
+
+                cards.forEach(function(c) {
+                    c.classList.toggle('is-selected', c.getAttribute('data-pick-tour') === val);
+                });
+
+                if (card) {
+                    if (liveImg) liveImg.src = card.getAttribute('data-image') || '/images/tour-vuon-vai.webp';
+                    if (liveTitle) liveTitle.textContent = card.getAttribute('data-title') || 'Tour Lục Ngạn';
+                    if (liveMeta) liveMeta.textContent = card.getAttribute('data-meta') || '';
+                    var isLychee = card.getAttribute('data-lychee') === 'true';
+                    if (liveBadge) liveBadge.textContent = isLychee ? 'Tour mùa vải' : 'Tour quanh năm';
+                    if (detailWrap && detailLink) {
+                        detailLink.href = card.getAttribute('data-detail') || '/tour';
+                        detailWrap.hidden = false;
+                    }
+                    if (lycheeHint) {
+                        if (isLychee && lycheeStart && lycheeEnd && dateInput && dateInput.value
+                            && (dateInput.value < lycheeStart || dateInput.value > lycheeEnd)) {
+                            lycheeHint.textContent = 'Lưu ý: Tour mùa vải chỉ nhận ngày trong lịch công bố (' + lycheeDisplay + ').';
+                            lycheeHint.hidden = false;
+                            lycheeHint.classList.add('booking-error');
+                        } else if (isLychee && lycheeDisplay) {
+                            lycheeHint.textContent = 'Lịch mùa vải công bố: ' + lycheeDisplay;
+                            lycheeHint.hidden = false;
+                            lycheeHint.classList.remove('booking-error');
+                        } else {
+                            lycheeHint.hidden = true;
+                        }
+                    }
+                } else {
+                    if (liveTitle) liveTitle.textContent = 'Chọn một hành trình tour';
+                    if (liveMeta) liveMeta.textContent = 'Chọn thẻ tour ở cột bên trái để xem chi tiết tạm tính.';
+                    if (liveBadge) liveBadge.textContent = 'Chưa chọn tour';
+                    if (detailWrap) detailWrap.hidden = true;
+                    if (lycheeHint) lycheeHint.hidden = true;
+                }
+
+                if (liveDate && dateInput) liveDate.textContent = formatDateVi(dateInput.value);
+                if (liveSlot && slotSelect) {
+                    var slotOpt = slotSelect.options[slotSelect.selectedIndex];
+                    liveSlot.textContent = slotOpt ? slotOpt.textContent : 'Ca sáng (07:30)';
+                }
+                if (liveGuests) liveGuests.textContent = guests + ' khách';
+
+                if (price > 0) {
+                    var totalText = formatVnd(price * guests);
+                    if (liveUnit) liveUnit.textContent = formatVnd(price) + ' / ' + unit;
+                    if (liveTotal) liveTotal.textContent = totalText;
+                    if (basicTotalEl) basicTotalEl.textContent = totalText + ' (' + guests + ' khách)';
+                } else {
+                    if (liveUnit) liveUnit.textContent = 'Theo thỏa thuận';
+                    if (liveTotal) liveTotal.textContent = 'Theo thỏa thuận';
+                    if (basicTotalEl) basicTotalEl.textContent = 'Theo thỏa thuận';
+                }
+
+                if (tierBadge && tierCopy) {
+                    if (guests >= autoApproveMin) {
+                        tierBadge.textContent = 'Đoàn tiêu chuẩn (' + guests + ' khách)';
+                        tierBadge.setAttribute('data-tier', 'auto');
+                        tierCopy.textContent = 'Đoàn từ ' + autoApproveMin + ' khách trở lên được ưu tiên sắp xếp lịch khởi hành nhanh.';
+                    } else {
+                        tierBadge.textContent = 'Nhóm nhỏ / Ghép đoàn (' + guests + ' khách)';
+                        tierBadge.removeAttribute('data-tier');
+                        tierCopy.textContent = 'Nhóm dưới ' + autoApproveMin + ' khách sẽ được ghép đoàn 5–10 người hoặc tư vấn riêng nếu cần.';
+                    }
+                }
+
+                syncStepper();
+            }
+
+            cards.forEach(function(card) {
+                card.addEventListener('click', function() {
+                    if (card.disabled || !select) return;
+                    select.value = card.getAttribute('data-pick-tour');
+                    if (!groupEdited && groupInput) {
+                        var minG = parseInt(card.getAttribute('data-min-group') || '1', 10) || 1;
+                        if (minG > 1) groupInput.value = String(minG);
+                    }
+                    updateSummary();
+                });
+            });
+
+            slotPills.forEach(function(pill) {
+                pill.addEventListener('click', function() {
+                    var slotVal = pill.getAttribute('data-slot-pill');
+                    if (slotSelect && slotVal) {
+                        slotSelect.value = slotVal;
+                    }
+                    slotPills.forEach(function(p) {
+                        p.classList.toggle('is-active', p === pill);
+                    });
+                    updateSummary();
+                });
+            });
+
+            qtyButtons.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    if (!groupInput) return;
+                    groupEdited = true;
+                    var delta = parseInt(btn.getAttribute('data-qty-step') || '0', 10) || 0;
+                    var curr = parseInt(groupInput.value || '1', 10) || 1;
+                    var next = Math.max(1, Math.min(50, curr + delta));
+                    groupInput.value = String(next);
+                    updateSummary();
+                });
+            });
+
+            select?.addEventListener('change', updateSummary);
+            dateInput?.addEventListener('change', updateSummary);
+            slotSelect?.addEventListener('change', function() {
+                slotPills.forEach(function(p) {
+                    p.classList.toggle('is-active', p.getAttribute('data-slot-pill') === slotSelect.value);
+                });
+                updateSummary();
+            });
+            groupInput?.addEventListener('input', function() {
+                groupEdited = true;
+                updateSummary();
+            });
+            nameInput?.addEventListener('input', syncStepper);
+            phoneInput?.addEventListener('input', syncStepper);
+
+            document.getElementById('tour-booking-form')?.addEventListener('submit', function() {
+                var btn = document.getElementById('booking-submit-btn');
+                if (btn && !btn.disabled) {
+                    btn.textContent = 'Đang gửi yêu cầu...';
+                }
+            });
+
+            updateSummary();
+        })();
+    </script>
+</main>
+</body>
+</html>

@@ -63,6 +63,7 @@ public class DestinationAdminController {
                        @RequestParam(name = "trang", defaultValue = "1") int page, Model model) {
         boolean available = editor.available();
         model.addAttribute("ready", available);
+        model.addAttribute("databaseReady", editor.databaseReady());
         if (available) {
             var query = q.strip();
             if (query.length() > 100) {
@@ -78,11 +79,10 @@ public class DestinationAdminController {
 
     @GetMapping("/chuyen-de")
     public String topics(Model model) {
-        boolean ready = destinationTopics.databaseReady();
-        model.addAttribute("ready", ready);
-        if (ready) {
-            model.addAttribute("topics", destinationTopics.allForAdmin());
-        }
+        boolean databaseReady = destinationTopics.databaseReady();
+        model.addAttribute("ready", true);
+        model.addAttribute("databaseReady", databaseReady);
+        model.addAttribute("topics", destinationTopics.allForAdmin());
         return "admin/destinations/topics";
     }
 

@@ -18,10 +18,16 @@ import vn.edu.lucngan.repository.SeasonContentRepository;
 public class SeasonContentService {
     private static final List<String> KEYS = Stream.concat(Arrays.stream(SeasonBlock.values()).map(SeasonBlock::key),
             Stream.of("SPECIALTIES")).toList();
-    private static final List<SeasonPhoto> SAMPLE_IMAGES = List.of(
-            samplePhoto("vuon-vai.webp", "Vườn vải vào mùa quả chín", "Chùm vải đỏ trên cây", true),
-            samplePhoto("thu-hoach-vai.webp", "Thu hoạch vải ở vườn", "Người làm vườn đang cắt chùm vải", false),
-            samplePhoto("ro-vai.webp", "Vải tươi vừa hái", "Rổ vải với vài quả đã bóc vỏ", false));
+    public static final List<SeasonPhoto> SAMPLE_IMAGES = List.of(
+            samplePhoto("vuon-vai.webp", "Mùa thu hoạch vải thiều Lục Ngạn · Nguyễn Hữu Thông",
+                    "Người trồng hái vải giữa đồi vải thiều chín đỏ Lục Ngạn",
+                    "https://dulichbacninh.gov.vn/thu-vien-anh/dac-san-bac-ninh/&page=2", true),
+            samplePhoto("thu-hoach-vai.webp", "Du khách trải nghiệm hái vải tại vườn · Báo Bắc Giang",
+                    "Du khách tươi cười hái thử vải chín đỏ dưới tán cây ở Lục Ngạn",
+                    "https://dulichbacninh.gov.vn/kham-pha/vung-dat-con-nguoi-bac-ninh/luc-ngan-du-khach-trai-nghiem-ben-vuon-vai-triu-canh-922.html", false),
+            samplePhoto("ro-vai.webp", "Chùm vải chín đỏ trên cành · Wikimedia Commons (CC-BY-SA-3.0)",
+                    "Chùm vải thiều đỏ mọng xen giữa tán lá xanh",
+                    "https://commons.wikimedia.org/wiki/File:Litchi_chinensis_fruits.JPG", false));
     private final SeasonContentRepository repository;
     private final SiteContentService siteContent;
 
@@ -65,7 +71,7 @@ public class SeasonContentService {
                 .filter(Objects::nonNull).toList();
     }
 
-    private static SeasonPhoto samplePhoto(String name, String caption, String alt, boolean cover) {
-        return new SeasonPhoto(0, name, "image/webp", caption, alt, null, 0, "PUBLISHED", false, cover, true);
+    private static SeasonPhoto samplePhoto(String name, String caption, String alt, String sourceUrl, boolean cover) {
+        return new SeasonPhoto(0, name, "image/webp", caption, alt, sourceUrl, 0, "PUBLISHED", false, cover, false);
     }
 }

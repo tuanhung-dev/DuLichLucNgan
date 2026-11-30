@@ -12,8 +12,8 @@ final class SeasonTopicDemo {
                     "Chuyên đề 01 · Mùa vụ Lục Ngạn",
                     "Từ vải chín sớm đến chính vụ vải thiều",
                     "Hướng dẫn chi tiết cách đọc nhịp thu hoạch từng đợt tháng 5 đến tháng 7, phân biệt độ chín giữa các giống vải và chốt đúng tuần đẹp nhất cho chuyến đi.",
-                    "vuon-vai.webp",
-                    "Chùm vải chín đỏ trên tán cây giữa đồi xanh",
+                    "vai-chin-som.webp",
+                    "Nhà vườn Lục Ngạn thu hoạch những chùm vải chín sớm đầu vụ",
                     "Khung thu hoạch: Tháng 5 – Tháng 7 dương lịch\n"
                             + "Đợt vải chín sớm: Giữa tháng 5 – Đầu tháng 6 (U Hồng, Thanh Hà)\n"
                             + "Đợt chính vụ: Giữa tháng 6 – Đầu tháng 7 (Vải thiều Lục Ngạn)\n"
@@ -41,8 +41,8 @@ final class SeasonTopicDemo {
                     "Chuyên đề 02 · Vùng đất & Chỉ dẫn địa lý",
                     "Câu chuyện vải thiều Lục Ngạn và giá trị thổ nhưỡng",
                     "Hành trình hơn nửa thế kỷ bén rễ trên nền đất đồi sỏi cơm, tiêu chuẩn VietGAP – GlobalGAP và dấu mốc Chỉ dẫn địa lý tại Việt Nam cùng Nhật Bản.",
-                    "gioi-thieu-luc-ngan.webp",
-                    "Thung lũng vườn cây ăn quả giữa các triền đồi Lục Ngạn",
+                    "vuon-vai.webp",
+                    "Người nông dân thu hoạch giữa đồi vải thiều chín đỏ Lục Ngạn",
                     "Lịch sử phát triển: Bén rễ từ thập niên 1960, mở rộng từ đầu thập niên 1990\n"
                             + "Chỉ dẫn địa lý Việt Nam: Được Cục Sở hữu trí tuệ cấp bảo hộ năm 2008\n"
                             + "Chỉ dẫn địa lý Nhật Bản: Đăng ký số 107 ngày 12/3/2021 (MAFF)\n"
@@ -69,8 +69,8 @@ final class SeasonTopicDemo {
                     "Chuyên đề 03 · Kinh nghiệm thực địa",
                     "Chuẩn bị trọn vẹn cho một buổi ghé nhà vườn",
                     "Toàn bộ kinh nghiệm thực tế về nhịp thu hái buổi sớm, trang phục, lối đi cho gia đình có trẻ nhỏ và quy tắc ứng xử văn minh giữa mùa thu hoạch.",
-                    "thu-hoach-vai.webp",
-                    "Người làm vườn thu hoạch chùm vải chín trong buổi sáng",
+                    "vai-tuoi-vuon.webp",
+                    "Du khách hái chùm vải chín đỏ trên cành tại vườn Lục Ngạn",
                     "Khung giờ đẹp nhất: 06:00 – 09:00 sáng & 15:30 – 17:30 chiều\n"
                             + "Thời lượng trải nghiệm: 2 – 4 giờ tại một nhà vườn\n"
                             + "Độ phù hợp: Cá nhân, gia đình có trẻ nhỏ, đoàn trường học & nhiếp ảnh\n"
@@ -127,8 +127,8 @@ final class SeasonTopicDemo {
                     "Chuyên đề 05 · Chọn quà & Bảo quản",
                     "Bí quyết chọn vải tươi, đọc nhãn và bảo quản đi xa",
                     "Hướng dẫn chi tiết cách chọn từng chùm vải chuẩn vị tại gốc, kỹ thuật đóng thùng giữ tươi nhiều giờ và gợi ý kết hợp đặc sản khô Lục Ngạn mang đi xa.",
-                    "ro-vai.webp",
-                    "Rổ vải thiều Lục Ngạn tươi ngon vừa hái tại vườn",
+                    "vai-boc-cui.webp",
+                    "Quả vải bóc vỏ cùi trắng dày bên chùm vải tươi Lục Ngạn",
                     "Độ tươi sau thu hoạch: 5 – 7 ngày nếu giữ mát đúng cách (4 – 8°C)\n"
                             + "Quy cách cắt cành: Giữ cuống cành dài 10 – 15 cm, tỉa bớt lá già\n"
                             + "Quà giữ lâu 6 – 12 tháng: Vải thiều sấy khô, Long vải, Mì gạo Chũ, Mật ong hoa vải\n"
@@ -156,8 +156,8 @@ final class SeasonTopicDemo {
                     "Chuyên đề 06 · Hồ sơ tư liệu niên vụ",
                     "Nhìn lại niên vụ vải thiều Lục Ngạn năm 2026",
                     "Tổng hợp đầy đủ các mốc thời gian, quy mô sản lượng tại xã Lục Ngạn, danh sách 143 vườn vải đẹp đợt đầu và hoạt động xúc tiến du lịch mùa vải 2026.",
-                    "gioi-thieu-luc-ngan.webp",
-                    "Toàn cảnh vùng đồi vải và cây ăn quả Lục Ngạn mùa xúc tiến 2026",
+                    "tour-vuon-vai.webp",
+                    "Đoàn du khách tham quan vườn vải Lục Ngạn mùa xúc tiến du lịch",
                     "Khung kế hoạch 2026: Vải sớm dự kiến từ 25/5 · Chính vụ từ 10/6 đến cuối tháng 6\n"
                             + "Diện tích xã Lục Ngạn: 3.320 ha (1.000 ha chín sớm · 2.320 ha chính vụ)\n"
                             + "Sản lượng ước 2026: Khoảng 10.000 tấn (500 tấn sớm · 9.500 tấn chính vụ)\n"

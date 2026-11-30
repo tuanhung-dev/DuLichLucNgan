@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: site('Đăng nhập', 'Đăng nhập tài khoản Du lịch Lục Ngạn để đặt tour và theo dõi lịch trình.', 'login', ~{::main})}">
+<body>
+<main id="noi-dung" class="page-width auth-page" tabindex="-1">
+    <div class="auth-split-shell">
+        <aside class="auth-showcase" aria-label="Tài khoản Du lịch Lục Ngạn">
+            <img src="/images/ho-cam-son.webp" th:src="@{/images/ho-cam-son.webp}"
+                 alt="Toàn cảnh Hồ Cấm Sơn Lục Ngạn" width="1200" height="800" fetchpriority="high">
+            <div class="auth-showcase-overlay">
+                <span class="auth-showcase-badge">Du lịch sinh thái Lục Ngạn</span>
+                <h2>Đăng nhập để quản lý đặt tour dễ dàng</h2>
+                <ul class="auth-benefits">
+                    <li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Tự điền họ tên, số điện thoại &amp; ca đi mặc định khi đặt tour</li>
+                    <li><i class="fa-solid fa-ticket" aria-hidden="true"></i> Theo dõi tiến trình xác nhận &amp; mã vé điện tử</li>
+                    <li><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i> Chủ động hủy đơn trực tuyến nếu đổi kế hoạch</li>
+                </ul>
+                <p class="auth-showcase-credit">Ảnh thực tế Hồ Cấm Sơn · Lục Ngạn</p>
+            </div>
+        </aside>
+
+        <section class="auth-card" aria-labelledby="customer-login-title">
+            <div class="auth-header">
+                <p class="auth-eyebrow">Tài khoản thành viên</p>
+                <h1 id="customer-login-title">Đăng nhập</h1>
+                <p>Nhập email và mật khẩu để truy cập lịch sử đặt tour và tùy chọn cá nhân.</p>
+            </div>
+
+            <p class="auth-alert auth-alert-info" role="status" th:if="${nextBookingHint}">
+                <i class="fa-solid fa-route" aria-hidden="true"></i>
+                Đăng nhập xong bạn sẽ quay lại trang đặt tour với thông tin liên hệ được điền sẵn.
+            </p>
+            <p class="auth-alert auth-alert-error" role="alert" th:if="${param.error != null}">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.
+            </p>
+            <p class="auth-alert auth-alert-warning" role="alert" th:if="${param.sessionExpired != null}">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                Phiên đăng nhập đã hết hạn hoặc tài khoản vừa thay đổi mật khẩu. Vui lòng đăng nhập lại.
+            </p>
+            <p class="auth-alert auth-alert-success" role="status" th:if="${param.registered != null}">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                Đăng ký tài khoản thành công! Nhập mật khẩu để đăng nhập ngay bên dưới.
+            </p>
+            <p class="auth-alert" role="status" th:if="${param.logout != null}">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                Bạn đã đăng xuất khỏi hệ thống.
+            </p>
+            <p class="auth-alert auth-alert-success" role="status" th:if="${param.changed != null}">
+                <i class="fa-solid fa-shield-check" aria-hidden="true"></i>
+                Đã đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.
+            </p>
+
+            <form th:action="@{/dang-nhap}" method="post" class="auth-form" id="customer-login-form" novalidate>
+                <input type="hidden" name="next" th:if="${next != null and !next.isEmpty()}" th:value="${next}">
+                <div class="auth-field">
+                    <label for="login-email">Email</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-regular fa-envelope auth-input-icon" aria-hidden="true"></i>
+                        <input id="login-email" type="email" name="email" autocomplete="username" maxlength="254"
+                               th:value="${registeredEmail != null ? registeredEmail : ''}"
+                               placeholder="ten@example.com" required>
+                    </div>
+                    <p class="auth-field-error" id="login-email-error" hidden></p>
+                </div>
+                <div class="auth-field">
+                    <div class="auth-label-row">
+                        <label for="login-password">Mật khẩu</label>
+                        <span class="auth-hint">Tối thiểu 6 ký tự</span>
+                    </div>
+                    <div class="auth-password-wrap">
+                        <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
+                        <input id="login-password" type="password" name="password" autocomplete="current-password"
+                               placeholder="Nhập mật khẩu" required>
+                        <button type="button" class="auth-password-toggle" data-password-toggle="login-password"
+                                aria-label="Hiện hoặc ẩn mật khẩu">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="auth-field-error" id="login-password-error" hidden></p>
+                </div>
+                <button type="submit" class="site-button site-button-primary auth-submit-btn" id="login-submit-btn">
+                    <span>Đăng nhập</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <div class="auth-demo-shortcuts" style="margin-top: 1rem; padding: 0.85rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: #475569;">
+                    <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Tài khoản dùng thử nhanh (Demo):
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button type="button" class="site-button site-button-secondary" id="quick-login-customer-btn" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+                        <i class="fa-regular fa-user"></i> Khách hàng demo
+                    </button>
+                    <button type="button" class="site-button site-button-secondary" id="quick-login-admin-btn" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+                        <i class="fa-solid fa-shield-halved"></i> Quản trị viên demo
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-switch-prompt">
+                <p>Chưa có tài khoản Du lịch Lục Ngạn?</p>
+                <a class="site-button site-button-secondary auth-switch-btn"
+                   th:href="${next != null and !next.isEmpty()} ? @{/dang-ky(next=${next})} : @{/dang-ky}">
+                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                    Đăng ký tài khoản mới
+                </a>
+            </div>
+
+            <div class="auth-footer">
+                <a class="text-link" th:href="@{/dat-tour}">Đặt tour ngay không cần đăng nhập →</a>
+                <a class="text-link" th:href="@{/dang-ky-tham-quan/tra-cuu}">Tra cứu mã đơn →</a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function() {
+            var form = document.getElementById('customer-login-form');
+            var emailEl = document.getElementById('login-email');
+            var passEl = document.getElementById('login-password');
+            var emailErr = document.getElementById('login-email-error');
+            var passErr = document.getElementById('login-password-error');
+            var submitBtn = document.getElementById('login-submit-btn');
+
+            if (emailEl && emailEl.value.trim() && passEl) {
+                passEl.focus();
+            }
+
+            function setError(input, errEl, msg) {
+                if (!input || !errEl) return;
+                if (msg) {
+                    errEl.textContent = msg;
+                    errEl.hidden = false;
+                    input.setAttribute('aria-invalid', 'true');
+                } else {
+                    errEl.textContent = '';
+                    errEl.hidden = true;
+                    input.removeAttribute('aria-invalid');
+                }
+            }
+
+            emailEl?.addEventListener('input', function() {
+                setError(emailEl, emailErr, '');
+            });
+            passEl?.addEventListener('input', function() {
+                setError(passEl, passErr, '');
+            });
+
+            document.getElementById('quick-login-customer-btn')?.addEventListener('click', function() {
+                if (emailEl) emailEl.value = 'khachhang@lucngan.vn';
+                if (passEl) passEl.value = 'KhachHang123';
+                setError(emailEl, emailErr, '');
+                setError(passEl, passErr, '');
+            });
+            document.getElementById('quick-login-admin-btn')?.addEventListener('click', function() {
+                if (emailEl) emailEl.value = 'admin@lucngan.vn';
+                if (passEl) passEl.value = 'Admin123';
+                setError(emailEl, emailErr, '');
+                setError(passEl, passErr, '');
+            });
+
+            form?.addEventListener('submit', function(event) {
+                var emailVal = (emailEl?.value || '').trim();
+                var passVal = passEl?.value || '';
+                var valid = true;
+                if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                    setError(emailEl, emailErr, 'Vui lòng nhập địa chỉ email hợp lệ.');
+                    valid = false;
+                }
+                if (!passVal) {
+                    setError(passEl, passErr, 'Vui lòng nhập mật khẩu.');
+                    valid = false;
+                }
+                if (!valid) {
+                    event.preventDefault();
+                    (emailErr.hidden ? passEl : emailEl)?.focus();
+                    return;
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    var span = submitBtn.querySelector('span');
+                    if (span) span.textContent = 'Đang đăng nhập...';
+                }
+            });
+        })();
+    </script>
+</main>
+</body>
+</html>

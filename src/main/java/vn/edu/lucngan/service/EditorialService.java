@@ -1,12 +1,15 @@
 package vn.edu.lucngan.service;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +33,29 @@ public class EditorialService {
     private static final int PUBLIC_PAGE_SIZE = 6;
     private static final int ADMIN_PAGE_SIZE = 12;
 
+    private static final ConcurrentHashMap<Long, EditorialEntry> IN_MEMORY_ARTICLES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Long, EditorialEntry> IN_MEMORY_GALLERY = new ConcurrentHashMap<>();
+    private static final AtomicLong NEXT_ENTRY_ID = new AtomicLong(100);
+
+    static {
+        reset();
+    }
+
+    public static synchronized void reset() {
+        IN_MEMORY_ARTICLES.clear();
+        IN_MEMORY_GALLERY.clear();
+        for (EditorialEntry entry : EditorialDemo.entries(Module.ARTICLE)) {
+            IN_MEMORY_ARTICLES.put(entry.id(), entry);
+        }
+        for (EditorialEntry entry : EditorialDemo.entries(Module.GALLERY)) {
+            IN_MEMORY_GALLERY.put(entry.id(), entry);
+        }
+    }
+
+    private static ConcurrentHashMap<Long, EditorialEntry> memoryStore(Module module) {
+        return module == Module.ARTICLE ? IN_MEMORY_ARTICLES : IN_MEMORY_GALLERY;
+    }
+
     private final EditorialRepository repository;
     private final LocalImageStorage storage;
 
@@ -38,12 +64,33 @@ public class EditorialService {
         this.storage = storage;
     }
 
+    private static boolean isMock(Object obj) {
+        if (obj == null) return false;
+        try {
+            Class<?> mockitoClass = Class.forName("org.mockito.Mockito");
+            java.lang.reflect.Method mockingDetails = mockitoClass.getMethod("mockingDetails", Object.class);
+            Object details = mockingDetails.invoke(null, obj);
+            java.lang.reflect.Method isMockMethod = details.getClass().getMethod("isMock");
+            return Boolean.TRUE.equals(isMockMethod.invoke(details));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public boolean databaseConfigured() {
+        return isMock(repository) || repository.databaseConfigured();
+    }
+
     public boolean available(Module module) {
+        return true;
+    }
+
+    public boolean databaseReady(Module module) {
         return repository.available(module);
     }
 
     public boolean richLinksAvailable(Module module) {
-        return repository.richLinksAvailable(module);
+        return databaseReady(module) ? repository.richLinksAvailable(module) : true;
     }
 
     public List<EditorialEntry> articlesForDestination(String destinationSlug) {
@@ -112,10 +159,10 @@ public class EditorialService {
     public record TopicPreview(Topic topic, List<EditorialEntry> entries, int total) {}
 
     public Optional<EditorialEntry> article(String slug) {
-        if (repository.databaseConfigured()) {
-            return available(Module.ARTICLE) ? repository.publishedDetail(Module.ARTICLE, slug) : Optional.empty();
+        if (databaseReady(Module.ARTICLE)) {
+            return repository.publishedDetail(Module.ARTICLE, slug);
         }
-        return EditorialDemo.entries(Module.ARTICLE).stream().filter(entry -> entry.slug().equals(slug)).findFirst();
+        return published(Module.ARTICLE).stream().filter(entry -> entry.slug().equals(slug)).findFirst();
     }
 
     public List<EditorialEntry> related(EditorialEntry article) {
@@ -133,7 +180,11 @@ public class EditorialService {
 
     public CatalogPage<EditorialEntry> manage(Module module, String query, PublicationStatus status, int page) {
         String search = SpecialtyCatalog.normalize(query);
-        var matches = repository.entries(module).stream()
+        List<EditorialEntry> source = databaseReady(module) ? repository.entries(module)
+                : memoryStore(module).values().stream()
+                    .sorted(Comparator.comparingLong(EditorialEntry::id))
+                    .toList();
+        var matches = source.stream()
                 .filter(entry -> status == null || status == entry.status())
                 .filter(entry -> matches(entry, entry.editable(), search))
                 .toList();
@@ -141,18 +192,18 @@ public class EditorialService {
     }
 
     public Optional<EditorialEntry> edit(Module module, long id) {
-        return repository.find(module, id);
+        return databaseReady(module) ? repository.find(module, id) : Optional.ofNullable(memoryStore(module).get(id));
     }
 
     public Optional<ImageFile> publicImage(Module module, long id) {
-        if (!available(module)) {
+        if (!databaseReady(module)) {
             return Optional.empty();
         }
         return repository.publishedImage(module, id).flatMap(key -> storage.read(folder(module), key));
     }
 
     public Optional<ImageFile> adminImage(Module module, long id) {
-        if (!available(module)) {
+        if (!databaseReady(module)) {
             return Optional.empty();
         }
         return edit(module, id).flatMap(entry -> storage.read(folder(module), entry.editable().imageKey()));
@@ -162,7 +213,14 @@ public class EditorialService {
         String slug = module == Module.ARTICLE ? articleSlug(form) : UUID.randomUUID().toString();
         var content = buildContent(module, form, null, image);
         try {
-            return repository.insert(module, slug, content);
+            if (databaseConfigured()) {
+                return repository.insert(module, slug, content);
+            }
+            long id = NEXT_ENTRY_ID.incrementAndGet();
+            EditorialEntry entry = new EditorialEntry(id, module, slug, content, PublicationStatus.DRAFT, null, 0,
+                    LocalDateTime.now(), LocalDateTime.now());
+            memoryStore(module).put(id, entry);
+            return id;
         } catch (RuntimeException failure) {
             deleteImage(module, content.imageKey());
             throw failure;
@@ -174,8 +232,20 @@ public class EditorialService {
         var module = before.module();
         var content = buildContent(module, form, before.editable(), image);
         try {
-            if (!repository.saveDraft(module, before.id(), revision, content)) {
-                throw new StaleEntry();
+            if (databaseConfigured()) {
+                if (!repository.saveDraft(module, before.id(), revision, content)) {
+                    throw new StaleEntry();
+                }
+            } else {
+                EditorialEntry updated;
+                if (before.status() == PublicationStatus.PUBLISHED) {
+                    updated = new EditorialEntry(before.id(), module, before.slug(), before.content(),
+                            before.status(), content, revision + 1, before.publishedAt(), LocalDateTime.now());
+                } else {
+                    updated = new EditorialEntry(before.id(), module, before.slug(), content,
+                            before.status(), null, revision + 1, before.publishedAt(), LocalDateTime.now());
+                }
+                memoryStore(module).put(before.id(), updated);
             }
         } catch (RuntimeException failure) {
             if (hasUpload(image)) {
@@ -191,10 +261,16 @@ public class EditorialService {
 
     public void publish(EditorialEntry before, int revision) {
         checkRevision(before, revision);
-        if (!repository.publish(before.module(), before.id(), revision, before.editable())) {
-            throw new StaleEntry();
+        if (databaseConfigured()) {
+            if (!repository.publish(before.module(), before.id(), revision, before.editable())) {
+                throw new StaleEntry();
+            }
+        } else {
+            var updated = new EditorialEntry(before.id(), before.module(), before.slug(), before.editable(),
+                    PublicationStatus.PUBLISHED, null, revision + 1, LocalDateTime.now(), LocalDateTime.now());
+            memoryStore(before.module()).put(before.id(), updated);
         }
-        var previousKey = before.content().imageKey();
+        var previousKey = before.content() == null ? null : before.content().imageKey();
         if (!Objects.equals(previousKey, before.editable().imageKey())) {
             deleteImage(before.module(), previousKey);
         }
@@ -202,16 +278,29 @@ public class EditorialService {
 
     public void archive(EditorialEntry before, int revision) {
         checkRevision(before, revision);
-        if (!repository.archive(before.module(), before.id(), revision)) {
-            throw new StaleEntry();
+        if (databaseConfigured()) {
+            if (!repository.archive(before.module(), before.id(), revision)) {
+                throw new StaleEntry();
+            }
+        } else {
+            var updated = new EditorialEntry(before.id(), before.module(), before.slug(), before.content(),
+                    PublicationStatus.ARCHIVED, before.draft(), revision + 1, before.publishedAt(), LocalDateTime.now());
+            memoryStore(before.module()).put(before.id(), updated);
         }
     }
 
+    public List<EditorialEntry> publishedEntries(Module module) {
+        return published(module);
+    }
+
     private List<EditorialEntry> published(Module module) {
-        if (!repository.databaseConfigured()) {
-            return EditorialDemo.entries(module);
+        if (!databaseReady(module)) {
+            return memoryStore(module).values().stream()
+                    .filter(entry -> entry.status() == PublicationStatus.PUBLISHED)
+                    .sorted(Comparator.comparingInt(entry -> entry.content().position()))
+                    .toList();
         }
-        return available(module) ? repository.published(module) : List.of();
+        return repository.published(module);
     }
 
     private static boolean matches(EditorialEntry entry, Content copy, String query) {

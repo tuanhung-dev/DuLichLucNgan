@@ -4,7 +4,7 @@
 <body>
 <section class="admin-section">
     <h1>Trang thông tin chuyên đề Cẩm nang Lục Ngạn</h1>
-    <div class="admin-card" th:if="${!ready}">
+    <div class="admin-card" th:if="${!databaseReady}">
         <h2>Cần khởi tạo bảng dữ liệu</h2>
         <p>Chạy script <code>database/26_article_info_pages.sql</code> trên SQL Server rồi khởi động ứng dụng với hồ sơ <code>sqlserver</code> để chỉnh sửa 6 trang thông tin chuyên đề cẩm nang.</p>
     </div>

@@ -63,7 +63,7 @@ public class SpecialtyCatalog {
     }
 
     private List<Specialty> published() {
-        return repository.findPublished().orElse(DEMO);
+        return repository.findPublished().orElseGet(SpecialtyDemo::published);
     }
 
     static boolean matches(Specialty item, String normalizedQuery) {

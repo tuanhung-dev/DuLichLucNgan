@@ -24,7 +24,7 @@ public class DestinationCatalog {
             return repository.available() ? repository.browse(normalized, category, page, size)
                     : CatalogPage.from(List.of(), page, size);
         }
-        var results = DestinationDemo.PLACES.stream().map(Destination.Detail::place)
+        var results = DestinationDemo.published().stream()
                 .filter(place -> category.isEmpty() || place.content().category() == category.get())
                 .filter(place -> searchText(place.slug(), place.content()).contains(normalized)).toList();
         return CatalogPage.from(results, page, size);
@@ -36,7 +36,7 @@ public class DestinationCatalog {
         if (repository.databaseConfigured()) {
             matches = repository.available() ? repository.mapPoints(normalized, category) : List.of();
         } else {
-            matches = DestinationDemo.PLACES.stream().map(Destination.Detail::place)
+            matches = DestinationDemo.published().stream()
                     .filter(place -> category.isEmpty() || place.content().category() == category.get())
                     .filter(place -> searchText(place.slug(), place.content()).contains(normalized))
                     .toList();
@@ -50,14 +50,14 @@ public class DestinationCatalog {
         if (repository.databaseConfigured()) {
             return repository.available() ? repository.detail(slug) : Optional.empty();
         }
-        return DestinationDemo.PLACES.stream().filter(item -> item.place().slug().equals(slug)).findFirst();
+        return DestinationDemo.detail(slug);
     }
 
     public List<Destination> featured() {
         if (repository.databaseConfigured()) {
             return repository.available() ? repository.featured(FEATURED_LIMIT) : List.of();
         }
-        return DestinationDemo.PLACES.stream().map(Destination.Detail::place)
+        return DestinationDemo.published().stream()
                 .filter(item -> item.content().featured()).limit(FEATURED_LIMIT).toList();
     }
 
@@ -65,7 +65,7 @@ public class DestinationCatalog {
         if (repository.databaseConfigured()) {
             return repository.available() ? repository.nearby(current.id(), NEARBY_LIMIT) : List.of();
         }
-        var sameCategory = DestinationDemo.PLACES.stream().map(Destination.Detail::place)
+        var sameCategory = DestinationDemo.published().stream()
                 .filter(place -> place.id() != current.id()
                         && place.content().category() == current.content().category())
                 .limit(NEARBY_LIMIT).toList();
@@ -73,7 +73,7 @@ public class DestinationCatalog {
             return sameCategory;
         }
         var result = new java.util.ArrayList<>(sameCategory);
-        DestinationDemo.PLACES.stream().map(Destination.Detail::place)
+        DestinationDemo.published().stream()
                 .filter(place -> place.id() != current.id()
                         && result.stream().noneMatch(added -> added.id() == place.id()))
                 .limit(NEARBY_LIMIT - result.size())

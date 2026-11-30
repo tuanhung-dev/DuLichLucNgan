@@ -11,6 +11,13 @@
         </div>
         <a class="text-link" th:href="@{/admin/dac-san}">Về danh sách</a>
     </div>
+    <div class="admin-publication-banner" th:attr="data-state=${record.status.name()}">
+        <span class="specialty-status" th:attr="data-state=${record.status.name()}" th:text="${record.statusLabel()}">Bản nháp</span>
+        <p th:if="${record.status.name() == 'PUBLISHED'}">Đang hiển thị công khai tại <code th:text="${'/dac-san/' + record.item.slug}"></code>. Các hồ sơ HTX gắn với slug này cũng sẽ tự động liên kết tới đây.</p>
+        <p th:if="${record.status.name() == 'DRAFT'}">Đang giữ ở <strong>Bản nháp</strong> — ẩn khỏi danh mục đặc sản, trang chủ và liên kết công khai cho đến khi bạn chọn <strong>Công bố</strong> bên dưới.</p>
+        <p th:if="${record.status.name() == 'ARCHIVED'}">Đang <strong>lưu trữ</strong> — không hiển thị trên trang khách.</p>
+        <a class="text-link" th:href="@{/admin/htx(q=${record.item.slug})}">Xem HTX gắn liền →</a>
+    </div>
     <div class="admin-card specialty-admin-detail">
         <figure class="specialty-admin-photo" th:if="${record.adminImagePath() != null}">
             <img th:src="@{${record.adminImagePath()}}" th:alt="${record.item.title}" width="480" height="320">

@@ -10,10 +10,10 @@
 
     <header class="about-cover">
         <figure class="about-cover-photo" data-cover-image>
-            <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
-                 alt="Minh họa thung lũng cây ăn quả và làng nhỏ giữa đồi xanh" width="1536" height="864"
+            <img src="/images/ho-cam-son.webp" th:src="@{/images/ho-cam-son.webp}"
+                 alt="Toàn cảnh bình minh trên quần đảo xanh hồ Cấm Sơn tại Lục Ngạn" width="1500" height="778"
                  fetchpriority="high">
-            <figcaption>Ảnh minh họa vùng đồi và vườn cây</figcaption>
+            <figcaption>Hồ Cấm Sơn · Ảnh: Nguyễn Thành Sơn (Cổng Du lịch Bắc Ninh)</figcaption>
         </figure>
         <div class="about-cover-copy">
             <h1 th:text="${about.hero.title}">Du lịch Lục Ngạn</h1>
@@ -23,7 +23,7 @@
                 Khám phá vùng đất <span aria-hidden="true">↓</span>
             </a>
             <a class="site-button about-cover-action" href="#ghe-luc-ngan"
-               th:if="${about.stories.isEmpty() && (about.showSeason || about.showSpecialties)}">
+               th:if="${about.stories.isEmpty() && (about.showSeason || about.showSpecialties || about.showDestinations)}">
                 Lên kế hoạch ghé thăm <span aria-hidden="true">↓</span>
             </a>
         </div>
@@ -40,16 +40,36 @@
     <div class="about-stories" th:unless="${about.stories.isEmpty()}">
         <section class="about-story" th:each="story : ${about.stories}" th:id="${story.section.anchor()}"
                  th:attr="aria-labelledby=${story.section.anchor() + '-title'}">
-            <figure class="about-story-photo" data-story-image>
-                <img th:src="@{${story.section.imagePath()}}" th:alt="${story.section.imageAlt()}"
-                     width="1440" height="960" loading="lazy">
+            <figure class="about-story-photo" data-story-image
+                    th:with="fullImg=${story.section.imagePath()}, thumbImg=${@imageVariants.thumbPath(fullImg)}">
+                <a class="about-story-photo-link" th:href="@{${fullImg}}" data-gallery-link
+                   th:attr="data-gallery-group='gioi-thieu',
+                            data-gallery-title=${story.copy.title},
+                            data-caption=${story.section.caption()},
+                            data-gallery-credit=${story.section.caption()},
+                            data-gallery-source-url=${story.section.sourceUrl()},
+                            data-gallery-source-label='Nguồn tham khảo',
+                            data-gallery-full-src=${fullImg}"
+                   th:aria-label="${'Mở ảnh ' + story.copy.title}">
+                    <img th:src="@{${thumbImg}}"
+                         th:alt="${story.section.imageAlt()}"
+                         width="1440" height="960" loading="lazy" decoding="async">
+                    <span class="about-photo-enlarge" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+                </a>
                 <figcaption th:text="${story.section.caption()}">Ảnh minh họa</figcaption>
             </figure>
             <div class="about-story-copy">
                 <p class="about-story-topic" th:text="${story.section.label()}">Vùng đất và cảnh quan</p>
                 <h2 data-article-heading th:id="${story.section.anchor() + '-title'}" th:text="${story.copy.title}">Giữa đồi vườn và mặt hồ</h2>
                 <p class="about-story-description" th:text="${story.copy.description}">Cảnh quan vùng Lục Ngạn.</p>
-                <a class="text-link" th:href="${story.section.sourceUrl()}">
+                <ul class="about-story-links" th:unless="${story.links.isEmpty()}" aria-label="Khám phá nội dung liên quan">
+                    <li th:each="link : ${story.links}">
+                        <a class="about-story-chip" th:href="@{${link.path}}">
+                            <span th:text="${link.title}">Điểm đến</span> <span aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                </ul>
+                <a class="text-link" th:href="${story.section.sourceUrl()}" target="_blank" rel="noopener noreferrer">
                     Nguồn tham khảo <span aria-hidden="true">↗</span>
                 </a>
             </div>
@@ -57,18 +77,28 @@
     </div>
 
     <section id="ghe-luc-ngan" class="about-next" aria-labelledby="about-next-title"
-             th:if="${about.showSeason || about.showSpecialties}">
+             th:if="${about.showSeason || about.showSpecialties || about.showDestinations || about.showArticles || about.showGallery}">
         <div>
             <h2 id="about-next-title">Lên kế hoạch ghé Lục Ngạn</h2>
-            <p>Chọn những trải nghiệm và đặc sản bạn muốn tìm hiểu trong chuyến đi.</p>
+            <p>Đi tiếp tới mùa vải chín, danh mục đặc sản, bản đồ điểm đến, cẩm nang tự đi và thư viện ảnh cùng chủ đề.</p>
         </div>
         <div class="about-next-links">
             <a class="site-button site-button-primary" href="/mua-vai-chin" th:href="@{/mua-vai-chin}"
                th:if="${about.showSeason}">Xem mùa vải chín <span aria-hidden="true">→</span></a>
             <a class="site-button about-next-secondary" href="/dac-san" th:href="@{/dac-san}"
                th:if="${about.showSpecialties}">Khám phá đặc sản <span aria-hidden="true">→</span></a>
+            <a class="site-button about-next-secondary" href="/dia-diem" th:href="@{/dia-diem}"
+               th:if="${about.showDestinations}">Bản đồ địa điểm <span aria-hidden="true">→</span></a>
+            <a class="site-button about-next-secondary" href="/bai-viet" th:href="@{/bai-viet}"
+               th:if="${about.showArticles}">Cẩm nang du lịch <span aria-hidden="true">→</span></a>
+            <a class="site-button about-next-secondary" href="/thu-vien" th:href="@{/thu-vien}"
+               th:if="${about.showGallery}">Thư viện ảnh <span aria-hidden="true">→</span></a>
         </div>
     </section>
+
+    <th:block th:unless="${about.stories.isEmpty()}">
+        <dialog th:replace="~{fragments/gallery :: lightbox}"></dialog>
+    </th:block>
 </main>
 </body>
 </html>

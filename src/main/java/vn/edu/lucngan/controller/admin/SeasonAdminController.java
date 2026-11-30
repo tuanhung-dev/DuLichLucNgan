@@ -111,11 +111,10 @@ public class SeasonAdminController {
 
     @GetMapping("/chuyen-de")
     public String topics(Model model) {
-        boolean ready = seasonTopics.databaseReady();
-        model.addAttribute("ready", ready);
-        if (ready) {
-            model.addAttribute("topics", seasonTopics.allForAdmin());
-        }
+        boolean databaseReady = seasonTopics.databaseReady();
+        model.addAttribute("ready", true);
+        model.addAttribute("databaseReady", databaseReady);
+        model.addAttribute("topics", seasonTopics.allForAdmin());
         return "admin/season/topics";
     }
 

@@ -41,17 +41,23 @@
                  th:id="${'panel-' + season.id}"
                  th:attr="data-season-panel=${season.id},aria-labelledby=${'tab-' + season.id}">
             <figure class="four-seasons-photo" th:switch="${season.id}">
-                <img th:case="'xuan'" th:src="@{/images/doi-ho.webp}" alt="Mặt hồ xanh giữa các triền đồi"
-                     width="720" height="480" loading="lazy">
-                <img th:case="'ha'" th:src="@{/images/thu-hoach-vai.webp}" alt="Thu hoạch vải trong vườn"
-                     width="720" height="480" loading="lazy">
-                <img th:case="'thu'" th:src="@{/images/mi-gao.webp}" alt="Mì gạo khô trên mẹt tre"
-                     width="720" height="480" loading="lazy">
-                <img th:case="'dong'" th:src="@{/images/cam.webp}" alt="Cam trong giỏ mây"
-                     width="720" height="480" loading="lazy">
-                <img th:case="*" th:src="@{/images/gioi-thieu-luc-ngan.webp}" alt="Vườn cây xanh giữa các triền đồi"
-                     width="720" height="480" loading="lazy">
-                <figcaption>Ảnh minh họa</figcaption>
+                <img th:case="'xuan'" th:src="@{/images/hoa-vai-thang-3.webp}" alt="Chùm hoa vải trắng nở rộ tháng 3 tại Lục Ngạn"
+                     width="1280" height="640" loading="lazy">
+                <img th:case="'ha'" th:src="@{/images/vai-tuoi-vuon.webp}" alt="Du khách hái chùm vải chín đỏ trên cành tại vườn Lục Ngạn"
+                     width="1000" height="600" loading="lazy">
+                <img th:case="'thu'" th:src="@{/images/mi-gao.webp}" alt="Phơi những phên mì gạo Chũ dưới nắng thu tại thôn Thủ Dương"
+                     width="1000" height="563" loading="lazy">
+                <img th:case="'dong'" th:src="@{/images/vuon-cam-tan-moc.webp}" alt="Nhà vườn cắt cam chín vàng trên sườn đồi Lục Ngạn"
+                     width="1000" height="600" loading="lazy">
+                <img th:case="*" th:src="@{/images/gioi-thieu-luc-ngan.webp}" alt="Thung lũng vườn cây ăn quả Lục Ngạn"
+                     width="1000" height="600" loading="lazy">
+                <figcaption th:switch="${season.id}">
+                    <span th:case="'xuan'">Mùa hoa vải tháng 3 · Cổng Du lịch Bắc Ninh</span>
+                    <span th:case="'ha'">Trải nghiệm hái vải mùa hè · Báo Bắc Giang</span>
+                    <span th:case="'thu'">Làng nghề mì Chũ Thủ Dương · Báo Bắc Ninh</span>
+                    <span th:case="'dong'">Mùa thu hoạch cam Lục Ngạn · Báo Bắc Ninh</span>
+                    <span th:case="*">Vùng đồi vườn Lục Ngạn · Báo Bắc Giang</span>
+                </figcaption>
             </figure>
             <div class="four-seasons-panel-copy">
                 <p class="four-seasons-panel-meta" th:text="${season.name + ' · ' + season.monthsLabel}">Mùa Hạ · Tháng 5 – Tháng 7</p>

@@ -38,10 +38,11 @@ public class ContactAdminController {
                         @RequestParam(name = "q", defaultValue = "") String query,
                         @RequestParam(name = "trang", defaultValue = "1") int page,
                         Principal principal, Model model) {
-        boolean ready = contacts.available();
+        boolean ready = contacts.adminAvailable();
         model.addAttribute("ready", ready);
+        model.addAttribute("databaseReady", contacts.databaseReady());
         if (ready) {
-            accounts.requireActiveAdmin(principal.getName());
+            accounts.requireActiveStaffId(principal.getName());
             query = query.strip();
             if (query.length() > 120) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -60,28 +61,28 @@ public class ContactAdminController {
 
     @GetMapping("/{id}")
     public String detail(@PathVariable("id") long id, Principal principal, Model model) {
-        require(contacts.available());
-        accounts.requireActiveAdmin(principal.getName());
+        require(contacts.adminAvailable());
+        accounts.requireActiveStaffId(principal.getName());
         model.addAttribute("message", contacts.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
         return "admin/contact/detail";
     }
 
     @PostMapping("/{id}/xu-ly")
     public String process(@PathVariable("id") long id, Principal principal, RedirectAttributes flash) {
-        require(contacts.available());
+        require(contacts.adminAvailable());
         return result(id, flash, contacts.process(id, principal.getName(), null), "Đã đánh dấu xử lý.");
     }
 
     @PostMapping("/{id}/luu-tru")
     public String archive(@PathVariable("id") long id, Principal principal, RedirectAttributes flash) {
-        require(contacts.available());
+        require(contacts.adminAvailable());
         return result(id, flash, contacts.archive(id, principal.getName(), null), "Đã lưu trữ tin nhắn.");
     }
 
     @GetMapping("/cau-hinh")
     public String settings(Principal principal, Model model) {
         require(contacts.settingsAvailable());
-        accounts.requireActiveAdmin(principal.getName());
+        accounts.requireActiveStaffId(principal.getName());
         model.addAttribute("form", contacts.info());
         return "admin/contact/settings";
     }
@@ -90,7 +91,7 @@ public class ContactAdminController {
     public String saveSettings(@Valid @ModelAttribute("form") ContactInfo form, BindingResult errors,
                                Principal principal, RedirectAttributes flash) {
         require(contacts.settingsAvailable());
-        accounts.requireActiveAdmin(principal.getName());
+        accounts.requireActiveStaffId(principal.getName());
         if (!errors.hasErrors()) {
             try {
                 contacts.saveInfo(form, principal.getName());

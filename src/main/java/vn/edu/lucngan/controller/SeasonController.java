@@ -33,6 +33,7 @@ import vn.edu.lucngan.service.EditorialService;
 import vn.edu.lucngan.service.SeasonContentService;
 import vn.edu.lucngan.service.SeasonTopicCatalog;
 import vn.edu.lucngan.service.SeasonVisitService;
+import vn.edu.lucngan.service.SeoHelper;
 import vn.edu.lucngan.service.SpecialtyCatalog;
 import vn.edu.lucngan.service.TopicCrossLinkService;
 import vn.edu.lucngan.service.TourCatalog;
@@ -48,11 +49,13 @@ public class SeasonController {
     private final TourCatalog tours;
     private final SeasonTopicCatalog seasonTopics;
     private final TopicCrossLinkService crossLinks;
+    private final SeoHelper seo;
 
     public SeasonController(SeasonContentService siteContent, SeasonVisitService visits,
                             DestinationCatalog destinations, SpecialtyCatalog specialties,
                             EditorialService editorial, TourCatalog tours,
-                            SeasonTopicCatalog seasonTopics, TopicCrossLinkService crossLinks) {
+                            SeasonTopicCatalog seasonTopics, TopicCrossLinkService crossLinks,
+                            SeoHelper seo) {
         this.siteContent = siteContent;
         this.visits = visits;
         this.destinations = destinations;
@@ -61,6 +64,7 @@ public class SeasonController {
         this.tours = tours;
         this.seasonTopics = seasonTopics;
         this.crossLinks = crossLinks;
+        this.seo = seo;
     }
 
     @GetMapping("/mua-vai-chin")
@@ -164,6 +168,11 @@ public class SeasonController {
         model.addAttribute("seasonalTours", seasonalTours);
         model.addAttribute("topicPages", topicPages);
         model.addAttribute("topicLinksByKey", topicLinksByKey);
+        if (page.cover() != null) {
+            model.addAttribute("seoImage", page.cover().publicUrl());
+        }
+        String baseUrl = java.util.Objects.toString(model.getAttribute("siteBaseUrl"), "");
+        model.addAttribute("structuredDataJson", seo.seasonJsonLd(baseUrl, page, schedule));
         return "season/index";
     }
 }

@@ -8,43 +8,60 @@
     </nav>
     <header class="booking-heading">
         <h1>Liên hệ</h1>
-        <p>Gửi câu hỏi về điểm đến, chuyến tham quan hoặc góp ý cho website.</p>
+        <p>Gửi câu hỏi về điểm đến, chuyến tham quan hoặc góp ý cho website. Các trường có dấu <span class="booking-required" aria-hidden="true">*</span> là bắt buộc.</p>
     </header>
     <div class="booking-layout">
-        <form id="bieu-mau" class="booking-form contact-form" method="post" th:action="@{/lien-he}" th:object="${form}">
+        <form id="bieu-mau" class="booking-form contact-form" method="post" th:action="@{/lien-he}" th:object="${form}" novalidate>
             <h2>Gửi tin nhắn</h2>
             <p class="contact-success" th:if="${contactSent}" role="status">Đã gửi tin nhắn. Cảm ơn bạn đã liên hệ.</p>
-            <p class="booking-notice" th:unless="${ready}">Chế độ xem trước. Dùng profile <strong>sqlserver</strong> và script 13 để gửi tin nhắn.</p>
-            <p class="booking-error booking-message" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+            <p class="booking-notice" th:unless="${ready}" role="status">Chế độ xem trước. Dùng profile <strong>sqlserver</strong> và script 13 để gửi tin nhắn.</p>
+            <div class="booking-error booking-message" role="alert" th:if="${#fields.hasAnyErrors()}">
+                <strong>Vui lòng kiểm tra lại thông tin tin nhắn:</strong>
+                <p th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+                <p th:unless="${#fields.hasGlobalErrors()}">Một số trường được đánh dấu lỗi ở bên dưới cần bổ sung hoặc chỉnh lại.</p>
+            </div>
             <div class="booking-fields">
                 <div>
-                    <label for="contact-name">Họ và tên</label>
-                    <input id="contact-name" th:field="*{fullName}" autocomplete="name" maxlength="120" required>
-                    <p class="booking-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                    <label for="contact-name">Họ và tên <span class="booking-required" aria-hidden="true">*</span></label>
+                    <input id="contact-name" th:field="*{fullName}" autocomplete="name" maxlength="120" required
+                           th:attr="aria-invalid=${#fields.hasErrors('fullName') ? 'true' : null},
+                                    aria-describedby=${#fields.hasErrors('fullName') ? 'contact-name-error' : null}">
+                    <p id="contact-name-error" class="booking-error" role="alert" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
                 </div>
                 <div>
-                    <label for="contact-email">Email nhận phản hồi</label>
-                    <input id="contact-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254" required>
-                    <p class="booking-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                    <label for="contact-email">Email nhận phản hồi <span class="booking-required" aria-hidden="true">*</span></label>
+                    <input id="contact-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254" required
+                           th:attr="aria-invalid=${#fields.hasErrors('email') ? 'true' : null},
+                                    aria-describedby=${#fields.hasErrors('email') ? 'contact-email-error' : null}">
+                    <p id="contact-email-error" class="booking-error" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
                 </div>
             </div>
             <label for="contact-phone">Điện thoại <span class="booking-optional">(tùy chọn)</span></label>
-            <input id="contact-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="24">
-            <p class="booking-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
-            <label for="contact-subject">Tiêu đề</label>
-            <input id="contact-subject" th:field="*{subject}" maxlength="160" required>
-            <p class="booking-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></p>
-            <label for="contact-message">Nội dung</label>
-            <textarea id="contact-message" th:field="*{message}" maxlength="1500" rows="5" required></textarea>
-            <p class="booking-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></p>
+            <input id="contact-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="24"
+                   th:attr="aria-invalid=${#fields.hasErrors('phone') ? 'true' : null},
+                            aria-describedby=${#fields.hasErrors('phone') ? 'contact-phone-error' : null}">
+            <p id="contact-phone-error" class="booking-error" role="alert" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+
+            <label for="contact-subject">Tiêu đề <span class="booking-required" aria-hidden="true">*</span></label>
+            <input id="contact-subject" th:field="*{subject}" maxlength="160" required
+                   th:attr="aria-invalid=${#fields.hasErrors('subject') ? 'true' : null},
+                            aria-describedby=${#fields.hasErrors('subject') ? 'contact-subject-error' : null}">
+            <p id="contact-subject-error" class="booking-error" role="alert" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></p>
+
+            <label for="contact-message">Nội dung <span class="booking-required" aria-hidden="true">*</span></label>
+            <textarea id="contact-message" th:field="*{message}" maxlength="1500" rows="5" required
+                      th:attr="aria-invalid=${#fields.hasErrors('message') ? 'true' : null},
+                               aria-describedby=${#fields.hasErrors('message') ? 'contact-message-error' : null}"></textarea>
+            <p id="contact-message-error" class="booking-error" role="alert" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></p>
+
             <button class="site-button site-button-primary" type="submit" th:disabled="${!ready}">Gửi tin nhắn</button>
         </form>
 
         <aside class="booking-guide contact-info" aria-labelledby="contact-guide-title">
             <figure>
                 <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
-                     width="1536" height="864" alt="Minh họa vùng đồi và vườn cây Lục Ngạn" loading="lazy">
-                <figcaption>Ảnh minh họa</figcaption>
+                     width="1000" height="600" alt="Khu lưu trú sinh thái giữa vùng đồi cây ăn quả Lục Ngạn" loading="lazy">
+                <figcaption>Homestay giữa đồi vườn Lục Ngạn · Báo Bắc Giang</figcaption>
             </figure>
             <div>
                 <h2 id="contact-guide-title">Thông tin liên hệ</h2>
@@ -57,8 +74,12 @@
                 </dl>
                 <p th:unless="${info.configured()}">Bạn có thể liên hệ qua biểu mẫu trên trang này.</p>
                 <div class="contact-links" th:if="${!info.facebook.isEmpty() || !info.zalo.isEmpty()}">
-                    <a class="text-link" th:unless="${info.facebook.isEmpty()}" th:href="${info.facebook}">Facebook ↗</a>
-                    <a class="text-link" th:unless="${info.zalo.isEmpty()}" th:href="${info.zalo}">Zalo ↗</a>
+                    <a class="text-link" th:unless="${info.facebook.isEmpty()}" th:href="${info.facebook}" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+                    <a class="text-link" th:unless="${info.zalo.isEmpty()}" th:href="${info.zalo}" target="_blank" rel="noopener noreferrer">Zalo ↗</a>
+                </div>
+                <div class="booking-guide-links">
+                    <a class="text-link" th:href="@{/dang-ky-tham-quan}">Mở biểu mẫu đăng ký tham quan <span aria-hidden="true">→</span></a>
+                    <a class="text-link" th:href="@{/tour}">Xem lịch trình tham khảo <span aria-hidden="true">→</span></a>
                 </div>
             </div>
         </aside>

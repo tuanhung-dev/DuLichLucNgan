@@ -11,7 +11,7 @@
                th:text="${isArticle ? 'Thêm bài viết' : 'Thêm ảnh'}"></a>
         </div>
     </header>
-    <p class="admin-card" th:unless="${ready}">
+    <p class="admin-card" th:unless="${databaseReady}">
         Chạy <code>database/14_editorial_content.sql</code> và khởi động với profile <code>sqlserver</code>.
     </p>
     <th:block th:if="${ready}">

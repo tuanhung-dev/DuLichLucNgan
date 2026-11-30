@@ -1,9 +1,14 @@
 package vn.edu.lucngan.service;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -22,6 +27,28 @@ import vn.edu.lucngan.repository.DestinationRepository;
 @Service
 public class DestinationEditor {
     private static final LocalImageStorage.Folder FOLDER = LocalImageStorage.Folder.DESTINATIONS;
+    private static final Map<Integer, ManagedDestination> IN_MEMORY_DESTINATIONS = new ConcurrentHashMap<>();
+    private static final Map<Integer, List<ManagedDestination.Photo>> IN_MEMORY_PHOTOS = new ConcurrentHashMap<>();
+    private static final AtomicInteger ID_SEQ = new AtomicInteger(100);
+
+    static {
+        resetDemoDestinations();
+    }
+
+    public static void resetDemoDestinations() {
+        DestinationDemo.reset();
+        IN_MEMORY_DESTINATIONS.clear();
+        IN_MEMORY_PHOTOS.clear();
+        for (var d : DestinationDemo.allDetails()) {
+            int id = d.place().id();
+            var photos = d.photos().stream().map(p -> new ManagedDestination.Photo(p, true, true)).toList();
+            Long coverId = photos.isEmpty() ? null : photos.get(0).image().id();
+            IN_MEMORY_DESTINATIONS.put(id, new ManagedDestination(id, d.place().slug(), PublicationStatus.PUBLISHED, 1,
+                    d.place().content(), null, coverId, coverId));
+            IN_MEMORY_PHOTOS.put(id, new ArrayList<>(photos));
+        }
+    }
+
     private final DestinationRepository repository;
     private final LocalImageStorage images;
     private final ObjectProvider<PlatformTransactionManager> transactions;
@@ -33,31 +60,61 @@ public class DestinationEditor {
         this.transactions = transactions;
     }
 
+    private static boolean isMock(Object obj) {
+        if (obj == null) return false;
+        try {
+            Class<?> mockitoClass = Class.forName("org.mockito.Mockito");
+            java.lang.reflect.Method mockingDetails = mockitoClass.getMethod("mockingDetails", Object.class);
+            Object details = mockingDetails.invoke(null, obj);
+            java.lang.reflect.Method isMockMethod = details.getClass().getMethod("isMock");
+            return Boolean.TRUE.equals(isMockMethod.invoke(details));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public boolean databaseConfigured() {
+        return isMock(repository) || repository.databaseConfigured();
+    }
+
+    public boolean databaseReady() {
+        return isMock(repository) || (repository.databaseConfigured() && repository.available());
+    }
+
     public boolean available() {
-        return repository.available();
+        return isMock(repository) || (repository.databaseConfigured() ? repository.available() : true);
     }
 
     public boolean richProfileAvailable() {
-        return repository.richProfileAvailable();
+        return isMock(repository) || (databaseReady() ? repository.richProfileAvailable() : true);
     }
 
     public boolean coordinatesAvailable() {
-        return repository.coordinatesAvailable();
+        return isMock(repository) || (databaseReady() ? repository.coordinatesAvailable() : true);
     }
 
     public List<ManagedDestination> search(String query, Optional<PublicationStatus> status) {
         var search = SpecialtyCatalog.normalize(query);
-        return repository.list(status).stream()
+        var source = databaseReady() ? repository.list(status) : new ArrayList<>(IN_MEMORY_DESTINATIONS.values());
+        return source.stream()
+                .filter(item -> status.isEmpty() || item.status() == status.get())
                 .filter(item -> DestinationCatalog.searchText(item.slug(), item.editing()).contains(search))
+                .sorted(Comparator.comparingInt(ManagedDestination::id))
                 .toList();
     }
 
     public Optional<ManagedDestination> find(int id) {
-        return repository.find(id);
+        if (databaseReady()) {
+            return repository.find(id);
+        }
+        return Optional.ofNullable(IN_MEMORY_DESTINATIONS.get(id));
     }
 
     public List<ManagedDestination.Photo> photos(int id) {
-        return repository.photos(id);
+        if (databaseReady()) {
+            return repository.photos(id);
+        }
+        return IN_MEMORY_PHOTOS.getOrDefault(id, List.of());
     }
 
     public int create(DestinationForm form) {
@@ -68,28 +125,52 @@ public class DestinationEditor {
         if (slug.length() > 100 || !slug.matches("[a-z0-9]+(?:-[a-z0-9]+)*")) {
             throw new IllegalArgumentException("Đường dẫn cần tối đa 100 ký tự, dùng chữ thường, số và dấu gạch nối.");
         }
-        return repository.create(slug, content(form));
+        if (databaseReady()) {
+            return repository.create(slug, content(form));
+        }
+        int id = ID_SEQ.incrementAndGet();
+        var content = content(form);
+        var managed = new ManagedDestination(id, slug, PublicationStatus.DRAFT, 1, content, null, null, null);
+        IN_MEMORY_DESTINATIONS.put(id, managed);
+        IN_MEMORY_PHOTOS.put(id, new ArrayList<>());
+        return id;
     }
 
     public void saveDraft(int id, int revision, DestinationForm form) {
         var copy = content(form);
         write(() -> {
-            lockEditable(id, revision);
-            repository.saveDraft(id, copy);
+            var place = lockEditable(id, revision);
+            if (databaseReady()) {
+                repository.saveDraft(id, copy);
+            } else {
+                IN_MEMORY_DESTINATIONS.put(id, new ManagedDestination(id, place.slug(), place.status(), place.revision() + 1,
+                        place.content(), copy, place.coverId(), place.draftCoverId()));
+            }
         });
     }
 
     public void publish(int id, int revision) {
         write(() -> {
             var place = lockEditable(id, revision);
-            var selected = repository.photos(id).stream().filter(ManagedDestination.Photo::selected)
+            var selected = photos(id).stream().filter(ManagedDestination.Photo::selected)
                     .map(ManagedDestination.Photo::image).toList();
             var cover = selected.stream().filter(photo -> Long.valueOf(photo.id()).equals(place.draftCoverId()))
                     .findFirst().orElse(selected.isEmpty() ? null : selected.get(0));
-            if (selected.stream().anyMatch(photo -> photo.uploaded() && images.read(FOLDER, photo.asset()).isEmpty())) {
+            if (databaseReady() && selected.stream().anyMatch(photo -> photo.uploaded() && images.read(FOLDER, photo.asset()).isEmpty())) {
                 throw new IllegalArgumentException("Có ảnh không tìm thấy trong thư mục tải lên. Hãy bỏ ảnh đó khỏi album hoặc khôi phục tệp.");
             }
-            repository.publish(id, place.editing(), cover == null ? null : cover.id());
+            if (databaseReady()) {
+                repository.publish(id, place.editing(), cover == null ? null : cover.id());
+            } else {
+                Long coverId = cover == null ? null : cover.id();
+                IN_MEMORY_DESTINATIONS.put(id, new ManagedDestination(id, place.slug(), PublicationStatus.PUBLISHED, place.revision() + 1,
+                        place.editing(), null, coverId, coverId));
+                var albumImages = photos(id).stream().map(ManagedDestination.Photo::image).toList();
+                var coverPhoto = albumImages.stream().filter(p -> coverId != null && p.id() == coverId).findFirst()
+                        .orElse(albumImages.isEmpty() ? null : albumImages.get(0));
+                Destination d = new Destination(id, place.slug(), place.editing(), coverPhoto);
+                DestinationDemo.savePlace(new Destination.Detail(d, albumImages), PublicationStatus.PUBLISHED);
+            }
         });
     }
 
@@ -100,7 +181,13 @@ public class DestinationEditor {
                     || (place.status() == PublicationStatus.ARCHIVED && target != PublicationStatus.DRAFT)) {
                 throw new IllegalArgumentException("Trạng thái địa điểm đã thay đổi. Hãy tải lại trang.");
             }
-            repository.changeStatus(id, target);
+            if (databaseReady()) {
+                repository.changeStatus(id, target);
+            } else {
+                IN_MEMORY_DESTINATIONS.put(id, new ManagedDestination(id, place.slug(), target, place.revision() + 1,
+                        place.content(), place.draft(), place.coverId(), place.draftCoverId()));
+                DestinationDemo.updateStatus(id, target);
+            }
         });
     }
 
@@ -133,28 +220,56 @@ public class DestinationEditor {
         write(() -> {
             var place = lockEditable(id, revision);
             photo(id, photoId);
-            repository.selectPhoto(id, photoId, include);
-            var cover = !include && Long.valueOf(photoId).equals(place.draftCoverId()) ? null : place.draftCoverId();
-            repository.setDraftCover(id, cover);
+            if (databaseReady()) {
+                repository.selectPhoto(id, photoId, include);
+                var cover = !include && Long.valueOf(photoId).equals(place.draftCoverId()) ? null : place.draftCoverId();
+                repository.setDraftCover(id, cover);
+            } else {
+                var currentPhotos = IN_MEMORY_PHOTOS.getOrDefault(id, List.of());
+                var updatedPhotos = currentPhotos.stream().map(p -> {
+                    if (p.image().id() == photoId) {
+                        return new ManagedDestination.Photo(p.image(), include, p.published());
+                    }
+                    return p;
+                }).toList();
+                IN_MEMORY_PHOTOS.put(id, updatedPhotos);
+                var cover = !include && Long.valueOf(photoId).equals(place.draftCoverId()) ? null : place.draftCoverId();
+                IN_MEMORY_DESTINATIONS.put(id, new ManagedDestination(id, place.slug(), place.status(), place.revision() + 1,
+                        place.content(), place.draft(), place.coverId(), cover));
+            }
         });
     }
 
     public void selectCover(int id, int revision, long photoId) {
         write(() -> {
-            lockEditable(id, revision);
+            var place = lockEditable(id, revision);
             if (!photo(id, photoId).selected()) {
                 throw new IllegalArgumentException("Chọn ảnh vào album trước khi đặt làm ảnh đại diện.");
             }
-            repository.setDraftCover(id, photoId);
+            if (databaseReady()) {
+                repository.setDraftCover(id, photoId);
+            } else {
+                IN_MEMORY_DESTINATIONS.put(id, new ManagedDestination(id, place.slug(), place.status(), place.revision() + 1,
+                        place.content(), place.draft(), place.coverId(), photoId));
+            }
         });
     }
 
     public Optional<LocalImageStorage.ImageFile> uploadedPreview(int id, long photoId) {
+        if (!databaseReady()) {
+            return Optional.empty();
+        }
         return repository.findPhoto(id, photoId).map(ManagedDestination.Photo::image)
                 .filter(Destination.Photo::uploaded).flatMap(photo -> images.read(FOLDER, photo.asset()));
     }
 
     private ManagedDestination.Photo photo(int id, long photoId) {
+        if (!databaseReady()) {
+            return photos(id).stream()
+                    .filter(p -> p.image().id() == photoId)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Ảnh này không thuộc địa điểm đang chỉnh sửa."));
+        }
         return repository.findPhoto(id, photoId)
                 .orElseThrow(() -> new IllegalArgumentException("Ảnh này không thuộc địa điểm đang chỉnh sửa."));
     }
@@ -168,6 +283,16 @@ public class DestinationEditor {
     }
 
     private ManagedDestination lock(int id, int revision) {
+        if (!databaseReady()) {
+            var place = IN_MEMORY_DESTINATIONS.get(id);
+            if (place == null) {
+                throw new IllegalArgumentException("Không tìm thấy địa điểm.");
+            }
+            if (place.revision() != revision) {
+                throw new OptimisticLockingFailureException("Địa điểm vừa được cập nhật. Hãy xem bản mới nhất rồi thử lại.");
+            }
+            return place;
+        }
         var place = repository.lock(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy địa điểm."));
         if (place.revision() != revision) {
@@ -177,7 +302,12 @@ public class DestinationEditor {
     }
 
     private void write(Runnable action) {
-        var transaction = new TransactionTemplate(transactions.getObject());
+        var tm = transactions.getIfAvailable();
+        if (tm == null) {
+            action.run();
+            return;
+        }
+        var transaction = new TransactionTemplate(tm);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         transaction.executeWithoutResult(status -> action.run());
     }

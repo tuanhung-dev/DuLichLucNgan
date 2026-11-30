@@ -1,16 +1,19 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin/season/layout :: shell('Tài khoản', 'accounts', ~{::section})}">
+      th:replace="~{admin/season/layout :: shell('Tài khoản & Phân quyền', 'accounts', ~{::section})}">
 <body>
 <section class="admin-section admin-workspace">
     <header class="workspace-heading">
-        <h1>Tài khoản</h1>
+        <div>
+            <h1>Tài khoản &amp; Phân quyền</h1>
+            <p class="admin-hint">Admin điều hành toàn quyền (bao gồm Kiểm tra, Phân quyền và duyệt đoàn &lt; 3 khách). Quản trị viên điều phối tour, ghép đoàn 3–10 khách và dẫn tour.</p>
+        </div>
         <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/tai-khoan/moi}">Thêm tài khoản</a>
     </header>
-    <p class="admin-card" th:unless="${ready}">Chạy <code>database/13_admin_workspace.sql</code> để mở phần quản lý tài khoản.</p>
+    <p class="admin-card" th:unless="${databaseReady}">Chạy <code>database/13_admin_workspace.sql</code> và <code>database/33_tour_departures_and_rbac.sql</code> để mở phần quản lý tài khoản.</p>
     <th:block th:if="${ready}">
         <form class="admin-card admin-form workspace-filter" method="get" th:action="@{/admin/tai-khoan}">
-            <label>Tìm tên hoặc email<input type="search" name="q" maxlength="120" th:value="${query}"></label>
+            <label>Tìm tên, email hoặc SĐT<input type="search" name="q" maxlength="120" th:value="${query}"></label>
             <label>Vai trò
                 <select name="vaiTro">
                     <option value="">Tất cả vai trò</option>
@@ -31,12 +34,24 @@
         <p class="admin-card" th:if="${results.items.isEmpty()}">Chưa có tài khoản phù hợp.</p>
         <div class="admin-card workspace-table-wrap" tabindex="0" role="region" aria-label="Tài khoản" th:unless="${results.items.isEmpty()}">
             <table class="workspace-table" aria-label="Tài khoản">
-                <thead><tr><th scope="col">Tên và email</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th scope="col">Tên và email</th>
+                        <th scope="col">Vai trò</th>
+                        <th scope="col" th:if="${guideProfileReady}">Dẫn tour &amp; SĐT</th>
+                        <th scope="col">Trạng thái</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <tr th:each="user : ${results.items}">
                         <td><a class="text-link" th:text="${user.name}" th:href="@{/admin/tai-khoan/{id}(id=${user.id})}"></a>
                             <small th:text="${user.email}"></small></td>
                         <td th:text="${user.role.label()}"></td>
+                        <td th:if="${guideProfileReady}">
+                            <span th:text="${user.guideStatusLabel()}">Tham gia dẫn tour</span>
+                            <small th:if="${user.phone != null}" th:text="${user.phone}"></small>
+                            <small th:if="${user.guideSpecialty != null}" th:text="${user.guideSpecialty}"></small>
+                        </td>
                         <td><span class="workspace-badge" th:attr="data-status=${user.enabled ? 'ENABLED' : 'DISABLED'}"
                                   th:text="${user.statusLabel()}"></span></td>
                     </tr>

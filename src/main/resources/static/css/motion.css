@@ -1,40 +1,150 @@
-/* Các hiệu ứng ngắn bám theo thao tác, nội dung có thể đọc từ HTML ban đầu. */
+/* Hệ thống animation kết hợp GSAP + ScrollTrigger và CSS fallback tôn trọng prefers-reduced-motion. */
 @media (prefers-reduced-motion: no-preference) {
-    .landing-cover-image img {
-        animation: orchard-cover-in 780ms cubic-bezier(.22, 1, .36, 1) both;
+    @view-transition {
+        navigation: auto;
     }
-    .landing-cover-copy {
-        animation: cover-copy-in 480ms cubic-bezier(.22, 1, .36, 1) both;
+
+    html {
+        scroll-behavior: smooth;
     }
-    .landing-cover-jump > span { transition: transform 180ms ease-out; }
-    .landing-cover-jump:is(:hover, :focus-visible) > span { transform: translateY(.15rem); }
-    .four-seasons-tab { transition: background-color 170ms ease-out, border-color 170ms ease-out; }
-    [data-cover-image] > img {
-        animation: cover-photo-in 580ms ease-out both;
+
+    /* Thanh tiến độ cuộn trên mép màn hình */
+    .site-scroll-progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--leaf, #22462f) 0%, var(--red, #a32c38) 100%);
+        transform-origin: left center;
+        transform: scaleX(0);
+        z-index: 90;
+        pointer-events: none;
+        will-change: transform;
     }
-    [data-story-image].is-in-view > img {
-        animation: cover-photo-in 560ms ease-out both;
+
+    /* Trạng thái Header đổi nổi khi cuộn */
+    .site-header {
+        transition: background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
     }
+
+    .site-header.is-scrolled {
+        box-shadow: 0 8px 24px rgba(34, 31, 26, .08);
+        border-bottom-color: rgba(200, 196, 174, .92);
+    }
+
+    .site-header.is-scrolled .header-inner {
+        transition: min-height 220ms ease;
+    }
+
+    /* Tương tác nút, mũi tên & liên kết */
+    .site-button span[aria-hidden="true"],
+    .text-link span[aria-hidden="true"],
+    .landing-product-action span[aria-hidden="true"] {
+        display: inline-block;
+        transition: transform 200ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .site-button:is(:hover, :focus-visible) span[aria-hidden="true"],
+    .text-link:is(:hover, :focus-visible) span[aria-hidden="true"],
+    .landing-product a:is(:hover, :focus-visible) .landing-product-action span[aria-hidden="true"] {
+        transform: translateX(.24rem);
+    }
+
+    .landing-cover-jump > span {
+        transition: transform 200ms ease-out;
+    }
+
+    .landing-cover-jump:is(:hover, :focus-visible) > span {
+        transform: translateY(.22rem);
+    }
+
+    /* Ảnh zoom êm trong khung thẻ */
+    .destination-card-media img,
+    .landing-product-media img,
+    .editorial-card-image img,
+    .catalog-image img,
+    .landing-gallery-tile img {
+        transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
+        will-change: transform;
+    }
+
+    .destination-card a:is(:hover, :focus-visible) .destination-card-media img,
+    .landing-product a:is(:hover, :focus-visible) .landing-product-media img,
+    .editorial-card a:is(:hover, :focus-visible) .editorial-card-image img,
+    .catalog-item a:is(:hover, :focus-visible) .catalog-image img,
+    .landing-gallery-tile:is(:hover, :focus-visible) img {
+        transform: scale(1.045);
+    }
+
+    /* Nút và card trang Đặt tour & Tài khoản */
+    .tour-book-slot-btn,
+    .account-booking-card,
+    .tour-slot-card {
+        transition: transform 240ms cubic-bezier(.22, 1, .36, 1),
+                    border-color 200ms ease,
+                    box-shadow 240ms ease,
+                    background-color 200ms ease;
+    }
+
+    .tour-slot-card:hover,
+    .account-booking-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(34, 31, 26, .08);
+    }
+
+    /* Nảy nhẹ thông báo, FAQ & accordion */
+    .auth-alert {
+        animation: motion-alert-in 260ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .four-seasons-tab {
+        transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 180ms ease-out;
+    }
+
     .four-seasons-panel.is-entering .four-seasons-photo img {
-        animation: season-photo-in 340ms cubic-bezier(.22, 1, .36, 1) both;
+        animation: season-photo-in 360ms cubic-bezier(.22, 1, .36, 1) both;
     }
+
     .four-seasons-panel.is-entering .four-seasons-panel-copy {
-        animation: cover-copy-in 260ms cubic-bezier(.22, 1, .36, 1) both;
+        animation: cover-copy-in 280ms cubic-bezier(.22, 1, .36, 1) both;
     }
+
     .destination-map-preview.is-updating {
-        animation: map-preview-in 200ms ease-out both;
+        animation: map-preview-in 220ms ease-out both;
     }
-    .catalog-reading-preview[open] > .catalog-reading-body {
-        animation: cover-copy-in 180ms ease-out both;
+
+    .catalog-reading-preview[open] > .catalog-reading-body,
+    details[open] > :not(summary) {
+        animation: cover-copy-in 210ms ease-out both;
     }
+
     .landing-lightbox[open] {
-        animation: album-open 230ms cubic-bezier(.22, 1, .36, 1) both;
+        animation: album-open 240ms cubic-bezier(.22, 1, .36, 1) both;
     }
+
     .landing-lightbox[open]::backdrop {
         animation: album-dimmer 200ms ease-out both;
     }
-    .landing-lightbox.is-closing, .landing-lightbox.is-closing::backdrop {
+
+    .landing-lightbox.is-closing,
+    .landing-lightbox.is-closing::backdrop {
         animation: album-close 140ms ease-in forwards;
+    }
+
+    /* Trạng thái nổi ô nhập liệu khi chọn nhanh ca ghép đoàn */
+    .is-field-flash {
+        animation: motion-field-flash 650ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    /* Fallback cho ảnh bìa khi GSAP chưa tải kịp */
+    html:not(.has-gsap) .landing-cover-image img {
+        animation: orchard-cover-in 780ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    html:not(.has-gsap) .landing-cover-copy {
+        animation: cover-copy-in 480ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    html:not(.has-gsap) [data-cover-image] > img,
+    html:not(.has-gsap) [data-story-image].is-in-view > img {
+        animation: cover-photo-in 560ms ease-out both;
     }
 }
 
@@ -42,25 +152,113 @@
     from { clip-path: inset(0 0 0 8%); opacity: .85; transform: scale(1.055); }
     to { clip-path: inset(0); opacity: 1; transform: scale(1); }
 }
+
 @keyframes cover-copy-in {
-    from { opacity: .82; transform: translateY(.55rem); }
+    from { opacity: .65; transform: translateY(.5rem); }
     to { opacity: 1; transform: translateY(0); }
 }
+
 @keyframes cover-photo-in {
-    from { opacity: .84; }
+    from { opacity: .82; }
     to { opacity: 1; }
 }
+
 @keyframes season-photo-in {
     from { opacity: .7; transform: scale(1.025) translateX(.25rem); }
     to { opacity: 1; transform: scale(1) translateX(0); }
 }
+
 @keyframes map-preview-in {
-    from { opacity: .8; transform: translateY(.28rem); }
+    from { opacity: .78; transform: translateY(.32rem); }
     to { opacity: 1; transform: translateY(0); }
 }
+
 @keyframes album-open {
     from { opacity: .58; transform: translateY(.65rem) scale(.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes album-dimmer { from { opacity: .45; } to { opacity: 1; } }
-@keyframes album-close { to { opacity: 0; } }
+
+@keyframes album-dimmer {
+    from { opacity: .45; }
+    to { opacity: 1; }
+}
+
+@keyframes album-close {
+    to { opacity: 0; }
+}
+
+@keyframes motion-alert-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-field-flash {
+    0% { box-shadow: 0 0 0 0 rgba(163, 44, 56, .35); border-color: var(--red, #a32c38); }
+    50% { box-shadow: 0 0 0 5px rgba(163, 44, 56, .16); border-color: var(--red, #a32c38); }
+    100% { box-shadow: 0 0 0 0 rgba(163, 44, 56, 0); }
+}
+
+/* Nền 3D WebGL tinh tế trên Hero trang chủ */
+.hero-ambient-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 900ms ease-out;
+}
+.hero-ambient-canvas.is-ready {
+    opacity: 1;
+}
+
+/* Đường tiến trình hành trình vẽ theo cuộn ScrollTrigger */
+.tour-day ol.has-motion-timeline {
+    position: relative;
+    border-left-color: rgba(192, 210, 189, .45);
+}
+.tour-day ol.has-motion-timeline .motion-timeline-fill {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--leaf, #1f5135) 0%, var(--red, #a32c38) 100%);
+    transform-origin: top center;
+    transform: scaleY(0);
+    pointer-events: none;
+}
+.tour-day ol li,
+.festival-card {
+    transition: border-color 280ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1), box-shadow 280ms ease;
+}
+.festival-card.is-active-stop {
+    border-top-color: var(--red, #a32c38);
+}
+
+/* Sliding indicator cho tab 4 mùa */
+.four-seasons-tabs .motion-tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: var(--radius-sm, .35rem);
+    background: rgba(34, 70, 47, .10);
+    border: 1px solid rgba(34, 70, 47, .24);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+}
+.four-seasons-tabs [data-season-tab] {
+    position: relative;
+    z-index: 1;
+}
+
+/* Lightbox ảnh chuyển cảnh mượt */
+.gallery-frame img.is-photo-swap {
+    animation: gallery-photo-swap 300ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes gallery-photo-swap {
+    from { opacity: .45; transform: scale(.985) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}

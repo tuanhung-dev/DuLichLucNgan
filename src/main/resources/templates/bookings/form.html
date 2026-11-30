@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: site('Đăng ký tham quan', 'Gửi yêu cầu tham quan Lục Ngạn theo tour, địa điểm hoặc hỏi tư vấn.', 'bookings', ~{::main})}">
+      th:replace="~{fragments/layout :: site('Đăng ký tham quan', 'Gửi yêu cầu tham quan Lục Ngạn theo tour hoặc địa điểm.', 'bookings', ~{::main})}">
 <body>
 <main id="noi-dung" class="page-width booking-page" tabindex="-1">
     <nav class="breadcrumb-nav booking-path" aria-label="Đường dẫn">
@@ -8,49 +8,110 @@
         <span aria-current="page">Đăng ký tham quan</span>
     </nav>
     <header class="booking-heading">
-        <h1>Đăng ký tham quan</h1>
-        <p>Chọn nơi muốn ghé, ngày dự kiến và quy mô đoàn để gửi yêu cầu.</p>
+        <div>
+            <h1>Đăng ký tham quan</h1>
+            <p>Chọn tour hoặc địa điểm muốn đến và điền thông tin liên hệ bên dưới.</p>
+        </div>
+        <div class="booking-heading-actions">
+            <a class="text-link" th:href="@{/dat-tour}">Đặt tour theo thẻ ảnh →</a>
+            <a class="site-button site-button-secondary" th:href="@{/dang-ky-tham-quan/tra-cuu}">Tra cứu đơn đã gửi</a>
+        </div>
     </header>
 
+    <aside class="tour-lock-banner" role="alert" th:if="${globalLock != null && globalLock.locked}" style="margin-bottom:1.15rem;">
+        <div>
+            <p class="tour-lock-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> Hệ thống tạm khóa nhận đặt tour</p>
+            <p th:text="${globalLock.effectiveReason()}"></p>
+        </div>
+        <a class="site-button site-button-primary" th:href="@{/lien-he}">Liên hệ tư vấn →</a>
+    </aside>
+
+    <aside class="tour-lock-banner" role="status" style="margin-bottom:1.15rem;"
+           th:if="${(globalLock == null || !globalLock.locked) && selectedLock != null && selectedLock.locked}">
+        <div>
+            <p class="tour-lock-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> Tour đang tạm khóa</p>
+            <p th:text="${selectedLock.reason}"></p>
+        </div>
+        <a class="text-link" th:href="@{/tour}">Xem các tour đang mở →</a>
+    </aside>
+
+    <section class="booking-selection" th:if="${currentVisitor == null}" aria-label="Đăng nhập nhanh">
+        <div class="booking-selection-copy">
+            <span>Tài khoản khách hàng</span>
+            <strong>Đăng nhập để tự động điền thông tin &amp; lưu lịch sử tham quan</strong>
+            <p>Bạn vẫn có thể gửi yêu cầu trực tiếp mà không cần tài khoản.</p>
+        </div>
+        <div class="booking-selection-actions">
+            <a class="site-button site-button-primary" th:href="@{/dang-nhap(next='/dang-ky-tham-quan')}">Đăng nhập</a>
+            <a class="site-button site-button-secondary" th:href="@{/dang-ky(next='/dang-ky-tham-quan')}">Đăng ký</a>
+        </div>
+    </section>
+
     <div class="booking-layout">
-        <form class="booking-form" method="post" th:action="@{/dang-ky-tham-quan}" th:object="${form}">
+        <form class="booking-form" method="post" th:action="@{/dang-ky-tham-quan}" th:object="${form}" id="visit-booking-form" novalidate>
             <input type="hidden" th:field="*{token}">
-            <p class="booking-notice" th:unless="${ready}" role="status">
-                Chế độ xem trước. Khởi động với profile <strong>sqlserver</strong> và chạy script 12 để gửi yêu cầu.
+
+            <p class="booking-note booking-note-success" role="status" th:if="${prefilledFromAccount}" style="margin-bottom:1rem;">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                Đã tự điền thông tin liên hệ và ca đi ưa thích từ tài khoản của bạn.
             </p>
-            <p class="booking-error booking-message" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" role="alert"></p>
-            <p class="booking-error booking-message" th:if="${#fields.hasErrors('token')}" th:errors="*{token}" role="alert"></p>
+
+            <div class="booking-selected-summary" th:if="${selectedSummary != null}">
+                <div>
+                    <span class="booking-selected-eyebrow" th:text="${selectedSummary.kind}">Tour đã chọn</span>
+                    <h2 th:text="${selectedSummary.title}">Tour</h2>
+                    <p class="booking-selected-meta" th:text="${selectedSummary.meta}"></p>
+                    <p class="booking-selected-window" th:if="${selectedSummary.scheduleDates != null}">
+                        Lịch công bố: <strong th:text="${selectedSummary.scheduleDates}"></strong>
+                    </p>
+                </div>
+                <a class="text-link" th:href="@{${selectedSummary.detailPath}}">Xem chi tiết →</a>
+            </div>
+
+            <div class="booking-error booking-message" th:if="${#fields.hasAnyErrors()}" role="alert">
+                <strong>Vui lòng kiểm tra lại thông tin đã nhập:</strong>
+                <ul>
+                    <li th:each="err : ${#fields.errors('${form.*}')}" th:text="${err}"></li>
+                </ul>
+            </div>
 
             <fieldset>
-                <legend>Chuyến tham quan</legend>
+                <legend>Thông tin chuyến đi</legend>
                 <label for="visit-target">Tour hoặc địa điểm</label>
                 <select id="visit-target" th:field="*{target}">
-                    <option value="">Tư vấn chung</option>
-                    <option th:if="${unavailableTarget}" th:value="${form.target}">Lựa chọn đã tạm dừng</option>
+                    <option value="" data-price="0" data-unit="khách">Tư vấn chung</option>
+                    <option th:if="${unavailableTarget}" th:value="${form.target}" data-price="0" data-unit="khách">Lựa chọn hiện tạm dừng</option>
                     <optgroup label="Tour" th:unless="${choices.tours.isEmpty()}">
-                        <option th:each="choice : ${choices.tours}" th:value="${choice.value}"
-                                th:text="${choice.label}">Một buổi ghé vườn vải</option>
+                        <option th:each="choice : ${choices.tours}"
+                                th:value="${choice.value}"
+                                th:attr="data-price=${choice.price != null ? choice.price.toPlainString() : '0'},
+                                         data-unit=${choice.priceUnit != null ? choice.priceUnit : 'khách'}"
+                                th:text="${choice.label + (choice.price != null ? ' (' + T(vn.edu.lucngan.dto.Tour.Content).formatVnd(choice.price) + '/' + (choice.priceUnit != null ? choice.priceUnit : 'khách') + ')' : '')}"></option>
                     </optgroup>
                     <optgroup label="Địa điểm" th:unless="${choices.destinations.isEmpty()}">
                         <option th:each="choice : ${choices.destinations}" th:value="${choice.value}"
-                                th:text="${choice.label}">Hồ Khuôn Thần</option>
+                                data-price="0" data-unit="khách" th:text="${choice.label}"></option>
                     </optgroup>
                 </select>
-                <p class="booking-error" th:if="${#fields.hasErrors('target')}" th:errors="*{target}"></p>
-                <p class="booking-hint" th:if="${unavailableTarget && !#fields.hasErrors('target')}">
-                    Tour hoặc địa điểm đã chọn đang tạm dừng. Hãy chọn mục khác hoặc gửi tư vấn chung.
-                </p>
 
-                <div class="booking-fields">
+                <div class="booking-fields booking-fields-3">
                     <div>
-                        <label for="visit-date">Ngày dự kiến</label>
+                        <label for="visit-date">Ngày dự kiến <span class="booking-required" aria-hidden="true">*</span></label>
                         <input id="visit-date" type="date" th:field="*{visitDate}" th:min="${today}" required>
-                        <p class="booking-error" th:if="${#fields.hasErrors('visitDate')}" th:errors="*{visitDate}"></p>
                     </div>
                     <div>
-                        <label for="visit-group">Số người</label>
-                        <input id="visit-group" type="number" th:field="*{groupSize}" min="1" step="1" required>
-                        <p class="booking-error" th:if="${#fields.hasErrors('groupSize')}" th:errors="*{groupSize}"></p>
+                        <label for="visit-slot">Buổi <span class="booking-required" aria-hidden="true">*</span></label>
+                        <select id="visit-slot" th:field="*{sessionSlot}">
+                            <option th:each="slot : ${slots}" th:value="${slot.name()}" th:text="${slot.label()}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="visit-group">Số người <span class="booking-required" aria-hidden="true">*</span></label>
+                        <div class="booking-stepper-input">
+                            <button type="button" class="booking-qty-btn" data-qty-step="-1" aria-label="Giảm số người">−</button>
+                            <input id="visit-group" type="number" th:field="*{groupSize}" min="1" max="50" required>
+                            <button type="button" class="booking-qty-btn" data-qty-step="1" aria-label="Tăng số người">+</button>
+                        </div>
                     </div>
                 </div>
             </fieldset>
@@ -59,42 +120,95 @@
                 <legend>Thông tin liên hệ</legend>
                 <div class="booking-fields">
                     <div>
-                        <label for="visit-name">Họ và tên</label>
-                        <input id="visit-name" th:field="*{fullName}" autocomplete="name" maxlength="120" required>
-                        <p class="booking-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                        <label for="visit-name">Họ tên <span class="booking-required" aria-hidden="true">*</span></label>
+                        <input id="visit-name" th:field="*{fullName}" maxlength="120" placeholder="Nguyễn Văn A" required>
                     </div>
                     <div>
-                        <label for="visit-phone">Số điện thoại</label>
-                        <input id="visit-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="32" required>
-                        <p class="booking-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+                        <label for="visit-phone">Số điện thoại <span class="booking-required" aria-hidden="true">*</span></label>
+                        <input id="visit-phone" type="tel" th:field="*{phone}" maxlength="32" placeholder="0912345678" required>
                     </div>
                 </div>
-                <label for="visit-email">Email <span class="booking-optional">(tùy chọn)</span></label>
-                <input id="visit-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254">
-                <p class="booking-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-
-                <label for="visit-note">Ghi chú <span class="booking-optional">(tùy chọn)</span></label>
-                <textarea id="visit-note" th:field="*{note}" rows="4" maxlength="1500"
-                          placeholder="Ví dụ đi cùng trẻ nhỏ hoặc muốn tìm hiểu thêm một điểm dừng"></textarea>
-                <p class="booking-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></p>
+                <label for="visit-email">Email</label>
+                <input id="visit-email" type="email" th:field="*{email}" maxlength="254" placeholder="email@example.com">
+                <label for="visit-note">Ghi chú</label>
+                <textarea id="visit-note" th:field="*{note}" rows="3" maxlength="1500"
+                          placeholder="Thời gian mong muốn, điểm đón hoặc yêu cầu riêng..."></textarea>
             </fieldset>
 
-            <button class="site-button site-button-primary" type="submit" th:disabled="${!ready}">Gửi yêu cầu tham quan</button>
+            <button class="site-button site-button-primary" type="submit"
+                    th:disabled="${globalLock != null && globalLock.locked}">Gửi yêu cầu tham quan</button>
         </form>
 
-        <aside class="booking-guide" aria-labelledby="booking-guide-title">
+        <aside class="booking-guide" aria-label="Hướng dẫn đăng ký tham quan">
             <figure>
-                <img src="/images/gioi-thieu-luc-ngan.webp" th:src="@{/images/gioi-thieu-luc-ngan.webp}"
-                     width="1536" height="864" alt="Minh họa vùng đồi và vườn cây Lục Ngạn" loading="lazy">
-                <figcaption>Ảnh minh họa</figcaption>
+                <img src="/images/ho-cam-son.webp" th:src="@{/images/ho-cam-son.webp}"
+                     alt="Khung cảnh Hồ Cấm Sơn Lục Ngạn" width="960" height="600" loading="lazy">
+                <figcaption>Lục Ngạn · Bắc Ninh</figcaption>
             </figure>
             <div>
-                <h2 id="booking-guide-title">Sau khi gửi</h2>
-                <p>Yêu cầu được ghi nhận ở trạng thái chờ xác nhận. Hãy giữ mã yêu cầu để đối chiếu khi quản trị viên liên hệ.</p>
-                <a href="/tour" th:href="@{/tour}" class="text-link">Xem các tour <span aria-hidden="true">→</span></a>
+                <h2>Tạm tính &amp; hướng dẫn</h2>
+                <dl class="booking-receipt-lines" style="margin:.75rem 0 1rem;">
+                    <div>
+                        <dt>Hạng mục</dt>
+                        <dd id="guide-target-name">Tư vấn chung</dd>
+                    </div>
+                    <div>
+                        <dt>Số khách</dt>
+                        <dd id="guide-guests">1 khách</dd>
+                    </div>
+                    <div class="is-total">
+                        <dt>Chi phí dự kiến</dt>
+                        <dd id="guide-total-price">Theo thỏa thuận</dd>
+                    </div>
+                </dl>
+                <ul class="booking-rule-list">
+                    <li>Nhận ngay mã yêu cầu <code>LN-...</code> sau khi gửi biểu mẫu.</li>
+                    <li>Đoàn từ 5 khách trở lên thuận tiện chốt lịch trình cố định.</li>
+                    <li>Mùa vải thiều: <strong th:text="${lycheeSchedule != null ? lycheeSchedule.displayDates() : 'Đang cập nhật lịch mới'}">Đang cập nhật</strong></li>
+                </ul>
+                <div class="booking-guide-links">
+                    <a class="text-link" th:href="@{/dat-tour}">Chuyển sang trang Đặt tour trực quan →</a>
+                    <a class="text-link" th:href="@{/dang-ky-tham-quan/tra-cuu}">Tra cứu đơn đã gửi →</a>
+                </div>
             </div>
         </aside>
     </div>
+
+    <script>
+        (function() {
+            var select = document.getElementById('visit-target');
+            var groupInput = document.getElementById('visit-group');
+            var targetEl = document.getElementById('guide-target-name');
+            var guestsEl = document.getElementById('guide-guests');
+            var totalEl = document.getElementById('guide-total-price');
+
+            function updateGuide() {
+                if (!select) return;
+                var opt = select.options[select.selectedIndex];
+                var price = opt ? parseFloat(opt.getAttribute('data-price') || '0') : 0;
+                var guests = Math.max(1, Math.min(50, parseInt(groupInput?.value || '1', 10) || 1));
+                if (targetEl && opt) targetEl.textContent = opt.textContent.split(' (')[0];
+                if (guestsEl) guestsEl.textContent = guests + ' khách';
+                if (totalEl) {
+                    totalEl.textContent = price > 0 ? (price * guests).toLocaleString('vi-VN') + ' đ' : 'Theo thỏa thuận';
+                }
+            }
+
+            document.querySelectorAll('[data-qty-step]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    if (!groupInput) return;
+                    var delta = parseInt(btn.getAttribute('data-qty-step') || '0', 10) || 0;
+                    var curr = parseInt(groupInput.value || '1', 10) || 1;
+                    groupInput.value = String(Math.max(1, Math.min(50, curr + delta)));
+                    updateGuide();
+                });
+            });
+
+            select?.addEventListener('change', updateGuide);
+            groupInput?.addEventListener('input', updateGuide);
+            updateGuide();
+        })();
+    </script>
 </main>
 </body>
 </html>

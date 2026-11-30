@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import vn.edu.lucngan.dto.ManagedAccount;
 import vn.edu.lucngan.repository.AdminAccountRepository;
 
 @Service
@@ -22,7 +23,22 @@ public class AdminAccountService {
     }
 
     public long requireActiveAdmin(String email) {
-        return repository.activeAdminId(email).orElseThrow(() -> new AccessDeniedException("Quyền quản trị đã thay đổi."));
+        return repository.activeAdminId(email)
+                .orElseThrow(() -> new AccessDeniedException("Chỉ Admin điều hành mới có quyền thực hiện thao tác này."));
+    }
+
+    public AdminAccountRepository.StaffIdentity requireActiveStaff(String email) {
+        return repository.activeStaff(email)
+                .orElseGet(() -> repository.activeAdminId(email)
+                        .map(id -> new AdminAccountRepository.StaffIdentity(
+                                id, email, "Quản trị", ManagedAccount.Role.ADMIN, null, true, null))
+                        .orElseThrow(() -> new AccessDeniedException("Quyền quản trị đã thay đổi.")));
+    }
+
+    public long requireActiveStaffId(String email) {
+        return repository.activeStaffId(email)
+                .or(() -> repository.activeAdminId(email))
+                .orElseThrow(() -> new AccessDeniedException("Quyền quản trị đã thay đổi."));
     }
 
     public void changePassword(String email, String current, String next, String confirmation) {

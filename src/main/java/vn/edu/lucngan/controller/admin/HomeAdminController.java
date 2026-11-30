@@ -88,11 +88,10 @@ public class HomeAdminController {
 
     @GetMapping("/chuyen-de")
     public String topics(Model model) {
-        boolean ready = homeTopics.databaseReady();
-        model.addAttribute("ready", ready);
-        if (ready) {
-            model.addAttribute("topics", homeTopics.allForAdmin());
-        }
+        boolean databaseReady = homeTopics.databaseReady();
+        model.addAttribute("ready", true);
+        model.addAttribute("databaseReady", databaseReady);
+        model.addAttribute("topics", homeTopics.allForAdmin());
         return "admin/home/topics";
     }
 

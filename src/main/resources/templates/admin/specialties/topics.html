@@ -4,7 +4,7 @@
 <body>
 <section class="admin-section">
     <h1>Trang thông tin chuyên đề Đặc sản Lục Ngạn</h1>
-    <div class="admin-card" th:if="${!ready}">
+    <div class="admin-card" th:if="${!databaseReady}">
         <h2>Cần khởi tạo bảng dữ liệu</h2>
         <p>Chạy script <code>database/24_specialty_info_pages.sql</code> trên SQL Server rồi khởi động ứng dụng với hồ sơ <code>sqlserver</code> để chỉnh sửa 6 trang thông tin chuyên đề đặc sản.</p>
     </div>
@@ -20,7 +20,8 @@
                     <p>
                         <strong>Đường dẫn:</strong> <code th:text="${item.detailPath()}">/dac-san/chuyen-de/lich-dac-san-bon-mua</code>
                         · <strong>Trạng thái:</strong>
-                        <span th:text="${item.status.name() == 'PUBLISHED' ? 'Đang công bố' : (item.status.name() == 'DRAFT' ? 'Bản nháp' : 'Đã lưu trữ')}">Đang công bố</span>
+                        <span class="workspace-badge" th:attr="data-status=${item.status.name()}"
+                              th:text="${item.status.name() == 'PUBLISHED' ? 'Đang công bố' : (item.status.name() == 'DRAFT' ? 'Bản nháp' : 'Đã lưu trữ')}">Đang công bố</span>
                     </p>
                 </div>
                 <div class="admin-actions">

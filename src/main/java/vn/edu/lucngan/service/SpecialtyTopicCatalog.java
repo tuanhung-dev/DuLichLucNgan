@@ -1,16 +1,32 @@
 package vn.edu.lucngan.service;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 import vn.edu.lucngan.dto.SpecialtyTopicForm;
 import vn.edu.lucngan.dto.SpecialtyTopicPage;
 import vn.edu.lucngan.dto.TopicContentSupport;
+import vn.edu.lucngan.entity.PublicationStatus;
 import vn.edu.lucngan.repository.SpecialtyTopicRepository;
 
 @Service
 public class SpecialtyTopicCatalog {
+    private static final ConcurrentHashMap<String, SpecialtyTopicPage> IN_MEMORY_PAGES = new ConcurrentHashMap<>();
+
+    static {
+        reset();
+    }
+
+    public static synchronized void reset() {
+        IN_MEMORY_PAGES.clear();
+        for (var page : SpecialtyTopicDemo.PAGES) {
+            IN_MEMORY_PAGES.put(page.slug(), page);
+        }
+    }
+
     private final SpecialtyTopicRepository repository;
 
     public SpecialtyTopicCatalog(SpecialtyTopicRepository repository) {
@@ -22,20 +38,21 @@ public class SpecialtyTopicCatalog {
     }
 
     public List<SpecialtyTopicPage> publishedPages() {
-        if (repository.databaseConfigured() && repository.available()) {
+        if (databaseReady()) {
             return repository.findPublished();
         }
-        return SpecialtyTopicDemo.PAGES;
+        return IN_MEMORY_PAGES.values().stream()
+                .filter(page -> page.status() == PublicationStatus.PUBLISHED)
+                .sorted(Comparator.comparingInt(SpecialtyTopicPage::sortOrder))
+                .toList();
     }
 
     public List<SpecialtyTopicPage> readingFor(String specialtySlug) {
-        List<SpecialtyTopicPage> pages = SpecialtyTopicDemo.PAGES;
-        if (repository.databaseConfigured()) {
-            if (!repository.available()) {
-                return List.of();
-            }
-            pages = repository.findPublished();
+        if (repository.databaseConfigured() && !repository.available()) {
+            return List.of();
         }
+        List<SpecialtyTopicPage> pages = databaseReady() ? repository.findPublished()
+                : IN_MEMORY_PAGES.values().stream().filter(page -> page.status() == PublicationStatus.PUBLISHED).toList();
         return pages.stream()
                 .filter(page -> page.specialtySlugs().contains(specialtySlug))
                 .sorted(Comparator.comparingInt(page -> page.specialtySlugs().size()))
@@ -47,23 +64,31 @@ public class SpecialtyTopicCatalog {
         if (!TopicContentSupport.isValidSlug(slug)) {
             return Optional.empty();
         }
-        if (repository.databaseConfigured() && repository.available()) {
+        if (databaseReady()) {
             return repository.findPublishedBySlug(slug);
         }
-        return SpecialtyTopicDemo.PAGES.stream()
-                .filter(page -> page.slug().equals(slug))
+        return IN_MEMORY_PAGES.values().stream()
+                .filter(page -> page.slug().equals(slug) && page.status() == PublicationStatus.PUBLISHED)
                 .findFirst();
     }
 
     public List<SpecialtyTopicPage> allForAdmin() {
-        return repository.available() ? repository.findAll() : List.of();
+        if (databaseReady()) {
+            return repository.findAll();
+        }
+        return IN_MEMORY_PAGES.values().stream()
+                .sorted(Comparator.comparingInt(SpecialtyTopicPage::sortOrder))
+                .toList();
     }
 
     public Optional<SpecialtyTopicPage> findForAdmin(String slug) {
-        if (!repository.available() || !TopicContentSupport.isValidSlug(slug)) {
+        if (!TopicContentSupport.isValidSlug(slug)) {
             return Optional.empty();
         }
-        return repository.findBySlug(slug);
+        if (databaseReady()) {
+            return repository.findBySlug(slug);
+        }
+        return Optional.ofNullable(IN_MEMORY_PAGES.get(slug));
     }
 
     public void update(String slug, SpecialtyTopicForm form) {
@@ -91,8 +116,12 @@ public class SpecialtyTopicCatalog {
                 existing.sortOrder(),
                 form.status()
         );
-        if (repository.update(updated) == 0) {
-            throw new IllegalArgumentException("Không lưu được trang thông tin đặc sản. Hãy tải lại trang.");
+        if (databaseReady()) {
+            if (repository.update(updated) == 0) {
+                throw new IllegalArgumentException("Không lưu được trang thông tin đặc sản. Hãy tải lại trang.");
+            }
+        } else {
+            IN_MEMORY_PAGES.put(slug, updated);
         }
     }
 }

@@ -88,7 +88,7 @@ public class TourRepository {
                     WHERE i.tour_id = ? ORDER BY i.day_number, i.sort_order
                     """, (rs, row) -> new Tour.StopView(stop(rs), rs.getString("destination_slug"),
                     rs.getNString("destination_title")), tour.id());
-            var photos = db.query("SELECT " + PHOTO_COLUMNS + """
+            var photos = db.query("SELECT " + PHOTO_COLUMNS + "\n" + """
                     FROM dbo.TourImages AS p WHERE p.tour_id = ? AND p.published = 1
                     ORDER BY p.sort_order, p.photo_id
                     """, (rs, row) -> photo(rs), tour.id());
@@ -100,7 +100,7 @@ public class TourRepository {
     }
 
     public Optional<Tour.Photo> publicPhoto(String slug, long photoId) {
-        return jdbc.getObject().query("SELECT " + PHOTO_COLUMNS + """
+        return jdbc.getObject().query("SELECT " + PHOTO_COLUMNS + "\n" + """
                 FROM dbo.Tours AS t JOIN dbo.TourImages AS p ON p.tour_id = t.tour_id
                 WHERE t.slug = ? AND t.status = 'PUBLISHED' AND p.photo_id = ?
                     AND p.published = 1 AND p.is_uploaded = 1

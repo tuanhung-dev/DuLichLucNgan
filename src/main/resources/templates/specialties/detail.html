@@ -15,13 +15,13 @@
                       lychee=${item.slug == 'vai-thieu' || item.slug == 'vai-chin-som'},
                       originalSource=${item.verifiedSource()},
                       hasSources=${originalSource != null || (readingEdition != null && !readingEdition.sources().isEmpty())}">
-        <figure class="detail-specialty-image" data-cover-image>
+        <figure class="detail-specialty-image" data-cover-image data-curtain-reveal>
             <img th:if="${item.imagePath() != null}" th:src="@{${item.imagePath()}}"
                  th:alt="${item.imageAlt()}"
                  width="1440" height="960" fetchpriority="high"
                  onerror="this.hidden=true;this.nextElementSibling.hidden=false;this.parentElement.querySelector('figcaption')?.setAttribute('hidden','')">
             <span th:hidden="${item.imagePath() != null}">Ảnh đang cập nhật</span>
-            <figcaption th:if="${item.imagePath() != null && !item.hasUploadedImage()}">Ảnh minh họa</figcaption>
+            <figcaption th:if="${item.imagePath() != null && !item.hasUploadedImage()}" th:text="${item.title + ' · ' + item.origin}">Đặc sản Lục Ngạn</figcaption>
         </figure>
 
         <div class="detail-specialty-copy">
@@ -53,6 +53,7 @@
                     Khám phá mùa vải <span aria-hidden="true">→</span>
                 </a>
             </nav>
+            <div th:replace="~{fragments/share :: bar(${item.title}, 'Chia sẻ đặc sản Lục Ngạn')}"></div>
             <a class="specialty-visit-link" th:if="${relatedDestination != null}"
                th:href="@{/dia-diem/{slug}(slug=${relatedDestination.slug})}">
                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
@@ -132,8 +133,9 @@
                     <a class="text-link reading-original-source" th:if="${originalSource != null}" th:href="${originalSource}">
                         Xem nguồn thông tin tham khảo của hồ sơ <span aria-hidden="true">↗</span>
                     </a>
-                    <ul th:if="${readingEdition != null && !readingEdition.sources().isEmpty()}">
-                        <li th:each="source : ${readingEdition.sources()}" th:unless="${source.url == originalSource}">
+                    <ul th:with="extraSources=${readingEdition == null ? null : readingEdition.extraSources(originalSource)}"
+                        th:if="${extraSources != null && !extraSources.isEmpty()}">
+                        <li th:each="source : ${extraSources}">
                             <a class="reading-reference" th:href="${source.url}">
                                 <span th:text="${source.publisher}"></span>
                                 <span th:text="${source.title}"></span><span aria-hidden="true"> ↗</span>

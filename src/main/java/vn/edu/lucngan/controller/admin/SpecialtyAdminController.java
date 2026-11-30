@@ -72,16 +72,16 @@ public class SpecialtyAdminController {
         model.addAttribute("results", SpecialtyPage.from(editor.search(query, filter), page, 12));
         model.addAttribute("query", query);
         model.addAttribute("selectedStatus", filter.map(PublicationStatus::name).orElse(""));
+        model.addAttribute("databaseReady", editor.databaseReady());
         return "admin/specialties/index";
     }
 
     @GetMapping("/chuyen-de")
     public String topics(Model model) {
-        boolean ready = specialtyTopics.databaseReady();
-        model.addAttribute("ready", ready);
-        if (ready) {
-            model.addAttribute("topics", specialtyTopics.allForAdmin());
-        }
+        boolean databaseReady = specialtyTopics.databaseReady();
+        model.addAttribute("ready", true);
+        model.addAttribute("databaseReady", databaseReady);
+        model.addAttribute("topics", specialtyTopics.allForAdmin());
         return "admin/specialties/topics";
     }
 

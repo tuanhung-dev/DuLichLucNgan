@@ -47,7 +47,7 @@ public record Specialty(
     }
 
     public String imageAlt() {
-        return (hasUploadedImage() ? "Ảnh " : "Ảnh minh họa ") + title;
+        return "Ảnh " + title;
     }
 
     public String fallbackImagePath() {

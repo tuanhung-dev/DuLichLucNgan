@@ -34,6 +34,8 @@ public class ContactService {
     }
 
     public boolean available() { return contacts.available(); }
+    public boolean adminAvailable() { return true; }
+    public boolean databaseReady() { return contacts.databaseReady(); }
     public boolean settingsAvailable() { return editor.available(); }
 
     public ContactInfo info() {
@@ -49,7 +51,7 @@ public class ContactService {
 
     @Transactional
     public void saveInfo(ContactInfo form, String operator) {
-        accounts.requireActiveAdmin(operator);
+        accounts.requireActiveStaffId(operator);
         phone(form.phone());
         String facebook = checkedSocial(form.facebook(), "facebook.com", "facebook", "Facebook");
         String zalo = checkedSocial(form.zalo(), "zalo.me", "zalo", "Zalo");
@@ -70,12 +72,12 @@ public class ContactService {
 
     @Transactional
     public boolean process(long id, String operator, ContactMessage.Source source) {
-        return contacts.process(id, accounts.requireActiveAdmin(operator), source);
+        return contacts.process(id, accounts.requireActiveStaffId(operator), source);
     }
 
     @Transactional
     public boolean archive(long id, String operator, ContactMessage.Source source) {
-        return contacts.archive(id, accounts.requireActiveAdmin(operator), source);
+        return contacts.archive(id, accounts.requireActiveStaffId(operator), source);
     }
 
     public static String view(String input) {

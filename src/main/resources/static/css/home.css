@@ -4,6 +4,8 @@
 .landing-section { margin-block: clamp(3.3rem, 7vw, 7.5rem); }
 
 .landing-cover {
+    position: relative;
+    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
     grid-template-areas: "copy photo";
@@ -14,6 +16,8 @@
 }
 
 .landing-cover-copy {
+    position: relative;
+    z-index: 2;
     grid-area: copy;
     display: flex;
     flex-direction: column;
@@ -81,6 +85,7 @@
 .landing-cover-image {
     grid-area: photo;
     position: relative;
+    z-index: 2;
     min-width: 0;
     min-height: 0;
     margin: 0;
@@ -977,4 +982,196 @@
     .landing-shortcuts { gap: .35rem .5rem; }
     .landing-topic-banner { gap: .65rem; }
     .landing-topic-banner > a { grid-column: 1 / -1; }
+}
+
+/* Dải Chỉ số Tự hào Lục Ngạn */
+.landing-heritage-strip {
+    background: var(--paper-strong);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(1.35rem, 3vw, 2.2rem);
+}
+.landing-heritage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+.heritage-stat-card {
+    position: relative;
+    display: grid;
+    gap: .32rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold, #c99746);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 260ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease, box-shadow 260ms ease;
+}
+.heritage-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--leaf);
+    box-shadow: var(--shadow-md);
+}
+.heritage-stat-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--red-deep);
+}
+.heritage-stat-eyebrow i {
+    color: var(--gold, #c99746);
+    font-size: .82rem;
+}
+.heritage-stat-card strong {
+    font-family: var(--title-font);
+    font-size: clamp(1.7rem, 2.8vw, 2.35rem);
+    line-height: 1.1;
+    color: var(--leaf);
+    font-variant-numeric: tabular-nums;
+}
+.heritage-stat-card small {
+    font-size: .84rem;
+    color: var(--muted);
+    line-height: 1.48;
+}
+
+/* Bento Spotlight cho Đặc sản nổi bật trên Trang chủ (khớp chính xác 4 mục -> 1 rộng + 3 đều, không để lỗ trống) */
+@media (min-width: 62rem) {
+    .landing-products:has(> .landing-product:nth-child(4):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:first-child {
+        grid-column: 1 / -1;
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:first-child > a {
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:first-child .landing-product-media {
+        min-height: 20rem;
+        aspect-ratio: auto;
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:first-child .landing-product-copy {
+        justify-content: center;
+        padding: 1.85rem 2.1rem;
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:first-child h3 {
+        font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:not(:first-child) > a {
+        display: flex;
+        flex-direction: column;
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:not(:first-child) .landing-product-media {
+        min-height: 0;
+        aspect-ratio: 16 / 10;
+    }
+    .landing-products:has(> .landing-product:nth-child(4):last-child) > .landing-product:not(:first-child) .landing-product-copy {
+        flex: 1 1 auto;
+    }
+}
+
+/* Lịch Lễ hội & Mùa vụ Địa phương (kèm ảnh thật Lục Ngạn) */
+.festival-timeline-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+.festival-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1), box-shadow 280ms ease, border-color 220ms ease;
+}
+.festival-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--line-strong);
+}
+.festival-card-media {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--paper-strong);
+}
+.festival-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
+}
+.festival-card:hover .festival-card-media img {
+    transform: scale(1.06);
+}
+.festival-month {
+    position: absolute;
+    top: .7rem;
+    left: .7rem;
+    z-index: 2;
+    display: inline-flex;
+    width: fit-content;
+    padding: .24rem .68rem;
+    border-radius: 100vmax;
+    background: rgba(18, 39, 27, .78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .2);
+    color: #fcf8ef;
+    font-size: .74rem;
+    font-weight: 700;
+}
+.festival-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 1.15rem 1.2rem 1.25rem;
+    flex: 1 1 auto;
+}
+.festival-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.26;
+    color: var(--leaf);
+}
+.festival-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .91rem;
+    line-height: 1.56;
+    flex: 1 1 auto;
+}
+.festival-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .9rem;
+    margin-top: .4rem;
+    padding-top: .65rem;
+    border-top: 1px solid var(--line);
+    font-size: .87rem;
+}
+@media (max-width: 980px) {
+    .landing-heritage-grid,
+    .festival-timeline-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    .landing-heritage-grid,
+    .festival-timeline-grid {
+        grid-template-columns: 1fr;
+    }
 }

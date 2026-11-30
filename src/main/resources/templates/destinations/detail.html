@@ -26,12 +26,14 @@
                 </a>
             </div>
         </div>
-        <figure data-cover-image th:if="${cover != null && cover.publicPath(destination.slug) != null}">
+        <figure data-cover-image data-curtain-reveal th:if="${cover != null && cover.publicPath(destination.slug) != null}">
             <img th:src="@{${cover.publicPath(destination.slug)}}" th:alt="${cover.alt}"
                  width="1440" height="960" fetchpriority="high">
             <figcaption class="destination-image-credit" th:if="${cover.illustrative}">Ảnh minh họa</figcaption>
         </figure>
     </header>
+
+    <div th:replace="~{fragments/share :: bar(${info.title}, 'Chia sẻ điểm đến Lục Ngạn')}"></div>
 
     <nav class="destination-product-nav" th:unless="${linkedSpecialties.isEmpty()}"
          aria-labelledby="destination-product-nav-title">
@@ -69,7 +71,8 @@
     <section class="destination-description" aria-labelledby="destination-description-title">
         <h2 id="destination-description-title">Tổng quan địa điểm</h2>
         <p th:text="${info.description}">Thông tin tham quan.</p>
-        <div class="destination-detail-links" th:if="${showSeason || showSpecialties}">
+        <div class="destination-detail-links" th:if="${showSeason || showSpecialties || hasItineraries}">
+            <a class="text-link" th:if="${hasItineraries}" th:href="@{/tour(diem=${destination.slug})}">Lịch trình qua địa điểm này <span aria-hidden="true">→</span></a>
             <a class="text-link" th:if="${showSeason}" th:href="@{/mua-vai-chin}">Xem mùa vải chín <span aria-hidden="true">→</span></a>
             <a class="text-link" th:if="${showSpecialties}" th:href="@{/dac-san}">Khám phá đặc sản <span aria-hidden="true">→</span></a>
         </div>
@@ -187,10 +190,17 @@
         <h2 id="destination-album-title">Album ảnh cảnh quan &amp; không gian</h2>
         <div class="destination-gallery">
             <figure th:each="photo : ${photos}" th:if="${photo.publicPath(destination.slug) != null}"
-                    th:with="caption=${photo.caption == null ? photo.alt : photo.caption}, label=${caption + (photo.illustrative ? ' · Ảnh minh họa' : '')}">
-                <a th:href="@{${photo.publicPath(destination.slug)}}" data-gallery-link th:attr="data-caption=${label}">
-                    <img th:src="@{${photo.publicPath(destination.slug)}}" th:alt="${photo.alt}"
-                         width="720" height="480" loading="lazy">
+                    th:with="fullImg=${photo.publicPath(destination.slug)}, thumbImg=${@imageVariants.thumbPath(fullImg)}, caption=${photo.caption == null ? photo.alt : photo.caption}, label=${caption + (photo.illustrative ? ' · Ảnh minh họa' : '')}">
+                <a th:href="@{${fullImg}}" data-gallery-link
+                   th:attr="data-gallery-group=${'dia-diem-' + destination.slug},
+                            data-gallery-title=${info.title},
+                            data-caption=${caption},
+                            data-gallery-credit=${photo.illustrative ? 'Ảnh minh họa' : ''},
+                            data-gallery-source-url=${info.verifiedSource()},
+                            data-gallery-source-label=${info.verifiedSource() != null ? 'Nguồn tham khảo' : null},
+                            data-gallery-full-src=${fullImg}">
+                    <img th:src="@{${thumbImg}}" th:alt="${photo.alt}"
+                         width="720" height="480" loading="lazy" decoding="async">
                 </a>
                 <figcaption th:text="${label}">Cảnh quan hồ · Ảnh minh họa</figcaption>
             </figure>

@@ -39,8 +39,8 @@ final class HomeTopicDemo {
                     "Chuyên đề 02 · Nhịp điệu 4 mùa",
                     "Đi Lục Ngạn cả bốn mùa: Từ hoa vải tháng 3 đến cam bưởi thu đông",
                     "Không chỉ có vài tuần vải chín tháng 6, Lục Ngạn đón khách quanh năm với lễ hội xuân, cao điểm mùa hạ, phên mì Chũ nắng thu và thung lũng cam vàng mùa đông.",
-                    "vuon-vai.webp",
-                    "Chùm vải chín đỏ trên tán lá xanh giữa vùng đồi Lục Ngạn",
+                    "vuon-hoa-vai-du-khach.webp",
+                    "Toàn cảnh thung lũng hoa vải tháng 3 nở rộ dọc dòng suối Lục Ngạn",
                     "Mùa Xuân (Tháng 1 – 4): Lễ hội Đền Hả, Chợ Âm Dương, mùa hoa vải & mật ong tháng 3\n"
                             + "Mùa Hạ (Tháng 5 – 7): Vải chín sớm U Hồng – Thanh Hà (T5) & Vải thiều chính vụ (T6)\n"
                             + "Mùa Thu (Tháng 8 – 10): Mùa nắng đẹp phơi mì Chũ Thủ Dương, cắm trại hồ Khuôn Thần\n"
@@ -66,8 +66,8 @@ final class HomeTopicDemo {
                     "Chuyên đề 03 · Mùa quả biểu tượng",
                     "Vải thiều Lục Ngạn: Từ đất đồi sỏi cơm đến Chỉ dẫn địa lý Nhật Bản",
                     "Giải mã sức hút của thức quả mùa hạ: khung thu hoạch tháng 5–7, hai nhóm vải sớm và chính vụ, tiêu chuẩn VietGAP – GlobalGAP và cách ghé vườn đúng nhịp.",
-                    "thu-hoach-vai.webp",
-                    "Người làm vườn thu hoạch chùm vải thiều đỏ mọng vào buổi sáng sớm",
+                    "du-khach-vuon-vai.webp",
+                    "Du khách Nhật Bản tham quan và nếm vải thiều tại vùng Chũ – Lục Ngạn",
                     "Khung mùa vụ: Tháng 5 – Đầu tháng 7 (Chính vụ thường rộ nhất trong tháng 6)\n"
                             + "Bảo hộ chất lượng: Chỉ dẫn địa lý Việt Nam (2008) & Nhật Bản số 107 (12/3/2021)\n"
                             + "Hai nhóm giống chính: Vải chín sớm (U Hồng, Thanh Hà) & Vải thiều chính vụ\n"
@@ -94,8 +94,8 @@ final class HomeTopicDemo {
                     "Chuyên đề 04 · Sản vật & Làng nghề",
                     "Từ mì gạo Chũ Thủ Dương đến cam bưởi Tân Mộc, mật ong và vải sấy khô",
                     "Tổng hợp 8 đặc sản chủ lực theo từng mùa và cách nhận biết hàng chuẩn làng nghề, đọc nhãn xuất xứ và đóng gói mang đi xa.",
-                    "mi-gao.webp",
-                    "Mì gạo Chũ phơi nắng trên mẹt tre tại làng nghề Thủ Dương Lục Ngạn",
+                    "mi-chu-trung-bay.webp",
+                    "Trưng bày Mì gạo Chũ cùng cam, bưởi đặc sản vùng Lục Ngạn",
                     "Sản vật mùa hạ: Vải chín sớm (U Hồng, Thanh Hà) & Vải thiều chính vụ\n"
                             + "Sản vật thu đông: Cam lòng vàng, cam ngọt & bưởi ngọt vùng Tân Mộc – Quý Sơn\n"
                             + "Đặc sản quanh năm: Mì gạo Chũ Thủ Dương, mật ong hoa vải, vải sấy khô & men lá Kiên Thành\n"
@@ -122,8 +122,8 @@ final class HomeTopicDemo {
                     "Chuyên đề 05 · Thiên nhiên & Di sản",
                     "Hồ Khuôn Thần, hồ Cấm Sơn, Đền Hả, Chùa Am Vãi và chợ phiên vùng cao",
                     "Khám phá mặt hồ xanh rộng hàng nghìn hecta, rừng thông mát lành, các ngôi đền chùa gắn với hào khí Đông Bắc và phiên chợ vùng cao Tân Sơn.",
-                    "doi-ho.webp",
-                    "Mặt hồ sinh thái phẳng lặng giữa những triền đồi thông xanh tại Lục Ngạn",
+                    "ho-cam-son.webp",
+                    "Toàn cảnh bình minh trên quần đảo xanh hồ Cấm Sơn tại Lục Ngạn",
                     "Hồ gần trung tâm: Hồ Khuôn Thần (~240 ha, 5 đảo thông, cách Chũ ~11 km)\n"
                             + "Hồ vùng núi phía Bắc: Hồ Cấm Sơn (>2.600 ha, quanh dãy núi Kẹm, cách Chũ ~30 km)\n"
                             + "Di tích lịch sử: Đền Hả (Quốc gia, thờ Vũ Thành) & Chùa Am Vãi (núi Huyền Đinh)\n"
@@ -150,8 +150,8 @@ final class HomeTopicDemo {
                     "Chuyên đề 06 · Lập kế hoạch tự túc",
                     "Từ Hà Nội đi Lục Ngạn: Khoảng cách, cung đường QL31 và 3 tuyến ghép thuận đường",
                     "Hướng dẫn chọn phương tiện qua cao tốc Hà Nội – Bắc Giang sang QL31, cách ghép cụm điểm đến nửa ngày – 1 ngày – 2N1Đ và danh sách kiểm tra trước giờ xuất phát.",
-                    "ro-vai.webp",
-                    "Rổ vải thiều chín đỏ sẵn sàng cho chuyến đi trải nghiệm Lục Ngạn trong ngày",
+                    "doan-khach-vuon-vai.webp",
+                    "Đoàn du khách trải nghiệm vườn vải chín đỏ tại xã Nam Dương, Lục Ngạn",
                     "Xuất phát từ Hà Nội: ~90 km (khoảng 1,5 – 2 giờ qua cao tốc + Quốc lộ 31)\n"
                             + "Tuyến 1 (Cụm Tây · Nửa/1 ngày): Vườn vải Hồng Giang ↔ Đền Hả ↔ Hồ Khuôn Thần\n"
                             + "Tuyến 2 (Cụm Nam · Nửa/1 ngày): Làng nghề mì Chũ Thủ Dương ↔ Chùa Am Vãi ↔ Đồi cam Tân Mộc\n"

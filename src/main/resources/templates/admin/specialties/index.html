@@ -6,9 +6,18 @@
     <div class="specialty-admin-heading">
         <div><h1>Quản trị đặc sản</h1><p th:text="${results.totalItems} + ' mục phù hợp'">4 mục phù hợp</p></div>
         <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/admin/htx}">HTX &amp; Vùng nguyên liệu</a>
             <a class="site-button admin-secondary" th:href="@{/admin/dac-san/chuyen-de}">6 trang thông tin chuyên đề</a>
             <a class="site-button site-button-primary" th:href="@{/admin/dac-san/moi}">Thêm đặc sản</a>
         </div>
+    </div>
+    <div class="admin-card" th:unless="${databaseReady}">
+        <p>Chạy <code>database/08_specialty_admin.sql</code> trong SSMS rồi mở ứng dụng với profile <code>sqlserver</code>.</p>
+    </div>
+    <div class="admin-state-strip" aria-label="Chú giải trạng thái hiển thị">
+        <span class="specialty-status" data-state="PUBLISHED">Đã công bố</span><span>Hiển thị trên trang khách</span>
+        <span class="specialty-status" data-state="DRAFT">Bản nháp</span><span>Đang ẩn để biên tập</span>
+        <span class="specialty-status" data-state="ARCHIVED">Đã lưu trữ</span><span>Tạm ngừng hiển thị</span>
     </div>
     <form method="get" th:action="@{/admin/dac-san}" class="admin-card specialty-admin-filter">
         <label>Tìm theo tên hoặc nguồn gốc<input type="search" name="q" th:value="${query}" maxlength="100" placeholder="Ví dụ: mi chu"></label>
@@ -33,11 +42,23 @@
                     <a class="text-link" th:href="@{/admin/dac-san/{id}(id=${record.id})}" th:text="${record.item.title}">Tên đặc sản</a>
                     <small th:if="${record.status.name() == 'PUBLISHED' && record.item.featured}">Nổi bật trên trang chủ</small>
                     <small th:if="${record.status.name() != 'PUBLISHED' && record.item.featured}">Đã chọn nổi bật</small>
+                    <small th:if="${record.item.effectiveProfile().hasText(record.item.effectiveProfile().relatedDestinationSlug())}">
+                        Điểm đến gắn liền: <code th:text="${record.item.effectiveProfile().relatedDestinationSlug()}"></code>
+                    </small>
                 </td>
                 <td th:text="${record.item.category.label()}">Trái cây</td>
-                <td><span class="specialty-status" th:attr="data-state=${record.status.name()}" th:text="${record.statusLabel()}">Đã công bố</span></td>
+                <td>
+                    <span class="specialty-status" th:attr="data-state=${record.status.name()}" th:text="${record.statusLabel()}">Đã công bố</span>
+                    <small th:text="${record.status.name() == 'PUBLISHED' ? 'Hiển thị công khai' : 'Đang ẩn với khách'}"></small>
+                </td>
                 <td th:text="${record.updatedLabel()}">Thời gian</td>
-                <td><a class="text-link" th:href="@{/admin/dac-san/{id}/sua(id=${record.id})}">Sửa</a></td>
+                <td>
+                    <div class="admin-table-actions">
+                        <a class="text-link" th:href="@{/admin/dac-san/{id}/sua(id=${record.id})}">Sửa</a>
+                        <a class="text-link" th:if="${record.status.name() == 'PUBLISHED'}"
+                           th:href="@{/dac-san/{slug}(slug=${record.item.slug})}">Trang khách ↗</a>
+                    </div>
+                </td>
             </tr>
             </tbody>
         </table>

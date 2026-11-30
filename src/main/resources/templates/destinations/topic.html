@@ -82,7 +82,7 @@
         </div>
     </section>
 
-    <section id="dia-diem-lien-quan" class="destination-section" aria-labelledby="topic-destinations-heading"
+    <section id="dia-diem-lien-quan" class="destination-section" data-map-cards-scope aria-labelledby="topic-destinations-heading"
              th:if="${!linkedDestinations.isEmpty()}">
         <div class="destination-results-heading">
             <div>
@@ -97,23 +97,55 @@
                  data-destination-map data-mode="overview"
                  data-pins-id="topic-map-pins" data-preview-id="topic-map-preview"
                  aria-label="Bản đồ các địa điểm trong chuyên đề">
+            <p class="destination-map-status" data-map-status hidden aria-live="polite"></p>
             <div class="destination-explorer-grid">
-                <div class="destination-map-stage">
-                    <div class="destination-map-canvas" data-map-canvas aria-label="Bản đồ tương tác các địa điểm thuộc chuyên đề"></div>
-                    <div class="destination-map-quicklist" aria-label="Chọn nhanh điểm trong chuyên đề">
-                        <a class="destination-map-chip" th:href="@{/dia-diem/{slug}(slug=${place.slug})}"
-                                th:each="place : ${linkedDestinations}"
-                                th:if="${place.content.effectiveProfile().hasCoordinates()}"
-                                th:attr="data-map-select=${place.slug},data-category=${place.content.category.code()}"
-                                th:text="${place.content.title}">Hồ Khuôn Thần</a>
-                    </div>
+                <div class="destination-map-canvas" data-map-canvas aria-label="Bản đồ tương tác các địa điểm thuộc chuyên đề"></div>
+                <aside id="topic-map-preview" class="destination-map-preview" aria-live="polite" aria-atomic="true">
+                    <th:block th:if="${featuredTopicMapPoint != null}"
+                              th:with="fInfo=${featuredTopicMapPoint.content},
+                                       fProfile=${fInfo.effectiveProfile()},
+                                       fPhoto=${featuredTopicMapPoint.cover},
+                                       fPath=${fPhoto == null ? null : fPhoto.publicPath(featuredTopicMapPoint.slug)}">
+                        <div class="destination-map-preview-media" th:if="${fPath != null}">
+                            <img th:src="@{${fPath}}" th:alt="${fPhoto.alt != null && !fPhoto.alt.isEmpty() ? fPhoto.alt : fInfo.title}"
+                                 width="640" height="420" loading="lazy" onerror="this.hidden=true">
+                            <span class="destination-image-credit" th:if="${fPhoto.illustrative}">Ảnh minh họa</span>
+                        </div>
+                        <div class="destination-map-preview-copy">
+                            <span class="destination-map-preview-cat"
+                                  th:attr="data-category=${fInfo.category.code()}"
+                                  th:text="${fInfo.category.label()}">Hồ và cảnh quan</span>
+                            <h3 th:text="${fInfo.title}">Hồ Khuôn Thần</h3>
+                            <p class="destination-map-preview-area" th:text="${fInfo.area}">Vùng Lục Ngạn</p>
+                            <p class="destination-map-preview-season" th:if="${fProfile.hasText(fProfile.bestSeason())}"
+                               th:text="${'Thời điểm ghé: ' + fProfile.bestSeason()}">Thời điểm ghé: Quanh năm</p>
+                            <p class="destination-map-preview-summary" th:text="${fInfo.summary}">Mô tả ngắn.</p>
+                            <div class="destination-map-preview-actions">
+                                <a class="site-button site-button-primary" th:href="@{/dia-diem/{slug}(slug=${featuredTopicMapPoint.slug})}">
+                                    Xem hồ sơ chi tiết <span aria-hidden="true">→</span>
+                                </a>
+                                <a class="text-link destination-map-dir-link"
+                                   th:href="${fInfo.verifiedMap() != null ? fInfo.verifiedMap() : fProfile.openStreetMapUrl()}"
+                                   target="_blank" rel="noopener noreferrer">
+                                    <span th:text="${fInfo.verifiedMap() != null ? 'Chỉ đường Google Maps' : 'Chỉ đường trên OpenStreetMap'}">Chỉ đường</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
+                        </div>
+                    </th:block>
+                </aside>
+                <div class="destination-map-quicklist" role="group" aria-label="Chọn nhanh điểm trong chuyên đề">
+                    <a class="destination-map-chip" th:href="@{/dia-diem/{slug}(slug=${place.slug})}"
+                       th:each="place, stat : ${topicMapPoints}"
+                       th:classappend="${stat.first ? 'is-active' : ''}"
+                       th:attr="data-map-select=${place.slug},data-category=${place.content.category.code()},aria-controls='topic-map-preview'"
+                       th:text="${place.content.title}">Hồ Khuôn Thần</a>
                 </div>
-                <aside id="topic-map-preview" class="destination-map-preview" aria-live="polite"></aside>
             </div>
             <script type="application/json" id="topic-map-pins" th:utext="${topicMapPinsJson}">[]</script>
         </section>
 
-        <div class="destination-grid">
+        <div class="destination-grid" th:with="showMapSync=${topicMapPointsCount > 0}, mapPreviewId='topic-map-preview'">
             <th:block th:each="place : ${linkedDestinations}">
                 <article th:replace="~{destinations/card :: card(${place})}"></article>
             </th:block>

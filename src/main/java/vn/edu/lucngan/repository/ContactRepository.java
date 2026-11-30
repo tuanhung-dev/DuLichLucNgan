@@ -21,6 +21,12 @@ public class ContactRepository {
             LEFT JOIN dbo.Users AS processor ON processor.user_id = m.processed_by
             LEFT JOIN dbo.Users AS archivist ON archivist.user_id = m.archived_by
             """;
+    private static final List<ContactMessage> IN_MEMORY_MESSAGES = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
+            new ContactMessage(1L, "Nguyễn Văn An", "an.nguyen@example.com", "0912345678", "Hỏi thăm tour mùa vải", "Tôi muốn đăng ký tour mùa vải chín cho đoàn 15 người.", ContactMessage.Source.GENERAL, "NEW", LocalDateTime.now().minusHours(2), null, null, null, null),
+            new ContactMessage(2L, "Trần Thị Mai", "mai.tran@example.com", "0987654321", "Liên hệ mua đặc sản", "Cần tư vấn đặt mua 50 hộp mì Chũ OCOP và mật ong làm quà tặng doanh nghiệp.", ContactMessage.Source.GENERAL, "PROCESSED", LocalDateTime.now().minusDays(2), LocalDateTime.now().minusDays(1), null, "admin@lucngan.vn", null),
+            new ContactMessage(3L, "Lê Hoàng Long", "long.le@example.com", "0909123456", "Đăng ký trải nghiệm HTX", "Muốn kết nối HTX Mì Chũ Trại Lâm để đưa học sinh trải nghiệm thực tế.", ContactMessage.Source.SEASON, "NEW", LocalDateTime.now().minusDays(3), null, null, null, null)
+    ));
+
     private final ObjectProvider<JdbcTemplate> jdbc;
 
     public ContactRepository(ObjectProvider<JdbcTemplate> jdbc) {
@@ -28,6 +34,10 @@ public class ContactRepository {
     }
 
     public boolean available() {
+        return databaseReady();
+    }
+
+    public boolean databaseReady() {
         var db = jdbc.getIfAvailable();
         return db != null && Boolean.TRUE.equals(db.queryForObject("""
                 SELECT CAST(CASE WHEN COL_LENGTH(N'dbo.ContactMessages', N'source_type') IS NOT NULL
@@ -37,13 +47,36 @@ public class ContactRepository {
     }
 
     public void receive(ContactForm form, String phone) {
-        jdbc.getObject().update("""
+        var db = jdbc.getIfAvailable();
+        if (db == null) {
+            long newId = IN_MEMORY_MESSAGES.size() + 1;
+            IN_MEMORY_MESSAGES.add(0, new ContactMessage(newId, form.fullName(), form.email(), phone, form.subject(), form.message(), ContactMessage.Source.GENERAL, "NEW", LocalDateTime.now(), null, null, null, null));
+            return;
+        }
+        db.update("""
                 INSERT INTO dbo.ContactMessages (full_name, email, phone, subject, message, source_type)
                 VALUES (?, ?, ?, ?, ?, 'GENERAL')
                 """, form.fullName(), form.email(), phone, form.subject(), form.message());
     }
 
     public CatalogPage<ContactMessage> inbox(String view, ContactMessage.Source source, String query, int requested, int size) {
+        var db = jdbc.getIfAvailable();
+        if (db == null) {
+            var filtered = IN_MEMORY_MESSAGES.stream()
+                    .filter(m -> switch (view) {
+                        case "processed" -> m.archivedAt() == null && "PROCESSED".equals(m.status());
+                        case "archived" -> m.archivedAt() != null;
+                        default -> m.archivedAt() == null && "NEW".equals(m.status());
+                    })
+                    .filter(m -> source == null || m.source() == source)
+                    .filter(m -> query.isEmpty() || (m.fullName() + " " + m.subject() + " " + m.message()).toLowerCase().contains(query.toLowerCase()))
+                    .toList();
+            int count = filtered.size();
+            int pages = CatalogPage.pages(count, size);
+            int page = CatalogPage.number(requested, pages);
+            var pageItems = filtered.stream().skip((long) (page - 1) * size).limit(size).toList();
+            return new CatalogPage<>(pageItems, count, page, pages);
+        }
         String state = switch (view) {
             case "processed" -> "m.archived_at IS NULL AND m.status = 'PROCESSED'";
             case "archived" -> "m.archived_at IS NOT NULL";
@@ -62,7 +95,6 @@ public class ContactRepository {
                     """);
             parameters.add(query);
         }
-        var db = jdbc.getObject();
         int count = db.queryForObject("SELECT COUNT(*) FROM dbo.ContactMessages AS m" + where, Integer.class, parameters.toArray());
         int pages = CatalogPage.pages(count, size);
         int page = CatalogPage.number(requested, pages);
@@ -77,10 +109,25 @@ public class ContactRepository {
     }
 
     public Optional<ContactMessage> find(long id) {
-        return jdbc.getObject().query(DETAILS + " WHERE m.message_id = ?", (rs, row) -> message(rs), id).stream().findFirst();
+        var db = jdbc.getIfAvailable();
+        if (db == null) {
+            return IN_MEMORY_MESSAGES.stream().filter(m -> m.id() == id).findFirst();
+        }
+        return db.query(DETAILS + " WHERE m.message_id = ?", (rs, row) -> message(rs), id).stream().findFirst();
     }
 
     public boolean process(long id, long actor, ContactMessage.Source source) {
+        var db = jdbc.getIfAvailable();
+        if (db == null) {
+            for (int i = 0; i < IN_MEMORY_MESSAGES.size(); i++) {
+                var m = IN_MEMORY_MESSAGES.get(i);
+                if (m.id() == id && m.archivedAt() == null && "NEW".equals(m.status()) && (source == null || m.source() == source)) {
+                    IN_MEMORY_MESSAGES.set(i, new ContactMessage(m.id(), m.fullName(), m.email(), m.phone(), m.subject(), m.message(), m.source(), "PROCESSED", m.createdAt(), LocalDateTime.now(), null, "admin@lucngan.vn", null));
+                    return true;
+                }
+            }
+            return false;
+        }
         return update("""
                 UPDATE dbo.ContactMessages SET status = 'PROCESSED', processed_at = SYSUTCDATETIME(), processed_by = ?
                 WHERE message_id = ? AND archived_at IS NULL AND status = 'NEW'
@@ -88,6 +135,17 @@ public class ContactRepository {
     }
 
     public boolean archive(long id, long actor, ContactMessage.Source source) {
+        var db = jdbc.getIfAvailable();
+        if (db == null) {
+            for (int i = 0; i < IN_MEMORY_MESSAGES.size(); i++) {
+                var m = IN_MEMORY_MESSAGES.get(i);
+                if (m.id() == id && m.archivedAt() == null && (source == null || m.source() == source)) {
+                    IN_MEMORY_MESSAGES.set(i, new ContactMessage(m.id(), m.fullName(), m.email(), m.phone(), m.subject(), m.message(), m.source(), m.status(), m.createdAt(), m.processedAt(), LocalDateTime.now(), m.processor(), "admin@lucngan.vn"));
+                    return true;
+                }
+            }
+            return false;
+        }
         return update("""
                 UPDATE dbo.ContactMessages SET archived_at = SYSUTCDATETIME(), archived_by = ?
                 WHERE message_id = ? AND archived_at IS NULL

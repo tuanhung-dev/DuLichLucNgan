@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: site('Tour và lịch trình Lục Ngạn', 'Tìm lịch trình tham quan Lục Ngạn theo mùa vải hoặc điểm đến.', 'tours', ~{::main})}">
+      th:replace="~{fragments/layout :: site('Tour du lịch Lục Ngạn', 'Khám phá các tour tham quan miệt vườn, hồ sinh thái và làng nghề truyền thống tại Lục Ngạn.', 'tours', ~{::main})}">
 <body>
 <main id="noi-dung" class="page-width destination-page tour-page" tabindex="-1">
     <nav class="breadcrumb-nav destination-breadcrumb" aria-label="Đường dẫn">
@@ -8,65 +8,105 @@
     </nav>
     <header class="destination-hero">
         <div class="destination-hero-copy">
-            <h1>Tour và lịch trình Lục Ngạn</h1>
-            <p>Chọn một buổi ghé vườn vải hoặc dành cả ngày cho cảnh hồ và làng nghề.</p>
-            <a class="text-link" href="#danh-sach-tour">Xem lịch trình <span aria-hidden="true">↓</span></a>
+            <h1>Tour du lịch Lục Ngạn</h1>
+            <p>Các lịch trình tham quan vườn vải, hồ sinh thái và làng nghề truyền thống. Chọn tour phù hợp để đặt lịch nhanh chóng.</p>
+            <div class="tour-hero-actions">
+                <a class="site-button site-button-primary" th:href="@{/dat-tour}">Đặt tour ngay <span aria-hidden="true">→</span></a>
+                <a class="site-button site-button-secondary" href="#bang-gia"
+                   th:if="${query.isEmpty() && seasonFilter.isEmpty() && destinationFilter.isEmpty()}">Bảng giá chung <span aria-hidden="true">↓</span></a>
+                <a class="site-button site-button-secondary" th:href="@{/dang-ky-tham-quan/tra-cuu}">Tra cứu đơn</a>
+            </div>
         </div>
         <figure data-cover-image>
-            <img src="/images/vuon-vai.webp" th:src="@{/images/vuon-vai.webp}"
-                 alt="Minh họa vải chín trên tán cây" width="1536" height="1024" fetchpriority="high">
-            <figcaption class="destination-image-credit">Ảnh minh họa</figcaption>
+            <img src="/images/tour-vuon-vai.webp" th:src="@{/images/tour-vuon-vai.webp}"
+                 alt="Đoàn du khách tham quan vườn vải thiều Lục Ngạn" width="1000" height="563" fetchpriority="high">
+            <figcaption class="destination-image-credit">Tour trải nghiệm vườn vải · Lục Ngạn</figcaption>
         </figure>
     </header>
+
+    <aside class="tour-lock-banner" role="status" th:if="${globalLock != null && globalLock.locked}">
+        <div>
+            <p class="tour-lock-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> Hệ thống tạm khóa nhận đặt tour</p>
+            <p th:text="${globalLock.effectiveReason()}"></p>
+        </div>
+        <a class="site-button site-button-secondary" th:href="@{/lien-he}">Liên hệ tư vấn <span aria-hidden="true">→</span></a>
+    </aside>
+
     <section id="danh-sach-tour" class="destination-results" aria-labelledby="tour-list-title">
-        <form class="destination-filters" method="get" th:action="@{/tour}">
+        <form class="destination-filters" method="get" action="/tour#danh-sach-tour" th:action="@{/tour#danh-sach-tour}">
             <input type="hidden" name="diem" th:if="${!destinationFilter.isEmpty()}" th:value="${destinationFilter}">
-            <label>Tìm theo tên hoặc nội dung
-                <input type="search" name="q" maxlength="100" th:value="${query}" placeholder="Ví dụ ghé vườn vải">
+            <label for="tour-query">Tìm tour
+                <input id="tour-query" type="search" name="q" maxlength="100" th:value="${query}" placeholder="Ví dụ: vườn vải">
             </label>
-            <label>Thời điểm đi
-                <select name="mua">
+            <label for="tour-season">Thời điểm
+                <select id="tour-season" name="mua">
                     <option value="">Tất cả</option>
-                    <option value="vai" th:selected="${seasonFilter == 'vai'}">Trong mùa vải</option>
+                    <option value="vai" th:selected="${seasonFilter == 'vai'}">Theo mùa vải</option>
                     <option value="quanh-nam" th:selected="${seasonFilter == 'quanh-nam'}">Quanh năm</option>
                 </select>
             </label>
-            <button class="site-button site-button-primary" type="submit">Tìm tour</button>
+            <button class="site-button site-button-primary" type="submit">Tìm kiếm</button>
         </form>
+
+        <nav class="destination-category-pills" aria-label="Lọc theo thời điểm">
+            <a th:href="@{/tour#danh-sach-tour(q=${query},diem=${destinationFilter})}"
+               th:attr="aria-current=${seasonFilter.isEmpty() ? 'page' : null}">Tất cả</a>
+            <a th:href="@{/tour#danh-sach-tour(q=${query},mua='vai',diem=${destinationFilter})}"
+               th:attr="aria-current=${seasonFilter == 'vai' ? 'page' : null}">Theo mùa vải</a>
+            <a th:href="@{/tour#danh-sach-tour(q=${query},mua='quanh-nam',diem=${destinationFilter})}"
+               th:attr="aria-current=${seasonFilter == 'quanh-nam' ? 'page' : null}">Quanh năm</a>
+        </nav>
+
+        <div class="destination-active-filters" th:if="${selectedDestination != null}" role="status">
+            <div class="destination-active-filter-tags">
+                <span class="destination-filter-chip" th:text="${'Điểm dừng: ' + selectedDestination.content.title}">Điểm dừng</span>
+            </div>
+            <a class="text-link" th:href="@{/tour#danh-sach-tour}">Xóa bộ lọc</a>
+        </div>
+
         <div class="destination-results-heading">
             <div>
-                <h2 id="tour-list-title" data-article-heading th:text="${destinationFilter.isEmpty() ? 'Lịch trình tham khảo' : 'Tour qua địa điểm đã chọn'}">Lịch trình tham khảo</h2>
-                <p th:text="${results.totalItems + ' tour'}">2 tour</p>
+                <h2 id="tour-list-title" data-article-heading
+                    th:text="${selectedDestination != null ? ('Lịch trình qua ' + selectedDestination.content.title) : 'Danh sách tour'}">Danh sách tour</h2>
+                <p th:text="${results.totalItems + ' tour'}">4 tour</p>
             </div>
             <a class="text-link" th:if="${!query.isEmpty() || !seasonFilter.isEmpty() || !destinationFilter.isEmpty()}"
-               th:href="@{/tour}">Xóa bộ lọc</a>
+               th:href="@{/tour#danh-sach-tour}">Xóa bộ lọc</a>
         </div>
-        <p class="destination-empty" th:if="${results.items.isEmpty()}">Chưa có tour phù hợp. Thử từ khóa hoặc nhóm khác.</p>
+
+        <p class="destination-empty" th:if="${results.items.isEmpty()}">Chưa có tour phù hợp. Thử từ khóa hoặc bộ lọc khác.</p>
+
         <div class="destination-grid" th:unless="${results.items.isEmpty()}">
             <article class="destination-card" th:each="tour : ${results.items}"
-                     th:with="cover=${tour.cover}, path=${cover == null ? null : cover.publicPath(tour.slug)}, status=${statuses[tour.id]}">
+                     th:with="cover=${tour.cover}, path=${cover == null ? null : cover.publicPath(tour.slug)}, thumb=${@imageVariants.thumbPath(path)}, status=${statuses[tour.id]}">
                 <a class="destination-card-link" th:href="@{/tour/{slug}(slug=${tour.slug})}">
                     <div class="destination-card-media">
-                        <img th:if="${path != null}" th:src="@{${path}}" th:alt="${cover.alt}"
-                             width="720" height="480" loading="lazy"
+                        <img th:if="${path != null}" th:src="@{${thumb}}" th:alt="${cover.alt}"
+                             width="720" height="480" loading="lazy" decoding="async"
                              onerror="this.hidden=true;this.nextElementSibling.hidden=false">
                         <span class="destination-image-empty" th:hidden="${path != null}">Ảnh đang cập nhật</span>
-                        <span class="destination-image-credit" th:if="${path != null && cover.illustrative}">Ảnh minh họa</span>
                     </div>
                     <div class="destination-card-copy">
                         <div class="destination-card-meta">
                             <span th:text="${tour.content.durationLabel()}">4 giờ</span>
-                            <span th:text="${tour.content.groupLabel()}">2–10 khách</span>
+                            <span th:text="${tour.content.groupLabel()}">1–10 khách</span>
                             <span th:text="${tour.content.lycheeOnly ? 'Theo mùa vải' : 'Quanh năm'}">Theo mùa vải</span>
                         </div>
                         <h3 data-article-heading th:text="${tour.content.title}">Một buổi ghé vườn vải</h3>
-                        <p th:text="${tour.content.summary}">Lịch trình gợi ý.</p>
-                        <p class="tour-status" th:attr="data-state=${status.name()}" th:text="${status.label()}">Có thể lên lịch</p>
-                        <span class="destination-card-action">Xem lịch trình <span aria-hidden="true">→</span></span>
+                        <p th:text="${tour.content.summary}">Lịch trình tham quan.</p>
+                        <p class="tour-card-price" th:if="${tour.content.priceLabel() != null}"
+                           th:text="${'Đơn giá: ' + tour.content.priceLabel()}"></p>
+                        <p class="tour-status" th:attr="data-state=${status.name()}" th:text="${status.label()}">Đang mở đặt</p>
+                        <th:block th:with="tLock=${tourLocks != null ? tourLocks[tour.id] : null}">
+                            <p class="tour-lock-card-note" th:if="${status.name() == 'LOCKED'}"
+                               th:text="${tLock != null ? tLock.displayReason() : (globalLock != null ? globalLock.effectiveReason() : '')}"></p>
+                        </th:block>
+                        <span class="destination-card-action">Xem chi tiết &amp; đặt tour <span aria-hidden="true">→</span></span>
                     </div>
                 </a>
             </article>
         </div>
+
         <nav class="destination-pagination" th:if="${results.totalPages > 1}" aria-label="Phân trang tour">
             <a class="site-button" th:if="${results.number > 1}"
                th:href="@{/tour(q=${query},mua=${seasonFilter},diem=${destinationFilter},trang=${results.number - 1})}">Trang trước</a>
@@ -74,6 +114,96 @@
             <a class="site-button" th:if="${results.number < results.totalPages}"
                th:href="@{/tour(q=${query},mua=${seasonFilter},diem=${destinationFilter},trang=${results.number + 1})}">Trang sau</a>
         </nav>
+    </section>
+
+    <!-- Bảng giá chung các tour du lịch Lục Ngạn -->
+    <section id="bang-gia" class="tour-pricing-unified" aria-labelledby="tour-pricing-title"
+             th:if="${query.isEmpty() && seasonFilter.isEmpty() && destinationFilter.isEmpty()}">
+        <div class="destination-results-heading">
+            <div>
+                <h2 id="tour-pricing-title">Bảng giá chung các tour du lịch Lục Ngạn</h2>
+                <p>Chi phí niêm yết minh bạch, tối ưu theo quy mô đoàn và từng đối tượng. Nhận đặt từ 1 khách, tự động ghép đoàn để có giá tốt nhất.</p>
+            </div>
+            <a class="text-link" th:href="@{/dat-tour}">Đặt tour ngay <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="tour-table-responsive">
+            <table class="tour-pricing-table">
+                <thead>
+                    <tr>
+                        <th scope="col" style="min-width: 14rem;">Tên tour &amp; Chặng nổi bật</th>
+                        <th scope="col" style="min-width: 6rem;">Thời lượng</th>
+                        <th scope="col" style="min-width: 8rem;">Giá ghép đoàn<br><small>(từ 5 người)</small></th>
+                        <th scope="col" style="min-width: 7.5rem;">Nhóm riêng 3–4<br><small>(+15%)</small></th>
+                        <th scope="col" style="min-width: 7.5rem;">Nhóm riêng 1–2<br><small>(+30%)</small></th>
+                        <th scope="col" style="min-width: 7.5rem;">Trẻ em 5–10t<br><small>(giảm 35%)</small></th>
+                        <th scope="col" style="min-width: 12rem;">Dịch vụ bao gồm</th>
+                        <th scope="col" style="min-width: 6.5rem; text-align: center;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${allTours != null ? allTours : results.items}" th:with="c=${t.content}">
+                        <td>
+                            <strong class="tour-table-name">
+                                <a th:href="@{/tour/{slug}(slug=${t.slug})}" th:text="${c.title}">Một buổi ghé vườn vải</a>
+                            </strong>
+                            <span class="tour-table-season" th:text="${c.lycheeOnly ? 'Mùa vải chín' : 'Quanh năm'}">Mùa vải</span>
+                        </td>
+                        <td th:text="${c.durationLabel()}">4 giờ</td>
+                        <td>
+                            <span class="tour-price-main" th:text="${c.priceLabel() != null ? c.priceLabel() : 'Liên hệ'}">180.000 đ</span>
+                            <span class="tour-price-badge">Đoàn ghép</span>
+                        </td>
+                        <td th:text="${c.smallGroupPriceLabel() != null ? c.smallGroupPriceLabel() : '—'}">207.000 đ</td>
+                        <td th:text="${c.privateGroupPriceLabel() != null ? c.privateGroupPriceLabel() : '—'}">234.000 đ</td>
+                        <td class="tour-price-child" th:text="${c.childPriceLabel() != null ? c.childPriceLabel() : '—'}">117.000 đ</td>
+                        <td>
+                            <ul class="tour-included-list">
+                                <li>Vé tham quan vườn/thắng cảnh</li>
+                                <li>Nếm trái cây tươi tại vườn</li>
+                                <li>Hướng dẫn viên bản địa chu đáo</li>
+                                <li>Nước uống &amp; bảo hiểm du lịch</li>
+                                <li th:if="${c.durationMinutes >= 480}">Suất ăn trưa ẩm thực địa phương</li>
+                            </ul>
+                        </td>
+                        <td style="text-align: center;">
+                            <a class="site-button site-button-sm site-button-primary" th:href="@{/dat-tour(tour=${t.slug})}">Đặt ngay</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tour-pricing-policies">
+            <div class="tour-policy-card">
+                <div class="tour-policy-icon"><i class="fa-solid fa-child" aria-hidden="true"></i></div>
+                <div>
+                    <h4>Chính sách giá trẻ em</h4>
+                    <p><strong>Dưới 5 tuổi:</strong> Miễn phí 100% (chung suất ăn cùng bố mẹ). <strong>5 – 10 tuổi:</strong> 65% vé người lớn. Từ 11 tuổi tính người lớn.</p>
+                </div>
+            </div>
+            <div class="tour-policy-card">
+                <div class="tour-policy-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+                <div>
+                    <h4>Ghép đoàn linh hoạt</h4>
+                    <p>Nhận đặt từ 1 khách, hệ thống tự động ghép đoàn 5–10 khách tối ưu chi phí. Đi riêng không ghép áp dụng phụ thu minh bạch.</p>
+                </div>
+            </div>
+            <div class="tour-policy-card">
+                <div class="tour-policy-icon"><i class="fa-solid fa-person-cane" aria-hidden="true"></i></div>
+                <div>
+                    <h4>Ưu đãi người cao tuổi</h4>
+                    <p>Du khách từ 60 tuổi trở lên được giảm 10% trên đơn giá niêm yết (vui lòng xuất trình CCCD khi tham gia đoàn).</p>
+                </div>
+            </div>
+            <div class="tour-policy-card">
+                <div class="tour-policy-icon"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i></div>
+                <div>
+                    <h4>Bảo hiểm &amp; Đổi hủy</h4>
+                    <p>Bảo hiểm du lịch mức bồi thường tới 50.000.000 đ/vụ. Đổi ngày hoặc hủy tour hoàn tiền 100% trước 24 giờ khởi hành.</p>
+                </div>
+            </div>
+        </div>
     </section>
 </main>
 </body>

@@ -32,13 +32,13 @@
                     <a class="text-link" href="/bai-viet" th:href="@{/bai-viet}">
                         Đọc cẩm nang du lịch <span aria-hidden="true">→</span>
                     </a>
-                    <a class="text-link" th:if="${topicKey == 'mua-vai'}" th:href="@{/mua-vai-chin}">
+                    <a class="text-link" th:if="${topicKey == 'mua-vai' && showSeason}" th:href="@{/mua-vai-chin}">
                         Khám phá Mùa vải chín <span aria-hidden="true">→</span>
                     </a>
                     <a class="text-link" th:if="${topicKey == 'phong-canh'}" th:href="@{/dia-diem}">
                         Khám phá địa điểm cảnh quan <span aria-hidden="true">→</span>
                     </a>
-                    <a class="text-link" th:if="${topicKey == 'dac-san'}" th:href="@{/dac-san}">
+                    <a class="text-link" th:if="${topicKey == 'dac-san' && showSpecialties}" th:href="@{/dac-san}">
                         Khám phá hồ sơ đặc sản <span aria-hidden="true">→</span>
                     </a>
                     <a class="text-link" th:if="${galleryReading != null}"
@@ -48,10 +48,10 @@
                 </div>
             </div>
             <figure class="editorial-masthead-photo" data-cover-image>
-                <img th:src="@{${isArticle ? '/images/thu-hoach-vai.webp' : '/images/gioi-thieu-luc-ngan.webp'}}"
-                     th:alt="${isArticle ? 'Thu hoạch vải trong vườn' : 'Thung lũng vườn cây xanh giữa các triền đồi'}"
-                     width="900" height="600" fetchpriority="high">
-                <figcaption>Ảnh minh họa</figcaption>
+                <img th:src="@{${isArticle ? '/images/du-khach-vuon-vai.webp' : '/images/vuon-hoa-vai-du-khach.webp'}}"
+                     th:alt="${isArticle ? 'Du khách tham quan trải nghiệm vườn vải Lục Ngạn' : 'Toàn cảnh thung lũng vườn vải mùa hoa nở rộ Lục Ngạn'}"
+                     width="1000" height="600" fetchpriority="high">
+                <figcaption th:text="${isArticle ? 'Trải nghiệm vườn vải · Cổng Du lịch Bắc Ninh' : 'Thung lũng hoa vải Lục Ngạn · Báo Bắc Ninh'}">Ảnh thực tế Lục Ngạn</figcaption>
             </figure>
         </div>
     </header>
@@ -88,7 +88,7 @@
     </div>
 
     <section id="tim-bai-viet" class="page-width editorial-results" th:aria-label="${isArticle ? 'Tìm và đọc bài viết' : 'Tìm và xem ảnh'}">
-        <form class="editorial-filter" role="search" method="get" th:action="@{${editorial.publicPath()}}">
+        <form class="editorial-filter" role="search" method="get" th:action="@{${editorial.publicPath() + '#tim-bai-viet'}}">
             <label>Từ khóa
                 <input type="search" name="q" maxlength="120" th:value="${query}"
                        th:placeholder="${isArticle ? 'Ví dụ vườn vải' : 'Ví dụ mặt hồ'}">
@@ -103,14 +103,30 @@
             <button class="site-button site-button-primary" type="submit">Tìm kiếm</button>
         </form>
 
+        <nav class="editorial-filter-pills" th:aria-label="${isArticle ? 'Lọc nhanh bài viết theo chủ đề' : 'Lọc nhanh album ảnh theo chủ đề'}">
+            <a th:href="@{${editorial.publicPath() + '#tim-bai-viet'}(q=${query})}"
+               th:attr="aria-current=${topicKey.isEmpty() ? 'page' : null}">Tất cả</a>
+            <a th:each="topic : ${editorial.topics()}"
+               th:href="@{${editorial.publicPath() + '#tim-bai-viet'}(q=${query},chu-de=${topic.key()})}"
+               th:text="${topic.label()}"
+               th:attr="aria-current=${topic.key() == topicKey ? 'page' : null}">Mùa vải chín</a>
+        </nav>
+
+        <div class="editorial-active-filters" th:if="${!overview}" role="status" aria-live="polite">
+            <div class="editorial-active-filter-tags">
+                <strong th:text="${result.totalItems + (isArticle ? ' bài viết phù hợp' : ' ảnh phù hợp')}">3 ảnh phù hợp</strong>
+                <span class="editorial-filter-chip" th:if="${!selectedTopicLabel.isEmpty()}"
+                      th:text="${'Chủ đề: ' + selectedTopicLabel}">Chủ đề: Phong cảnh</span>
+                <span class="editorial-filter-chip" th:if="${!query.isEmpty()}"
+                      th:text="${'Từ khóa: ' + query}">Từ khóa: hồ</span>
+            </div>
+            <a class="text-link" th:href="@{${editorial.publicPath() + '#tim-bai-viet'}}">Xem tất cả chủ đề</a>
+        </div>
+
         <th:block th:if="${overview}">
             <div class="editorial-empty" th:if="${groups.isEmpty()}">
                 <h2 th:text="${isArticle ? 'Bài viết đang được cập nhật' : 'Thư viện ảnh đang được cập nhật'}"></h2>
             </div>
-            <nav class="editorial-topic-nav" aria-label="Đến chủ đề" th:unless="${groups.isEmpty()}">
-                <a th:each="group : ${groups}" th:href="${'#chu-de-' + group.topic.key()}"
-                   th:text="${group.topic.label()}">Mùa vải chín</a>
-            </nav>
 
             <section id="chuyen-de-cam-nang" class="editorial-section" aria-labelledby="guide-topics-title"
                      th:if="${isArticle && topicPages != null && !topicPages.isEmpty()}">
@@ -146,13 +162,17 @@
                 <header class="editorial-topic-heading">
                     <h2 th:id="${'tieu-de-' + group.topic.key()}" th:text="${group.topic.label()}">Mùa vải chín</h2>
                     <div class="editorial-topic-links">
-                        <a class="text-link" th:if="${!isArticle && group.topic.name() == 'SEASON'}" th:href="@{/mua-vai-chin}">
+                        <a class="text-link" th:if="${isArticle && groupGalleryKeys != null && groupGalleryKeys.containsKey(group.topic.key())}"
+                           th:href="@{/thu-vien(chu-de=${groupGalleryKeys.get(group.topic.key())})}">
+                            Bộ ảnh cùng chủ đề <span aria-hidden="true">→</span>
+                        </a>
+                        <a class="text-link" th:if="${!isArticle && group.topic.name() == 'SEASON' && showSeason}" th:href="@{/mua-vai-chin}">
                             Xem mùa vải chín <span aria-hidden="true">→</span>
                         </a>
                         <a class="text-link" th:if="${!isArticle && group.topic.name() == 'LANDSCAPE'}" th:href="@{/dia-diem}">
                             Xem cảnh quan <span aria-hidden="true">→</span>
                         </a>
-                        <a class="text-link" th:if="${!isArticle && group.topic.name() == 'SPECIALTY'}" th:href="@{/dac-san}">
+                        <a class="text-link" th:if="${!isArticle && group.topic.name() == 'SPECIALTY' && showSpecialties}" th:href="@{/dac-san}">
                             Xem đặc sản <span aria-hidden="true">→</span>
                         </a>
                         <a class="text-link" th:href="@{${editorial.publicPath()}(chu-de=${group.topic.key()})}">
@@ -218,7 +238,7 @@
                     </div>
                 </div>
                 <div class="editorial-faq-list">
-                    <details><summary>Nên xem những mục nào trước khi tự lên lịch đi Lục Ngạn?</summary><p>Bạn nên mở chuyên đề Lịch trình 1 ngày hoặc 2 ngày 1 đêm trong Cẩm nang, kiểm tra trạng thái lịch tại trang <a class="text-link" th:href="@{/mua-vai-chin}">Mùa vải chín</a> (nếu đi mùa hè) và đối chiếu ghim tọa độ trên bản đồ trang <a class="text-link" th:href="@{/dia-diem}">Địa điểm</a>.</p></details>
+                    <details><summary>Nên xem những mục nào trước khi tự lên lịch đi Lục Ngạn?</summary><p>Bạn nên mở chuyên đề Lịch trình 1 ngày hoặc 2 ngày 1 đêm trong Cẩm nang<th:block th:if="${showSeason}">, kiểm tra trạng thái lịch tại trang <a class="text-link" th:href="@{/mua-vai-chin}">Mùa vải chín</a> (nếu đi mùa hè)</th:block> và đối chiếu ghim tọa độ trên bản đồ trang <a class="text-link" th:href="@{/dia-diem}">Địa điểm</a>.</p></details>
                     <details><summary>Đi vào tháng không có vải tươi thì đọc cẩm nang nào?</summary><p>Chuyên đề <strong>Cẩm nang 4 mùa</strong> giới thiệu rõ từng giai đoạn: tháng 1–4 có lễ hội Đền Hả, Chùa Am Vãi, chợ phiên Tân Sơn và mật ong hoa vải; tháng 8–10 có làng nghề mì Chũ Thủ Dương phơi nắng; tháng 10–1 có cam lòng vàng và bưởi ngọt Tân Mộc.</p></details>
                     <details><summary>Gia đình có trẻ nhỏ và người lớn tuổi có phù hợp đi Lục Ngạn không?</summary><p>Hoàn toàn phù hợp nếu chọn đúng điểm đến lối đi phẳng như Điểm sinh thái Bầu Tiên, Đền Hả, bờ rừng thông hồ Khuôn Thần và đầu làng nghề Thủ Dương vào khung giờ mát trước 09:00 sáng.</p></details>
                     <details><summary>Vì sao một số tài liệu ghi tỉnh Bắc Giang còn tài liệu mới ghi tỉnh Bắc Ninh?</summary><p>Từ năm 2025, xã Lục Ngạn trực thuộc tỉnh Bắc Ninh (hình thành từ Tân Hoa, Tân Quang, Giáp Sơn, Đồng Cốc và Phì Điền), trong khi các tư liệu trước năm 2025 ghi huyện Lục Ngạn, tỉnh Bắc Giang. Hãy dùng ghim tọa độ từng điểm để dẫn đường chính xác.</p></details>
@@ -247,6 +267,38 @@
                 <a class="site-button" th:if="${result.number < result.totalPages}"
                    th:href="@{${editorial.publicPath()}(q=${query}, chu-de=${topicKey}, page=${result.number + 1})}">Trang sau</a>
             </nav>
+
+            <section class="editorial-section" th:if="${!isArticle && galleryArticles != null && !galleryArticles.isEmpty()}"
+                     aria-labelledby="gallery-articles-title">
+                <div class="editorial-topic-heading">
+                    <div>
+                        <h2 id="gallery-articles-title">Bài viết cùng chủ đề</h2>
+                        <p class="editorial-section-sub">Đọc câu chuyện thực địa và kinh nghiệm đi lại gắn với nhóm ảnh này.</p>
+                    </div>
+                    <a class="text-link" th:href="@{/bai-viet}">Xem toàn bộ Cẩm nang <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="editorial-grid editorial-related-articles">
+                    <th:block th:each="entry : ${galleryArticles}">
+                        <article th:replace="~{editorial/cards :: article(${entry})}"></article>
+                    </th:block>
+                </div>
+            </section>
+
+            <section class="editorial-section" th:if="${!isArticle && galleryDestinations != null && !galleryDestinations.isEmpty()}"
+                     aria-labelledby="gallery-destinations-title">
+                <div class="editorial-topic-heading">
+                    <div>
+                        <h2 id="gallery-destinations-title">Địa điểm gắn với bộ ảnh này</h2>
+                        <p class="editorial-section-sub">Mở hồ sơ từng điểm đến để xem tọa độ, khung giờ đẹp và đường đi.</p>
+                    </div>
+                    <a class="text-link" th:href="@{/dia-diem}">Xem tất cả địa điểm <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="destination-grid">
+                    <th:block th:each="place : ${galleryDestinations}">
+                        <article th:replace="~{destinations/card :: card(${place})}"></article>
+                    </th:block>
+                </div>
+            </section>
         </th:block>
     </section>
     <th:block th:if="${!isArticle && (overview ? !groups.isEmpty() : result.totalItems > 0)}">

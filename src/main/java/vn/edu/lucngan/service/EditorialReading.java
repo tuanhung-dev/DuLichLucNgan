@@ -1,7 +1,6 @@
 package vn.edu.lucngan.service;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -32,6 +31,18 @@ public class EditorialReading {
             Map.entry("nhin-lai-quang-ba-mua-vai-2026", new Guide(List.of("sinh-thai-bau-tien", "vuon-vai-luc-ngan"), List.of("vai-thieu", "vai-thieu-say-kho"), Topic.SEASON,
                     new Source("Sở Văn hóa, Thể thao và Du lịch Bắc Ninh về hội nghị tại Bầu Tiên",
                             "https://svhttdl.bacninh.gov.vn/news/-/details/188850/hiep-hoi-du-lich-tinh-bac-ninh-to-chuc-hoi-nghi-ket-noi-xuc-tien-quang-ba-du-lich-mua-vai-thieu-tinh-nam-2026-126210402")))
+    );
+
+    private static final Map<Topic, List<String>> GALLERY_ARTICLES = Map.of(
+            Topic.SEASON, List.of("mot-buoi-theo-nhip-thu-hoach-vai", "chuan-bi-chuyen-tham-vuon-vai", "doc-lich-mua-vai-luc-ngan"),
+            Topic.LANDSCAPE, List.of("tu-vuon-vai-den-ho-khuon-than", "ket-hop-hai-vai-voi-ho-cam-son-va-den-ha", "chuan-bi-cho-chuyen-di-trong-ngay"),
+            Topic.SPECIALTY, List.of("ghe-lang-nghe-mi-chu-sau-buoi-tham-vuon", "chon-dac-san-lam-qua", "bi-quyet-chon-va-bao-quan-vai-thieu-tuoi-di-xa")
+    );
+
+    private static final Map<Topic, List<String>> GALLERY_DESTINATIONS = Map.of(
+            Topic.SEASON, List.of("vuon-vai-luc-ngan", "sinh-thai-bau-tien"),
+            Topic.LANDSCAPE, List.of("ho-khuon-than", "ho-cam-son", "den-ha-hong-giang"),
+            Topic.SPECIALTY, List.of("lang-nghe-mi-chu", "doi-cam-buoi-tan-moc")
     );
 
     private final SiteContentService pages;
@@ -81,14 +92,59 @@ public class EditorialReading {
         }
 
         Topic galleryTopic = resolveGalleryTopic(topic, guide, linkedPlaces, linkedProducts);
+        Topic visible = visibleGallery(galleryTopic);
+        List<EditorialEntry> galleryPhotos = visible == null
+                ? List.of()
+                : editorial.browse(Module.GALLERY, "", visible, 1).items().stream().limit(3).toList();
         Source resolvedSource = resolveSource(article, guide);
         return new Reading(
                 links.isEmpty() ? List.of(new Link("Các địa điểm tham quan", "/dia-diem")) : List.copyOf(links),
-                visibleGallery(galleryTopic),
+                visible,
                 resolvedSource,
                 List.copyOf(linkedPlaces),
-                List.copyOf(linkedProducts)
+                List.copyOf(linkedProducts),
+                galleryPhotos
         );
+    }
+
+    public List<EditorialEntry> articlesForGallery(Topic galleryTopic) {
+        if (galleryTopic == null) {
+            return List.of();
+        }
+        var slugs = GALLERY_ARTICLES.getOrDefault(galleryTopic, List.of());
+        var resolved = slugs.stream()
+                .flatMap(slug -> editorial.article(slug).stream())
+                .toList();
+        if (!resolved.isEmpty()) {
+            return resolved;
+        }
+        return galleryTopic == Topic.SEASON
+                ? editorial.browse(Module.ARTICLE, "", Topic.SEASON, 1).items().stream().limit(3).toList()
+                : List.of();
+    }
+
+    public List<Destination> destinationsForGallery(Topic galleryTopic) {
+        if (galleryTopic == null) {
+            return List.of();
+        }
+        return GALLERY_DESTINATIONS.getOrDefault(galleryTopic, List.of()).stream()
+                .flatMap(slug -> destinations.detail(slug).stream())
+                .map(Destination.Detail::place)
+                .toList();
+    }
+
+    public String galleryTopicKeyForArticleGroup(Topic articleTopic) {
+        if (articleTopic == null) {
+            return null;
+        }
+        Topic target = switch (articleTopic) {
+            case SEASON -> Topic.SEASON;
+            case GUIDE -> Topic.LANDSCAPE;
+            case NEWS -> Topic.SEASON;
+            default -> null;
+        };
+        Topic visible = visibleGallery(target);
+        return visible == null ? null : visible.key();
     }
 
     static List<String> destinationSlugs(EditorialEntry article) {
@@ -145,10 +201,17 @@ public class EditorialReading {
     public record Link(String title, String path) {}
     public record Source(String title, String url) {}
     public record Reading(List<Link> links, Topic gallery, Source source,
-                          List<Destination> places, List<Specialty> products) {
+                          List<Destination> places, List<Specialty> products,
+                          List<EditorialEntry> galleryPhotos) {
         public Reading(List<Link> links, Topic gallery, Source source) {
-            this(links, gallery, source, List.of(), List.of());
+            this(links, gallery, source, List.of(), List.of(), List.of());
+        }
+
+        public Reading(List<Link> links, Topic gallery, Source source,
+                       List<Destination> places, List<Specialty> products) {
+            this(links, gallery, source, places, products, List.of());
         }
     }
+
     private record Guide(List<String> places, List<String> products, Topic gallery, Source source) {}
 }

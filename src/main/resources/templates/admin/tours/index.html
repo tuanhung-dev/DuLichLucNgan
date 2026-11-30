@@ -7,8 +7,8 @@
         <h1>Quản trị tour</h1>
         <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/tour/moi}">Thêm tour</a>
     </header>
-    <div class="admin-card" th:unless="${ready}">
-        <p>Chạy <code>database/11_tours.sql</code> trong SSMS rồi mở ứng dụng với profile <code>sqlserver</code>.</p>
+    <div class="admin-card" th:unless="${databaseReady}">
+        <p class="admin-hint">Hệ thống đang chạy ở chế độ <strong>Xem trước (Preview)</strong> với dữ liệu tour đồng bộ. Khi triển khai SQL Server, chạy <code>database/11_tours.sql</code> trong SSMS.</p>
     </div>
 
     <th:block th:if="${ready}">
