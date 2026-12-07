@@ -5,17 +5,19 @@
 <main id="noi-dung" class="page-width booking-page booking-studio" tabindex="-1">
     <nav class="breadcrumb-nav booking-path" aria-label="Đường dẫn">
         <a href="/" th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
-        <a href="/tour" th:href="@{/tour}">Tour</a><span aria-hidden="true">/</span>
+        <a href="/bai-viet" th:href="@{/bai-viet}">Cẩm nang &amp; Lịch trình khóa tour</a><span aria-hidden="true">/</span>
         <span aria-current="page">Đặt tour</span>
     </nav>
 
     <header class="booking-heading">
         <div>
             <h1>Đặt tour du lịch Lục Ngạn</h1>
-            <p>Chọn hành trình, ngày khởi hành và thông tin liên hệ để nhận mã vé điện tử ngay.</p>
+            <p>Chọn khóa tour, ngày khởi hành và thông tin liên hệ để nhận mã vé điện tử ngay.</p>
         </div>
         <div class="booking-heading-actions">
-            <a class="text-link" th:href="@{/tour}">Xem chi tiết tour →</a>
+            <a class="site-button site-button-secondary" id="header-guide-link" th:href="@{/bai-viet}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> Chưa rõ lịch trình? Xem Cẩm nang khóa tour →
+            </a>
             <a class="text-link" th:href="@{/dang-ky-tham-quan/tra-cuu}">Tra cứu mã đơn →</a>
         </div>
     </header>
@@ -84,43 +86,55 @@
                 <input type="hidden" th:field="*{token}">
 
                 <div class="booking-tour-picker" th:if="${tourCards != null && !tourCards.isEmpty()}">
-                    <span class="booking-section-eyebrow">1. Chọn hành trình tour</span>
+                    <div class="booking-picker-head">
+                        <span class="booking-section-eyebrow">1. Chọn khóa tour (Đồng bộ với Cẩm nang)</span>
+                        <a class="text-link booking-guide-inline-link" id="picker-guide-link" th:href="@{/bai-viet}">
+                            <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+                            Tìm hiểu lịch trình các khóa tour tại trang Cẩm nang →
+                        </a>
+                    </div>
                     <div class="booking-tour-picker-grid">
-                        <button type="button"
-                                class="booking-tour-card"
-                                th:each="card : ${tourCards}"
-                                th:classappend="${(form.target == card.targetValue ? ' is-selected' : '') + (!card.bookable ? ' is-disabled' : '')}"
-                                th:disabled="${!card.bookable}"
-                                th:attr="data-pick-tour=${card.targetValue},
-                                         data-title=${card.title},
-                                         data-meta=${card.durationLabel + ' · ' + card.groupLabel},
-                                         data-price=${card.rawPrice},
-                                         data-unit=${card.priceUnit},
-                                         data-image=${card.imagePath},
-                                         data-min-group=${card.minGroup},
-                                         data-max-group=${card.maxGroup},
-                                         data-lychee=${card.lycheeOnly},
-                                         data-detail=${card.detailPath}">
-                            <span class="booking-tour-thumb">
-                                <img th:src="@{${card.imagePath}}" th:alt="${card.title}" width="320" height="200" loading="lazy">
-                                <span class="booking-tour-badge" th:if="${card.locked}">
-                                    <i class="fa-solid fa-lock" aria-hidden="true"></i> Tạm khóa
+                        <div class="booking-tour-card-wrap" th:each="card : ${tourCards}">
+                            <button type="button"
+                                    class="booking-tour-card"
+                                    th:classappend="${(form.target == card.targetValue ? ' is-selected' : '') + (!card.bookable ? ' is-disabled' : '')}"
+                                    th:disabled="${!card.bookable}"
+                                    th:attr="data-pick-tour=${card.targetValue},
+                                             data-slug=${card.slug},
+                                             data-title=${card.title},
+                                             data-meta=${card.durationLabel + ' · ' + card.groupLabel},
+                                             data-price=${card.rawPrice},
+                                             data-unit=${card.priceUnit},
+                                             data-image=${card.imagePath},
+                                             data-min-group=${card.minGroup},
+                                             data-max-group=${card.maxGroup},
+                                             data-lychee=${card.lycheeOnly},
+                                             data-detail=${card.detailPath}">
+                                <span class="booking-tour-thumb">
+                                    <img th:src="@{${card.imagePath}}" th:alt="${card.title}" width="320" height="200" loading="lazy">
+                                    <span class="booking-tour-badge" th:if="${card.locked}">
+                                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Tạm khóa
+                                    </span>
+                                    <span class="booking-tour-badge is-season" th:if="${!card.locked && card.lycheeOnly}">
+                                        <i class="fa-solid fa-seedling" aria-hidden="true"></i> Theo mùa vải
+                                    </span>
+                                    <span class="booking-tour-badge is-yearround" th:if="${!card.locked && !card.lycheeOnly}">
+                                        Quanh năm
+                                    </span>
                                 </span>
-                                <span class="booking-tour-badge is-season" th:if="${!card.locked && card.lycheeOnly}">
-                                    <i class="fa-solid fa-seedling" aria-hidden="true"></i> Theo mùa vải
+                                <span class="booking-tour-info">
+                                    <strong th:text="${card.title}">Tên tour</strong>
+                                    <small th:text="${card.durationLabel + ' · ' + card.groupLabel}"></small>
+                                    <span class="booking-tour-price" th:if="${card.priceLabel != null}" th:text="${card.priceLabel}"></span>
+                                    <small class="booking-tour-lock-note" th:if="${!card.bookable && card.lockReason != null && !card.lockReason.isEmpty()}"
+                                           th:text="${card.lockReason}"></small>
                                 </span>
-                                <span class="booking-tour-badge is-yearround" th:if="${!card.locked && !card.lycheeOnly}">
-                                    Quanh năm
-                                </span>
-                            </span>
-                            <span class="booking-tour-info">
-                                <strong th:text="${card.title}">Tên tour</strong>
-                                <small th:text="${card.durationLabel + ' · ' + card.groupLabel}"></small>
-                                <span class="booking-tour-price" th:if="${card.priceLabel != null}" th:text="${card.priceLabel}"></span>
-                                <small class="booking-tour-lock-note" th:if="${!card.bookable && card.lockReason != null && !card.lockReason.isEmpty()}"
-                                       th:text="${card.lockReason}"></small>
-                            </span>
-                        </button>
+                            </button>
+                            <a class="booking-tour-guide-link"
+                               th:href="@{/bai-viet(tuTour=${card.slug})} + '#khoa-tour-' + ${card.slug}">
+                                <i class="fa-solid fa-route" aria-hidden="true"></i> Xem lịch trình khóa tour này ở Cẩm nang →
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -259,8 +273,8 @@
                         </div>
                     </dl>
 
-                    <div class="booking-note-card" id="live-receipt-detail-wrap" hidden>
-                        <p><a id="live-receipt-detail-link" href="/tour">Xem lịch trình &amp; bản đồ điểm dừng →</a></p>
+                    <div class="booking-note-card" id="live-receipt-detail-wrap">
+                        <p><a id="live-receipt-detail-link" href="/bai-viet">Tìm hiểu lịch trình chi tiết khóa tour tại trang Cẩm nang →</a></p>
                     </div>
                 </div>
             </div>
@@ -365,10 +379,15 @@
                     if (liveMeta) liveMeta.textContent = card.getAttribute('data-meta') || '';
                     var isLychee = card.getAttribute('data-lychee') === 'true';
                     if (liveBadge) liveBadge.textContent = isLychee ? 'Tour mùa vải' : 'Tour quanh năm';
+                    var slug = card.getAttribute('data-slug') || '';
                     if (detailWrap && detailLink) {
-                        detailLink.href = card.getAttribute('data-detail') || '/tour';
+                        detailLink.href = slug ? ('/bai-viet?tuTour=' + slug + '#khoa-tour-' + slug) : (card.getAttribute('data-detail') || '/bai-viet');
                         detailWrap.hidden = false;
                     }
+                    var headerGuide = document.getElementById('header-guide-link');
+                    var pickerGuide = document.getElementById('picker-guide-link');
+                    if (headerGuide) headerGuide.href = slug ? ('/bai-viet?tuTour=' + slug + '#khoa-tour-' + slug) : '/bai-viet';
+                    if (pickerGuide) pickerGuide.href = slug ? ('/bai-viet?tuTour=' + slug + '#khoa-tour-' + slug) : '/bai-viet';
                     if (lycheeHint) {
                         if (isLychee && lycheeStart && lycheeEnd && dateInput && dateInput.value
                             && (dateInput.value < lycheeStart || dateInput.value > lycheeEnd)) {
@@ -387,7 +406,7 @@
                     if (liveTitle) liveTitle.textContent = 'Chọn một hành trình tour';
                     if (liveMeta) liveMeta.textContent = 'Chọn thẻ tour ở cột bên trái để xem chi tiết tạm tính.';
                     if (liveBadge) liveBadge.textContent = 'Chưa chọn tour';
-                    if (detailWrap) detailWrap.hidden = true;
+                    if (detailLink) detailLink.href = '/bai-viet';
                     if (lycheeHint) lycheeHint.hidden = true;
                 }
 

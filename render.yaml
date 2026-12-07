@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: dulich-lucngan
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: preview
+      - key: THYMELEAF_CACHE
+        value: "true"
+      - key: TZ
+        value: Asia/Ho_Chi_Minh

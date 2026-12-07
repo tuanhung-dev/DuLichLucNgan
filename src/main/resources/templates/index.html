@@ -345,16 +345,37 @@
     </section>
 
     <section id="cam-nang" class="page-width landing-section"
-             th:if="${!home.guideArticles.isEmpty() || !home.travelTips.isEmpty() || !home.itineraries.isEmpty()}"
+             th:if="${(featuredTours != null && !featuredTours.isEmpty()) || !home.travelTips.isEmpty() || !home.itineraries.isEmpty()}"
              aria-labelledby="home-articles-title">
         <div class="landing-section-heading">
-            <h2 id="home-articles-title">Cẩm nang khám phá Lục Ngạn</h2>
-            <a class="text-link" th:href="@{/bai-viet}">Xem tất cả bài viết <span aria-hidden="true">→</span></a>
+            <div>
+                <h2 id="home-articles-title">Cẩm nang &amp; Lịch trình các khóa tour</h2>
+                <p>Các khóa tour đồng bộ trực tiếp với hệ thống Đặt tour — bấm vào từng khóa để xem lịch trình chi tiết và đăng ký.</p>
+            </div>
+            <a class="text-link" th:href="@{/bai-viet}">Xem toàn bộ Cẩm nang các khóa tour <span aria-hidden="true">→</span></a>
         </div>
-        <div class="landing-guide-articles" th:unless="${home.guideArticles.isEmpty()}">
-            <th:block th:each="entry : ${home.guideArticles}">
-                <article th:replace="~{editorial/cards :: article(${entry})}"></article>
-            </th:block>
+        <div class="destination-grid" th:if="${featuredTours != null && !featuredTours.isEmpty()}">
+            <article class="destination-card" th:each="t : ${featuredTours}"
+                     th:with="tc=${t.cover}, tpath=${tc == null ? null : tc.publicPath(t.slug)}, tthumb=${@imageVariants.thumbPath(tpath)}">
+                <a class="destination-card-link" th:href="@{/bai-viet/{slug}(slug=${t.slug})}">
+                    <div class="destination-card-media">
+                        <img th:if="${tpath != null}" th:src="@{${tthumb}}" th:alt="${tc.alt}"
+                             width="720" height="480" loading="lazy" decoding="async">
+                    </div>
+                    <div class="destination-card-copy">
+                        <div class="destination-card-meta">
+                            <span th:text="${t.content.durationLabel()}">4 giờ</span>
+                            <span th:text="${t.content.groupLabel()}">1–10 khách</span>
+                            <span th:text="${t.content.lycheeOnly ? 'Theo mùa vải' : 'Quanh năm'}">Quanh năm</span>
+                        </div>
+                        <h3 th:text="${t.content.title}">Tên khóa tour</h3>
+                        <p th:text="${t.content.summary}"></p>
+                        <p class="tour-card-price" th:if="${t.content.priceLabel() != null}"
+                           th:text="${'Đơn giá: ' + t.content.priceLabel()}"></p>
+                        <span class="destination-card-action">Tìm hiểu lịch trình &amp; đăng ký <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            </article>
         </div>
         <div class="landing-guide-notes" th:if="${!home.travelTips.isEmpty() || !home.itineraries.isEmpty()}">
             <section th:unless="${home.travelTips.isEmpty()}" aria-labelledby="tips-title">

@@ -34,15 +34,6 @@
                 </ul>
             </div>
 
-            <div class="auth-demo-shortcuts" style="margin-top: 0.5rem; margin-bottom: 1rem; padding: 0.75rem 0.85rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: space-between;">
-                <span style="font-size: 0.85rem; color: #475569;">
-                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #0284c7;"></i> Thử nghiệm nhanh tài khoản?
-                </span>
-                <button type="button" class="site-button site-button-secondary" id="fill-demo-register-btn" style="padding: 0.3rem 0.75rem; font-size: 0.82rem;">
-                    Điền mẫu nhanh
-                </button>
-            </div>
-
             <form th:action="@{/dang-ky}" th:object="${form}" method="post" class="auth-form" id="customer-register-form" novalidate>
                 <input type="hidden" name="next" th:if="${next != null and !next.isEmpty()}" th:value="${next}">
                 <div class="auth-grid-2">
@@ -222,19 +213,6 @@
             passEl?.addEventListener('input', function() {
                 updateStrength();
                 updateMatch();
-            });
-
-            document.getElementById('fill-demo-register-btn')?.addEventListener('click', function() {
-                var randomNum = Math.floor(1000 + Math.random() * 9000);
-                if (nameEl) nameEl.value = 'Nguyễn Văn Cơ Bản';
-                if (phoneEl) phoneEl.value = '0912' + randomNum + '8';
-                if (emailEl) emailEl.value = 'demo' + randomNum + '@lucngan.vn';
-                if (passEl) passEl.value = '123456';
-                if (confirmEl) confirmEl.value = '123456';
-                updateStrength();
-                updateMatch();
-                checkPhone();
-                checkEmail();
             });
             confirmEl?.addEventListener('input', updateMatch);
             phoneEl?.addEventListener('blur', checkPhone);

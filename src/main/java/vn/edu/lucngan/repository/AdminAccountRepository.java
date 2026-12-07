@@ -16,13 +16,24 @@ import vn.edu.lucngan.dto.ManagedAccount;
 
 @Repository
 public class AdminAccountRepository {
+    private static final String DEFAULT_ADMIN_HASH = new BCryptPasswordEncoder().encode("Admin123");
     private static final Map<String, Account> PREVIEW_ACCOUNTS = new ConcurrentHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicLong IN_MEMORY_ID_SEQ = new java.util.concurrent.atomic.AtomicLong(10);
+    private static final List<ManagedAccount> IN_MEMORY_MANAGED = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     static {
-        var encoder = new BCryptPasswordEncoder();
-        PREVIEW_ACCOUNTS.put("khachhang@lucngan.vn",
-                new Account("khachhang@lucngan.vn", encoder.encode("KhachHang123"), "USER", true, 1));
+        resetPreviewAccounts();
+    }
+
+    public static void resetPreviewAccounts() {
+        PREVIEW_ACCOUNTS.clear();
         PREVIEW_ACCOUNTS.put("admin@lucngan.vn",
-                new Account("admin@lucngan.vn", encoder.encode("Admin123"), "ADMIN", true, 1));
+                new Account("admin@lucngan.vn", DEFAULT_ADMIN_HASH, "ADMIN", true, 1));
+        IN_MEMORY_MANAGED.clear();
+        IN_MEMORY_MANAGED.add(
+                new ManagedAccount(1L, "admin@lucngan.vn", "Admin điều hành", ManagedAccount.Role.ADMIN, true, 1, "0987654321", true, "Quản trị hệ thống")
+        );
+        IN_MEMORY_ID_SEQ.set(10);
     }
 
     private final ObjectProvider<JdbcTemplate> jdbc;
@@ -32,12 +43,29 @@ public class AdminAccountRepository {
     }
 
     public void registerPreviewAccount(String email, String passwordHash, String role) {
+        registerPreviewAccount(0L, null, email, null, passwordHash, role);
+    }
+
+    public void registerPreviewAccount(long userId, String displayName, String email, String phone, String passwordHash, String role) {
         if (email == null || email.isBlank()) {
             return;
         }
         String normalized = email.strip().toLowerCase(Locale.ROOT);
         int nextVersion = PREVIEW_ACCOUNTS.containsKey(normalized) ? PREVIEW_ACCOUNTS.get(normalized).authVersion() + 1 : 1;
         PREVIEW_ACCOUNTS.put(normalized, new Account(normalized, passwordHash, role, true, nextVersion));
+
+        long managedId = userId > 0 ? userId : IN_MEMORY_ID_SEQ.incrementAndGet();
+        String cleanName = (displayName == null || displayName.isBlank()) ? normalized : displayName.strip();
+        String cleanPhone = (phone == null || phone.isBlank()) ? null : phone.strip();
+        ManagedAccount.Role managedRole;
+        try {
+            managedRole = ManagedAccount.Role.valueOf(role);
+        } catch (Exception e) {
+            managedRole = ManagedAccount.Role.USER;
+        }
+        IN_MEMORY_MANAGED.removeIf(acc -> acc.email().equalsIgnoreCase(normalized) || acc.id() == managedId);
+        IN_MEMORY_MANAGED.add(new ManagedAccount(
+                managedId, normalized, cleanName, managedRole, true, nextVersion, cleanPhone, false, null));
     }
 
     public boolean available() {
@@ -180,6 +208,18 @@ public class AdminAccountRepository {
                 """, email, passwordHash, email);
     }
 
+    public int repairPasswordIfInvalid(String email, String validPasswordHash) {
+        if (!available() || email == null || email.isBlank()) {
+            return 0;
+        }
+        String version = managementAvailable() ? ", revision = revision + 1, auth_version = auth_version + 1" : "";
+        return jdbc.getObject().update("UPDATE dbo.Users SET password_hash = ?, is_enabled = 1" + version + """
+                 WHERE email = ?
+                   AND (password_hash IS NULL
+                        OR (password_hash NOT LIKE '$2a$%' AND password_hash NOT LIKE '$2b$%' AND password_hash NOT LIKE '$2y$%'))
+                """, validPasswordHash, email.strip().toLowerCase(Locale.ROOT));
+    }
+
     public int changePassword(String email, String previousHash, String newHash) {
         if (!available()) {
             if (email == null) {
@@ -202,17 +242,17 @@ public class AdminAccountRepository {
     }
 
     public List<Long> lockActiveAdmins() {
+        if (!available()) {
+            return IN_MEMORY_MANAGED.stream()
+                    .filter(ManagedAccount::activeAdmin)
+                    .map(ManagedAccount::id)
+                    .toList();
+        }
         return jdbc.getObject().query("""
                 SELECT user_id FROM dbo.Users WITH (UPDLOCK, HOLDLOCK)
                 WHERE role = 'ADMIN' AND is_enabled = 1 ORDER BY user_id
                 """, (rs, row) -> rs.getLong("user_id"));
     }
-
-    private static final List<ManagedAccount> IN_MEMORY_MANAGED = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
-            new ManagedAccount(1L, "admin@lucngan.vn", "Admin điều hành", ManagedAccount.Role.ADMIN, true, 1, "0987654321", true, "Đặc sản & Mùa vải"),
-            new ManagedAccount(2L, "dieuhanh@lucngan.vn", "Quản trị viên điều phối", ManagedAccount.Role.OPERATOR, true, 1, "0912345678", true, "Tour trải nghiệm & HTX"),
-            new ManagedAccount(3L, "khachhang@lucngan.vn", "Khách hàng mẫu", ManagedAccount.Role.USER, true, 1, "0900000000", false, null)
-    ));
 
     public List<ManagedAccount> managed() {
         if (!available()) {

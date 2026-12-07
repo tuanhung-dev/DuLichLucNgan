@@ -72,7 +72,7 @@
             <a th:if="${isAdmin}" th:href="@{/admin/khoa-tour}" th:attr="aria-current=${active == 'tour-locks' ? 'page' : null}">
                 <i class="fa-solid fa-lock" aria-hidden="true"></i> Khóa tour</a>
             <a th:href="@{/admin/tour}" th:attr="aria-current=${active == 'tours' || active == 'tours-form' ? 'page' : null}">
-                <i class="fa-solid fa-route" aria-hidden="true"></i> Danh sách Tour</a>
+                <i class="fa-solid fa-route" aria-hidden="true"></i> Cẩm nang &amp; Khóa tour</a>
 
             <span class="admin-nav-group">Liên hệ &amp; Tài khoản</span>
             <a th:href="@{/admin/lien-he}" th:attr="aria-current=${active == 'contacts' || active == 'contact-settings' ? 'page' : null}">
@@ -95,8 +95,6 @@
                 <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> Đặc sản</a>
             <a th:href="@{/admin/htx}" th:attr="aria-current=${active == 'field-hubs' ? 'page' : null}">
                 <i class="fa-solid fa-warehouse" aria-hidden="true"></i> Vùng nguyên liệu &amp; HTX</a>
-            <a th:href="@{/admin/bai-viet}" th:attr="aria-current=${active == 'articles-admin' ? 'page' : null}">
-                <i class="fa-regular fa-newspaper" aria-hidden="true"></i> Bài viết</a>
             <a th:href="@{/admin/thu-vien}" th:attr="aria-current=${active == 'gallery-admin' ? 'page' : null}">
                 <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> Ảnh thư viện</a>
             <a th:href="@{/admin/trang-chu}" th:attr="aria-current=${active == 'home-admin' ? 'page' : null}">

@@ -20,6 +20,7 @@ import vn.edu.lucngan.service.SeasonVisitService;
 import vn.edu.lucngan.service.SeoHelper;
 import vn.edu.lucngan.service.SiteContentService;
 import vn.edu.lucngan.service.TopicCrossLinkService;
+import vn.edu.lucngan.service.TourCatalog;
 
 @Controller
 public class HomeController {
@@ -30,18 +31,27 @@ public class HomeController {
     private final SiteContentService siteContent;
     private final SeasonVisitService visits;
     private final ObjectProvider<SeoHelper> seoProvider;
+    private final ObjectProvider<TourCatalog> toursProvider;
 
     public HomeController(HomePageService homePageService, FourSeasonsCatalog fourSeasons,
                           HomeTopicCatalog homeTopics, TopicCrossLinkService crossLinks,
                           SiteContentService siteContent, SeasonVisitService visits) {
-        this(homePageService, fourSeasons, homeTopics, crossLinks, siteContent, visits, null);
+        this(homePageService, fourSeasons, homeTopics, crossLinks, siteContent, visits, null, null);
+    }
+
+    public HomeController(HomePageService homePageService, FourSeasonsCatalog fourSeasons,
+                          HomeTopicCatalog homeTopics, TopicCrossLinkService crossLinks,
+                          SiteContentService siteContent, SeasonVisitService visits,
+                          ObjectProvider<SeoHelper> seoProvider) {
+        this(homePageService, fourSeasons, homeTopics, crossLinks, siteContent, visits, seoProvider, null);
     }
 
     @Autowired
     public HomeController(HomePageService homePageService, FourSeasonsCatalog fourSeasons,
                           HomeTopicCatalog homeTopics, TopicCrossLinkService crossLinks,
                           SiteContentService siteContent, SeasonVisitService visits,
-                          ObjectProvider<SeoHelper> seoProvider) {
+                          ObjectProvider<SeoHelper> seoProvider,
+                          ObjectProvider<TourCatalog> toursProvider) {
         this.homePageService = homePageService;
         this.fourSeasons = fourSeasons;
         this.homeTopics = homeTopics;
@@ -49,6 +59,7 @@ public class HomeController {
         this.siteContent = siteContent;
         this.visits = visits;
         this.seoProvider = seoProvider;
+        this.toursProvider = toursProvider;
     }
 
     @GetMapping("/")
@@ -66,7 +77,9 @@ public class HomeController {
             model.addAttribute("structuredDataJson",
                     seo.homeJsonLd(SeoHelper.baseUrl(request), home.hero().title(), home.hero().description()));
         }
+        var tourCatalog = toursProvider == null ? null : toursProvider.getIfAvailable();
         model.addAttribute("home", home);
+        model.addAttribute("featuredTours", tourCatalog != null ? tourCatalog.publishedTours() : List.of());
         model.addAttribute("fourSeasons", fourSeasons.seasons());
         model.addAttribute("topicPages", topicPages);
         model.addAttribute("topicLinksByKey", topicLinksByKey);
@@ -90,7 +103,6 @@ public class HomeController {
         var linkedDestinations = crossLinks.resolveDestinations(topicPage.destinationSlugs());
         var linkedSpecialties = crossLinks.resolveSpecialties(
                 topicPage.specialtySlugs(), siteContent.findPublished("SPECIALTIES").isPresent());
-        var linkedArticles = crossLinks.resolveArticles(topicPage.articleSlugs());
         var sources = topicPage.topicInfo()
                 .map(HomeTopicPage.Topic::sources)
                 .orElse(List.of());
@@ -102,7 +114,7 @@ public class HomeController {
         model.addAttribute("sources", sources);
         model.addAttribute("linkedDestinations", linkedDestinations);
         model.addAttribute("linkedSpecialties", linkedSpecialties);
-        model.addAttribute("linkedArticles", linkedArticles);
+        model.addAttribute("linkedArticles", List.of());
         model.addAttribute("allTopics", allTopics);
         model.addAttribute("prevTopic", pager.previous());
         model.addAttribute("nextTopic", pager.next());

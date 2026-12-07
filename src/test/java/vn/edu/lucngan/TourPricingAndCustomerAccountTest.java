@@ -10,7 +10,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.lucngan.repository.AdminAccountRepository;
+import vn.edu.lucngan.repository.CustomerAccountRepository;
 import vn.edu.lucngan.service.BookingService;
+import vn.edu.lucngan.service.CustomerAccountService;
 import vn.edu.lucngan.service.TourDemo;
 
 import static org.hamcrest.Matchers.containsString;
@@ -32,8 +35,23 @@ class TourPricingAndCustomerAccountTest {
 
     @BeforeEach
     void resetState() {
+        AdminAccountRepository.resetPreviewAccounts();
+        CustomerAccountService.resetPreviewProfiles();
+        CustomerAccountRepository.resetPreviewCustomers();
         TourDemo.reset();
         BookingService.resetDemoBookings();
+    }
+
+    private void registerTestCustomer() throws Exception {
+        mvc.perform(post("/dang-ky")
+                        .with(csrf())
+                        .param("name", "Khách hàng mẫu")
+                        .param("phone", "0912345678")
+                        .param("email", "khachhang@lucngan.vn")
+                        .param("password", "KhachHang123")
+                        .param("confirmation", "KhachHang123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dang-nhap?registered"));
     }
 
     @Test
@@ -97,6 +115,7 @@ class TourPricingAndCustomerAccountTest {
 
     @Test
     void customerAccountDashboardDisplaysSeededBookingsAndStats() throws Exception {
+        registerTestCustomer();
         var loginResult = mvc.perform(formLogin("/dang-nhap")
                         .user("email", "khachhang@lucngan.vn")
                         .password("KhachHang123"))
@@ -122,6 +141,7 @@ class TourPricingAndCustomerAccountTest {
 
     @Test
     void customerCanUpdateProfileSettingsAndCancelBookingOnline() throws Exception {
+        registerTestCustomer();
         var loginResult = mvc.perform(formLogin("/dang-nhap")
                         .user("email", "khachhang@lucngan.vn")
                         .password("KhachHang123"))
@@ -144,7 +164,11 @@ class TourPricingAndCustomerAccountTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Khách hàng VIP Lục Ngạn")))
                 .andExpect(content().string(containsString("0988776655")))
-                .andExpect(content().string(containsString("Cần chuẩn bị ô che nắng và đón tại bến xe Chũ")));
+                .andExpect(content().string(containsString("Cần chuẩn bị ô che nắng và đón tại bến xe Chũ")))
+                .andExpect(content().string(containsString("id=\"cai-dat-tai-khoan\"")))
+                .andExpect(content().string(containsString("account-autofill-preview")))
+                .andExpect(content().string(containsString("data-slot-pick=\"AFTERNOON\"")))
+                .andExpect(content().string(containsString("id=\"account-pw-strength\"")));
 
         // Cancel booking id 1
         mvc.perform(post("/tai-khoan/don-tour/1/huy")

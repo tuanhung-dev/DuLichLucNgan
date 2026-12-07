@@ -1,57 +1,262 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin/season/layout :: shell('Quản trị tour', 'tours', ~{::section})}">
+      th:replace="~{admin/season/layout :: shell('Quản trị Cẩm nang & Khóa tour', 'tours', ~{::section})}">
 <body>
-<section class="admin-section">
+<section class="admin-section admin-workspace">
     <header class="destination-admin-heading">
-        <h1>Quản trị tour</h1>
-        <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/tour/moi}">Thêm tour</a>
+        <div>
+            <h1>Quản trị Cẩm nang &amp; Lịch trình các khóa tour</h1>
+            <p class="admin-hint">Trung tâm điều hành toàn bộ khóa tour, lịch trình từng chặng, bảng giá phân cấp, trạng thái khóa nhận khách và thống kê đơn đặt — đồng bộ trực tiếp với trang <strong>Cẩm nang (/bai-viet)</strong> và <strong>Đặt tour (/dat-tour)</strong>.</p>
+        </div>
+        <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/bai-viet}" target="_blank" rel="noopener">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> Xem Cẩm nang ↗
+            </a>
+            <a class="site-button admin-secondary" th:href="@{/dat-tour}" target="_blank" rel="noopener">
+                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Xem Đặt tour ↗
+            </a>
+            <a class="site-button site-button-primary" th:if="${ready}" th:href="@{/admin/tour/moi}">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm khóa tour mới
+            </a>
+        </div>
     </header>
-    <div class="admin-card" th:unless="${databaseReady}">
-        <p class="admin-hint">Hệ thống đang chạy ở chế độ <strong>Xem trước (Preview)</strong> với dữ liệu tour đồng bộ. Khi triển khai SQL Server, chạy <code>database/11_tours.sql</code> trong SSMS.</p>
-    </div>
 
     <th:block th:if="${ready}">
-        <form method="get" th:action="@{/admin/tour}" class="admin-card admin-form destination-admin-filter">
-            <label>Tên tour
-                <input type="search" name="q" maxlength="100" th:value="${query}">
-            </label>
-            <label>Trạng thái
-                <select name="status">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Bản nháp</option>
-                    <option value="PUBLISHED" th:selected="${selectedStatus == 'PUBLISHED'}">Đang công bố</option>
-                    <option value="ARCHIVED" th:selected="${selectedStatus == 'ARCHIVED'}">Đã lưu trữ</option>
-                </select>
-            </label>
-            <button type="submit" class="site-button admin-secondary">Lọc danh sách</button>
-        </form>
-        <div class="destination-admin-results">
-            <p th:text="${results.totalItems + ' tour'}">4 tour</p>
-            <a class="text-link" th:if="${!query.isEmpty() || !selectedStatus.isEmpty()}"
-               th:href="@{/admin/tour}">Xóa bộ lọc</a>
+        <!-- Dải chỉ số KPI tổng quan các khóa tour -->
+        <div class="admin-lock-strip" aria-label="Chỉ số tổng quan khóa tour">
+            <div class="admin-lock-strip-item">
+                <span class="admin-lock-strip-label">Tổng số khóa tour</span>
+                <strong th:text="${totalTours + ' khóa tour · ' + totalStopsCount + ' chặng lịch trình'}">4 khóa tour · 14 chặng lịch trình</strong>
+            </div>
+            <div class="admin-lock-strip-item">
+                <span class="admin-lock-strip-label">Đang công bố trên Cẩm nang &amp; Đặt tour</span>
+                <strong th:text="${publishedCount + ' khóa tour đang hiển thị'}">4 khóa tour đang hiển thị</strong>
+            </div>
+            <div class="admin-lock-strip-item">
+                <span class="admin-lock-strip-label">Bản nháp &amp; Lưu trữ</span>
+                <strong th:text="${draftCount + ' bản nháp · ' + archivedCount + ' lưu trữ'}">0 bản nháp · 0 lưu trữ</strong>
+            </div>
+            <div class="admin-lock-strip-item">
+                <span class="admin-lock-strip-label">Trạng thái mở nhận đặt tour</span>
+                <strong th:if="${globalLock != null && globalLock.locked}" style="color:#8c242f;">
+                    Đang khóa toàn hệ thống
+                </strong>
+                <strong th:unless="${globalLock != null && globalLock.locked}"
+                        th:text="${lockedCount > 0 ? (lockedCount + ' khóa tour đang tạm khóa') : 'Tất cả khóa tour mở nhận khách'}">
+                    Tất cả khóa tour mở nhận khách
+                </strong>
+            </div>
         </div>
-        <p class="admin-card" th:if="${results.items.isEmpty()}">Chưa có tour phù hợp.</p>
-        <div class="admin-records" th:unless="${results.items.isEmpty()}">
-            <article class="admin-card admin-record" th:each="place : ${results.items}">
-                <div>
-                    <h2><a class="text-link" th:href="@{/admin/tour/{id}(id=${place.id})}"
-                           th:text="${place.editingContent().title}">Một buổi ghé vườn vải</a></h2>
-                    <p th:text="${place.editingContent().durationLabel() + ' · ' + place.editingContent().groupLabel()}">4 giờ · 2–10 khách</p>
-                </div>
-                <div class="admin-actions">
-                    <span class="destination-admin-status" th:attr="data-state=${place.status.name()}"
-                          th:text="${place.statusLabel()}">Đang công bố</span>
-                    <a class="site-button admin-secondary" th:href="@{/admin/tour/{id}(id=${place.id})}">Mở tour</a>
+
+        <!-- Bộ lọc tìm kiếm đa tiêu chí -->
+        <form method="get" th:action="@{/admin/tour}" class="admin-card admin-form tour-admin-filter-bar">
+            <div class="admin-form-columns">
+                <label>Tìm kiếm khóa tour
+                    <input type="search" name="q" maxlength="100" th:value="${query}" placeholder="Tên khóa tour, điểm dừng, mã đường dẫn...">
+                </label>
+                <label>Trạng thái công bố
+                    <select name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="PUBLISHED" th:selected="${selectedStatus == 'PUBLISHED'}">Đang công bố</option>
+                        <option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Bản nháp</option>
+                        <option value="ARCHIVED" th:selected="${selectedStatus == 'ARCHIVED'}">Đã lưu trữ</option>
+                    </select>
+                </label>
+                <label>Nhóm mùa vụ
+                    <select name="mua">
+                        <option value="">Tất cả thời điểm</option>
+                        <option value="vai" th:selected="${selectedSeason == 'vai'}">Theo mùa vải chín</option>
+                        <option value="quanh-nam" th:selected="${selectedSeason == 'quanh-nam'}">Mở quanh năm</option>
+                    </select>
+                </label>
+            </div>
+            <div class="admin-actions">
+                <button type="submit" class="site-button site-button-primary">Lọc khóa tour</button>
+                <a class="site-button admin-secondary"
+                   th:if="${!query.isEmpty() || !selectedStatus.isEmpty() || (selectedSeason != null && !selectedSeason.isEmpty())}"
+                   th:href="@{/admin/tour}">Xóa bộ lọc</a>
+            </div>
+        </form>
+
+        <div class="destination-admin-results">
+            <p><strong th:text="${results.totalItems + ' khóa tour'}">4 khóa tour</strong> trong danh sách quản trị</p>
+            <div class="admin-actions">
+                <a class="text-link" th:href="@{/admin/khoa-tour}">Cấu hình khóa toàn hệ thống →</a>
+                <a class="text-link" th:href="@{/admin/dang-ky-tham-quan}">Quản lý đơn đặt tour →</a>
+            </div>
+        </div>
+
+        <p class="admin-card" th:if="${results.items.isEmpty()}">Chưa có khóa tour phù hợp với bộ lọc hiện tại.</p>
+
+        <!-- Danh sách thẻ quản trị chi tiết từng khóa tour -->
+        <div class="tour-admin-course-list" th:unless="${results.items.isEmpty()}">
+            <article class="admin-card tour-admin-course-card" th:each="row : ${rows}"
+                     th:with="place=${row.tour}, info=${place.editingContent()}">
+                <div class="tour-admin-course-grid">
+                    <!-- Cột 1: Ảnh bìa & trạng thái -->
+                    <div class="tour-admin-course-media">
+                        <img th:src="@{${row.coverPath}}" th:alt="${info.title}" width="360" height="240" loading="lazy">
+                        <div class="tour-admin-course-badges">
+                            <span class="destination-admin-status" th:attr="data-state=${place.status.name()}"
+                                  th:text="${place.statusLabel()}">Đang công bố</span>
+                            <span class="workspace-badge"
+                                  th:attr="data-status=${row.effectiveLocked ? 'CANCELLED' : 'COMPLETED'}"
+                                  th:text="${row.effectiveLocked ? 'Tạm khóa đặt' : 'Đang mở đặt'}">Đang mở đặt</span>
+                            <span class="admin-pending-badge" th:if="${row.hasChanges}">Có bản nháp chờ công bố</span>
+                        </div>
+                    </div>
+
+                    <!-- Cột 2: Chi tiết khóa tour, bảng giá & các chặng lịch trình -->
+                    <div class="tour-admin-course-main">
+                        <div class="tour-admin-course-head">
+                            <div>
+                                <span class="tour-admin-season-chip"
+                                      th:text="${info.lycheeOnly ? 'Khóa tour mùa vải chín' : 'Khóa tour mở quanh năm'}">Quanh năm</span>
+                                <h2>
+                                    <a class="text-link" th:href="@{/admin/tour/{id}(id=${place.id})}"
+                                       th:text="${info.title}">Một buổi ghé vườn vải</a>
+                                </h2>
+                                <p class="admin-hint" style="margin:.15rem 0 0;">
+                                    Mã đường dẫn: <code th:text="${place.slug}">mot-buoi-ghe-vuon-vai</code>
+                                    · Thời lượng: <strong th:text="${info.durationLabel()}">4 giờ</strong>
+                                    · Quy mô: <strong th:text="${info.groupLabel()}">1–10 khách</strong>
+                                    · <strong th:text="${row.stops.size() + ' chặng lịch trình'}">3 chặng lịch trình</strong>
+                                    · <span th:text="${row.photoCount + ' ảnh album'}">2 ảnh</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="tour-admin-summary" th:text="${info.summary}">Tóm tắt khóa tour.</p>
+
+                        <p class="admin-alert admin-error" style="margin:.4rem 0;padding:.5rem .75rem;"
+                           th:if="${row.effectiveLocked}"
+                           th:text="${'Đang tạm khóa nhận đặt tour: ' + row.lockReason}"></p>
+
+                        <!-- Bảng giá phân cấp tự động của khóa tour -->
+                        <div class="tour-admin-price-strip" th:if="${info.priceLabel() != null}">
+                            <div>
+                                <small>Ghép đoàn (5–10 khách)</small>
+                                <strong th:text="${info.priceLabel()}">180.000 ₫ / người</strong>
+                            </div>
+                            <div th:if="${info.smallGroupPriceLabel() != null}">
+                                <small>Nhóm riêng 3–4 (+15%)</small>
+                                <strong th:text="${info.smallGroupPriceLabel()}">207.000 ₫ / người</strong>
+                            </div>
+                            <div th:if="${info.privateGroupPriceLabel() != null}">
+                                <small>Nhóm riêng 1–2 (+30%)</small>
+                                <strong th:text="${info.privateGroupPriceLabel()}">234.000 ₫ / người</strong>
+                            </div>
+                            <div th:if="${info.childPriceLabel() != null}">
+                                <small>Trẻ em 5–10t (65%)</small>
+                                <strong th:text="${info.childPriceLabel()}">117.000 ₫ / trẻ em</strong>
+                            </div>
+                            <div th:if="${info.seniorPriceLabel() != null}">
+                                <small>Người cao tuổi (-10%)</small>
+                                <strong th:text="${info.seniorPriceLabel()}">162.000 ₫ / người</strong>
+                            </div>
+                        </div>
+
+                        <!-- Danh sách tóm tắt các chặng lịch trình hiển thị trên Cẩm nang -->
+                        <div class="tour-admin-stops-preview">
+                            <div class="tour-admin-stops-head">
+                                <strong><i class="fa-solid fa-route" aria-hidden="true"></i> Lịch trình các chặng trên Cẩm nang (<span th:text="${row.stops.size()}">3</span> chặng):</strong>
+                                <a class="text-link" th:href="@{/admin/tour/{id}(id=${place.id})} + '#lich-trinh-tour'">+ Thêm / Sửa chặng →</a>
+                            </div>
+                            <p class="admin-hint" th:if="${row.stops.isEmpty()}" style="color:#8c242f;margin:.25rem 0 0;">
+                                Chưa có chặng lịch trình nào. Hãy bấm <strong>Sửa lịch trình</strong> để bổ sung các chặng cho khách xem trên trang Cẩm nang.
+                            </p>
+                            <ol class="tour-admin-stops-list" th:unless="${row.stops.isEmpty()}">
+                                <li th:each="st, sStat : ${row.stops}">
+                                    <span class="tour-admin-stop-num" th:text="${'Chặng ' + (sStat.index + 1)}">Chặng 1</span>
+                                    <strong th:text="${st.title}">Tên chặng</strong>
+                                    <small th:if="${st.note != null && !st.note.isEmpty()}"
+                                           th:text="${#strings.abbreviate(st.note, 95)}"></small>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <!-- Thống kê đơn đặt của khóa tour này -->
+                        <div class="tour-admin-booking-metrics">
+                            <span><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Đơn đặt khóa tour này: <strong th:text="${row.bookingCount + ' đơn'}">2 đơn</strong></span>
+                            <span th:if="${row.pendingBookingCount > 0}" class="tour-admin-pending-pill"
+                                  th:text="${row.pendingBookingCount + ' đơn chờ duyệt'}">1 đơn chờ duyệt</span>
+                            <span><i class="fa-solid fa-user-group" aria-hidden="true"></i> Tổng khách: <strong th:text="${row.activeGuests + ' khách'}">6 khách</strong></span>
+                            <span><i class="fa-solid fa-coins" aria-hidden="true"></i> Doanh thu dự kiến: <strong th:text="${row.revenueLabel}">1.080.000 ₫</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Cột 3: Bảng điều khiển thao tác nhanh -->
+                    <div class="tour-admin-course-actions">
+                        <a class="site-button site-button-primary" th:href="@{/admin/tour/{id}(id=${place.id})}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Sửa khóa tour &amp; lịch trình
+                        </a>
+
+                        <form method="post" th:if="${place.editable() && (!place.published() || row.hasChanges)}"
+                              th:action="@{/admin/tour/{id}/cong-bo(id=${place.id})}">
+                            <input type="hidden" name="revision" th:value="${place.revision}">
+                            <input type="hidden" name="returnToList" value="true">
+                            <button type="submit" class="site-button site-button-primary" style="width:100%;">
+                                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Công bố đồng bộ ngay
+                            </button>
+                        </form>
+
+                        <!-- Khóa / Mở khóa nhanh nhận đặt tour -->
+                        <form method="post" th:if="${place.published() && !row.tourLocked}"
+                              th:action="@{/admin/tour/{id}/khoa(id=${place.id})}">
+                            <input type="hidden" name="locked" value="true">
+                            <input type="hidden" name="reason" value="Tạm khóa nhận khách theo lịch điều hành">
+                            <input type="hidden" name="returnToList" value="true">
+                            <button type="submit" class="site-button admin-secondary" style="width:100%;">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i> Tạm khóa nhận đặt
+                            </button>
+                        </form>
+                        <form method="post" th:if="${row.tourLocked}"
+                              th:action="@{/admin/tour/{id}/khoa(id=${place.id})}">
+                            <input type="hidden" name="locked" value="false">
+                            <input type="hidden" name="returnToList" value="true">
+                            <button type="submit" class="site-button site-button-primary" style="width:100%;">
+                                <i class="fa-solid fa-lock-open" aria-hidden="true"></i> Mở lại nhận đặt
+                            </button>
+                        </form>
+
+                        <form method="post" th:action="@{/admin/tour/{id}/nhan-ban(id=${place.id})}">
+                            <button type="submit" class="site-button admin-secondary" style="width:100%;">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i> Nhân bản khóa tour
+                            </button>
+                        </form>
+
+                        <form method="post" th:if="${place.published()}"
+                              th:action="@{/admin/tour/{id}/trang-thai(id=${place.id})}">
+                            <input type="hidden" name="revision" th:value="${place.revision}">
+                            <input type="hidden" name="target" value="DRAFT">
+                            <input type="hidden" name="returnToList" value="true">
+                            <button type="submit" class="site-button admin-secondary" style="width:100%;">
+                                Ẩn về bản nháp
+                            </button>
+                        </form>
+
+                        <form method="post" th:if="${!place.published()}"
+                              th:action="@{/admin/tour/{id}/xoa(id=${place.id})}">
+                            <button type="submit" class="site-button admin-secondary" style="width:100%;color:#8c242f;">
+                                Xóa khóa tour nháp
+                            </button>
+                        </form>
+
+                        <div class="tour-admin-ext-links" th:if="${place.published()}">
+                            <a class="text-link" th:href="@{/bai-viet/{slug}(slug=${place.slug})}" target="_blank" rel="noopener">Cẩm nang ↗</a>
+                            <a class="text-link" th:href="@{/dat-tour(tour=${place.slug})}" target="_blank" rel="noopener">Đặt tour ↗</a>
+                        </div>
+                    </div>
                 </div>
             </article>
         </div>
+
         <nav class="admin-filters destination-admin-pagination" th:if="${results.totalPages > 1}" aria-label="Phân trang tour">
             <a th:if="${results.number > 1}"
-               th:href="@{/admin/tour(q=${query},status=${selectedStatus},trang=${results.number - 1})}">Trang trước</a>
+               th:href="@{/admin/tour(q=${query},status=${selectedStatus},mua=${selectedSeason},trang=${results.number - 1})}">Trang trước</a>
             <span th:text="'Trang ' + ${results.number} + ' / ' + ${results.totalPages}">Trang 1 / 2</span>
             <a th:if="${results.number < results.totalPages}"
-               th:href="@{/admin/tour(q=${query},status=${selectedStatus},trang=${results.number + 1})}">Trang sau</a>
+               th:href="@{/admin/tour(q=${query},status=${selectedStatus},mua=${selectedSeason},trang=${results.number + 1})}">Trang sau</a>
         </nav>
     </th:block>
 </section>

@@ -20,10 +20,11 @@ import vn.edu.lucngan.repository.CustomerAccountRepository;
 @Service
 public class CustomerAccountService {
     private static final Map<String, CustomerProfile> PREVIEW_PROFILES = new ConcurrentHashMap<>();
-    static {
-        PREVIEW_PROFILES.put("khachhang@lucngan.vn", new CustomerProfile(
-                1L, "Khách hàng mẫu", "khachhang@lucngan.vn", "0912345678", "USER",
-                true, SessionSlot.MORNING, false, ""));
+    private static final java.util.concurrent.atomic.AtomicLong PREVIEW_USER_SEQ = new java.util.concurrent.atomic.AtomicLong(100);
+
+    public static void resetPreviewProfiles() {
+        PREVIEW_PROFILES.clear();
+        PREVIEW_USER_SEQ.set(100);
     }
 
     private final CustomerAccountRepository customers;
@@ -87,12 +88,13 @@ public class CustomerAccountService {
             if (PREVIEW_PROFILES.containsKey(email) || accounts.find(email).isPresent()) {
                 throw invalidField("email", "Email này đã được đăng ký tài khoản.");
             }
-            long userId = PREVIEW_PROFILES.size() + 100L;
+            long userId = PREVIEW_USER_SEQ.incrementAndGet();
             String hash = encoder.encode(form.password());
-            accounts.registerPreviewAccount(email, hash, "USER");
+            accounts.registerPreviewAccount(userId, form.name(), email, cleanPhone, hash, "USER");
             PREVIEW_PROFILES.put(email, new CustomerProfile(
                     userId, form.name(), email, cleanPhone, "USER",
                     true, SessionSlot.MORNING, false, ""));
+            BookingService.linkDemoBookingsToCustomer(email, userId);
             return userId;
         }
 

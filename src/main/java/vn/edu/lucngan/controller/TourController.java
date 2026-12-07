@@ -8,6 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -21,7 +22,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
-import vn.edu.lucngan.dto.EditorialEntry;
 import vn.edu.lucngan.dto.SeasonSchedule;
 import vn.edu.lucngan.dto.Specialty;
 import vn.edu.lucngan.dto.Tour;
@@ -44,7 +44,6 @@ public class TourController {
     private final SiteContentService content;
     private final DestinationCatalog destinations;
     private final SpecialtyCatalog specialties;
-    private final EditorialService editorial;
     private final ObjectProvider<TourLockService> locksProvider;
     private final ObjectProvider<SeoHelper> seoProvider;
     private final ObjectProvider<ObjectMapper> jsonProvider;
@@ -62,45 +61,62 @@ public class TourController {
         this.content = content;
         this.destinations = destinations;
         this.specialties = specialties;
-        this.editorial = editorial;
         this.locksProvider = locksProvider;
         this.seoProvider = seoProvider;
         this.jsonProvider = jsonProvider;
     }
 
-    @GetMapping("/tour")
+    @GetMapping({"/bai-viet", "/tour"})
     public String list(@RequestParam(name = "q", defaultValue = "") String q,
                        @RequestParam(name = "mua", defaultValue = "") String season,
                        @RequestParam(name = "diem", defaultValue = "") String destination,
+                       @RequestParam(name = "tuTour", defaultValue = "") String fromTour,
                        @RequestParam(name = "trang", defaultValue = "1") int page, Model model) {
         var query = q.strip();
         if (query.length() > 100 || (!destination.isEmpty() && !destination.matches("[a-z0-9-]{1,100}"))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         var group = season.equals("vai") || season.equals("quanh-nam") ? season : "";
-        var results = catalog.browse(query, group, destination, page, 6);
+        var results = catalog.browse(query, group, destination, page, 12);
+        var allPublished = catalog.publishedTours();
         var selectedDestination = destination.isEmpty()
                 ? null
                 : destinations.detail(destination).map(vn.edu.lucngan.dto.Destination.Detail::place).orElse(null);
-        Optional<SeasonSchedule> schedule = results.items().stream().anyMatch(tour -> tour.content().lycheeOnly())
+        Optional<SeasonSchedule> schedule = allPublished.stream().anyMatch(tour -> tour.content().lycheeOnly())
                 ? seasons.publishedSchedule() : Optional.empty();
-        var statuses = results.items().stream().collect(Collectors.toUnmodifiableMap(
-                Tour::id, tour -> availability.statusWithLock(tour, schedule)));
+        var statuses = allPublished.stream().collect(Collectors.toUnmodifiableMap(
+                Tour::id, tour -> availability.statusWithLock(tour, schedule), (a, b) -> a));
         var locksService = locksProvider == null ? null : locksProvider.getIfAvailable();
 
+        Map<Integer, List<Tour.StopView>> stopsByTourId = new LinkedHashMap<>();
+        for (Tour tour : results.items()) {
+            var detailOpt = catalog.detail(tour.slug());
+            stopsByTourId.put(tour.id(), detailOpt.map(Tour.Detail::stops).orElse(List.of()));
+        }
+
+        String cleanFromTour = (fromTour != null && fromTour.matches("[a-z0-9-]{1,100}")) ? fromTour : "";
+
         model.addAttribute("results", results);
-        model.addAttribute("allTours", catalog.publishedTours());
+        model.addAttribute("allTours", allPublished);
+        model.addAttribute("stopsByTourId", stopsByTourId);
         model.addAttribute("query", query);
         model.addAttribute("seasonFilter", group);
         model.addAttribute("destinationFilter", destination);
+        model.addAttribute("fromTour", cleanFromTour);
         model.addAttribute("selectedDestination", selectedDestination);
         model.addAttribute("statuses", statuses);
+        model.addAttribute("schedule", schedule.orElse(null));
         model.addAttribute("globalLock", locksService != null ? locksService.globalLock() : TourLockState.GlobalLock.unlocked());
         model.addAttribute("tourLocks", locksService != null ? locksService.activeTourLocksByTourId() : java.util.Map.of());
         return "tours/index";
     }
 
-    @GetMapping("/tour/{slug}")
+    @GetMapping({"/bai-viet/chuyen-de", "/bai-viet/chuyen-de/{slug}"})
+    public String redirectLegacyGuideTopics() {
+        return "redirect:/bai-viet";
+    }
+
+    @GetMapping({"/bai-viet/{slug}", "/tour/{slug}"})
     public String detail(@PathVariable("slug") String slug,
                          @RequestParam(name = "ngay", defaultValue = "") String date,
                          @RequestParam(name = "soNguoi", defaultValue = "") String group,
@@ -131,12 +147,10 @@ public class TourController {
         }
         var linkedSpecialties = specialtyMap.values().stream().limit(4).toList();
 
-        var articleMap = new LinkedHashMap<Long, EditorialEntry>();
-        for (var stopSlug : stopSlugs) {
-            editorial.articlesForDestination(stopSlug)
-                    .forEach(entry -> articleMap.putIfAbsent(entry.id(), entry));
-        }
-        var relatedArticles = articleMap.values().stream().limit(3).toList();
+        var otherTours = catalog.publishedTours().stream()
+                .filter(t -> !t.slug().equals(tour.slug()))
+                .limit(3)
+                .toList();
 
         var locksService = locksProvider == null ? null : locksProvider.getIfAvailable();
         var tourLockDecision = locksService != null
@@ -157,7 +171,7 @@ public class TourController {
         model.addAttribute("check", date.isEmpty() && group.isEmpty() ? null : check(tour, date, group));
         model.addAttribute("showSeason", tour.content().lycheeOnly() && content.findPublished("SEASON").isPresent());
         model.addAttribute("linkedSpecialties", linkedSpecialties);
-        model.addAttribute("relatedArticles", relatedArticles);
+        model.addAttribute("otherTours", otherTours);
 
         var routeStops = buildRouteStops(detail.stops());
         model.addAttribute("hasTourRouteMap", !routeStops.isEmpty());

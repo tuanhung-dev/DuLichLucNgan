@@ -1188,3 +1188,52 @@ html[data-theme="twilight"] .booking-lookup-card .account-status-cancelled {
     background: rgba(164, 43, 54, .24);
     color: #ffb8bf;
 }
+
+
+/* Kết nối thẻ chọn khóa tour trên /dat-tour với trang Cẩm nang */
+.booking-picker-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: .75rem;
+}
+.booking-picker-head .booking-section-eyebrow {
+    margin-bottom: 0;
+}
+.booking-guide-inline-link {
+    font-size: .88rem;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.booking-tour-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+.booking-tour-card-wrap .booking-tour-card {
+    flex-grow: 1;
+}
+.booking-tour-guide-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .38rem;
+    padding: .42rem .7rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--line-strong);
+    background: #f8fbf5;
+    color: var(--leaf);
+    text-decoration: none;
+    font-size: .8rem;
+    font-weight: 650;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.booking-tour-guide-link:hover {
+    background: #e6f0e1;
+    border-color: var(--leaf);
+    color: var(--red-deep);
+}

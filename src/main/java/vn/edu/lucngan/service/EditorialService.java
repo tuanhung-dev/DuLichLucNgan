@@ -44,9 +44,6 @@ public class EditorialService {
     public static synchronized void reset() {
         IN_MEMORY_ARTICLES.clear();
         IN_MEMORY_GALLERY.clear();
-        for (EditorialEntry entry : EditorialDemo.entries(Module.ARTICLE)) {
-            IN_MEMORY_ARTICLES.put(entry.id(), entry);
-        }
         for (EditorialEntry entry : EditorialDemo.entries(Module.GALLERY)) {
             IN_MEMORY_GALLERY.put(entry.id(), entry);
         }

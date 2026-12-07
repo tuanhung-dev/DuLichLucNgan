@@ -85,20 +85,6 @@
                 </button>
             </form>
 
-            <div class="auth-demo-shortcuts" style="margin-top: 1rem; padding: 0.85rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
-                <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: #475569;">
-                    <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Tài khoản dùng thử nhanh (Demo):
-                </p>
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <button type="button" class="site-button site-button-secondary" id="quick-login-customer-btn" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
-                        <i class="fa-regular fa-user"></i> Khách hàng demo
-                    </button>
-                    <button type="button" class="site-button site-button-secondary" id="quick-login-admin-btn" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
-                        <i class="fa-solid fa-shield-halved"></i> Quản trị viên demo
-                    </button>
-                </div>
-            </div>
-
             <div class="auth-switch-prompt">
                 <p>Chưa có tài khoản Du lịch Lục Ngạn?</p>
                 <a class="site-button site-button-secondary auth-switch-btn"
@@ -145,19 +131,6 @@
                 setError(emailEl, emailErr, '');
             });
             passEl?.addEventListener('input', function() {
-                setError(passEl, passErr, '');
-            });
-
-            document.getElementById('quick-login-customer-btn')?.addEventListener('click', function() {
-                if (emailEl) emailEl.value = 'khachhang@lucngan.vn';
-                if (passEl) passEl.value = 'KhachHang123';
-                setError(emailEl, emailErr, '');
-                setError(passEl, passErr, '');
-            });
-            document.getElementById('quick-login-admin-btn')?.addEventListener('click', function() {
-                if (emailEl) emailEl.value = 'admin@lucngan.vn';
-                if (passEl) passEl.value = 'Admin123';
-                setError(emailEl, emailErr, '');
                 setError(passEl, passErr, '');
             });
 

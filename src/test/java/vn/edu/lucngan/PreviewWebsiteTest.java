@@ -68,8 +68,7 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("Bức tranh toàn cảnh Lục Ngạn: Địa hình đồi – hồ – thung lũng và cập nhật địa giới")))
                 .andExpect(content().string(containsString("4 điều cần biết ngay trong lần đầu tìm hiểu Lục Ngạn")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/doc-lich-mua-vai-luc-ngan\"")));
+                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")));
 
         mvc.perform(get("/trang-chu/chuyen-de/hanh-trinh-bon-mua-luc-ngan"))
                 .andExpect(status().isOk())
@@ -96,8 +95,7 @@ class PreviewWebsiteTest {
 
         mvc.perform(get("/trang-chu/chuyen-de/len-ke-hoach-va-cung-duong-tu-di"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("5 bước hoàn thiện kế hoạch tự túc trước ngày lên đường")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-cho-chuyen-di-trong-ngay\"")));
+                .andExpect(content().string(containsString("5 bước hoàn thiện kế hoạch tự túc trước ngày lên đường")));
 
         mvc.perform(get("/trang-chu/chuyen-de/khong-ton-tai")).andExpect(status().isNotFound());
     }
@@ -106,18 +104,18 @@ class PreviewWebsiteTest {
     void editorialPagesCanBeFilteredAndLinkedFromHome() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-chuyen-tham-vuon-vai\"")))
+                .andExpect(content().string(containsString("href=\"/bai-viet/mot-buoi-ghe-vuon-vai\"")))
                 .andExpect(content().string(containsString("Tìm hiểu đặc sản")))
                 .andExpect(content().string(containsString("Xem lịch trình tham khảo")))
                 .andExpect(content().string(not(containsString("href=\"/tour/mot-buoi-ghe-vuon-vai\""))))
                 .andExpect(content().string(not(containsString("/dang-ky-tham-quan"))));
-        mvc.perform(get("/bai-viet").param("q", "dac san").param("chu-de", "cam-nang"))
+        mvc.perform(get("/bai-viet").param("q", "vuon vai").param("mua", "vai"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Chọn đặc sản mang về làm quà")))
-                .andExpect(content().string(not(containsString("Chuẩn bị cho chuyến thăm vườn vải"))));
-        mvc.perform(get("/bai-viet/chuan-bi-chuyen-tham-vuon-vai"))
+                .andExpect(content().string(containsString("Một buổi ghé vườn vải")))
+                .andExpect(content().string(not(containsString("Một ngày qua hồ và làng nghề"))));
+        mvc.perform(get("/bai-viet/mot-buoi-ghe-vuon-vai"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Trước khi đi, hỏi nhà vườn")));
+                .andExpect(content().string(containsString("Check-in &amp; hái vải tươi tại Vườn vải sinh thái Lục Ngạn")));
         mvc.perform(get("/bai-viet/khong-ton-tai")).andExpect(status().isNotFound());
 
         mvc.perform(get("/thu-vien").param("chu-de", "phong-canh"))
@@ -134,17 +132,16 @@ class PreviewWebsiteTest {
     void editorialOverviewGroupsPublishedArticlesAndPhotosAndFollowsCuratedLinks() throws Exception {
         mvc.perform(get("/bai-viet"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Cẩm nang Lục Ngạn")))
-                .andExpect(content().string(containsString("id=\"chu-de-mua-vai\"")))
-                .andExpect(content().string(containsString("id=\"chu-de-cam-nang\"")))
-                .andExpect(content().string(containsString("id=\"chu-de-tin-tuc\"")));
-        mvc.perform(get("/bai-viet/tu-vuon-vai-den-ho-khuon-than"))
+                .andExpect(content().string(containsString("Cẩm nang &amp; Lịch trình các khóa tour Lục Ngạn")))
+                .andExpect(content().string(containsString("id=\"khoa-tour-mot-buoi-ghe-vuon-vai\"")))
+                .andExpect(content().string(containsString("id=\"khoa-tour-mot-ngay-qua-ho-va-lang-nghe\"")))
+                .andExpect(content().string(containsString("id=\"khoa-tour-hanh-trinh-cam-buoi-va-chua-co\"")))
+                .andExpect(content().string(containsString("id=\"khoa-tour-kham-pha-bau-tien-ban-bac-hoa\"")));
+        mvc.perform(get("/bai-viet/mot-ngay-qua-ho-va-lang-nghe"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
-                .andExpect(content().string(containsString("href=\"/thu-vien?chu-de=phong-canh\"")));
-        mvc.perform(get("/bai-viet/ghe-lang-nghe-mi-chu-sau-buoi-tham-vuon"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("href=\"/dac-san/mi-chu\"")));
+                .andExpect(content().string(containsString("href=\"/dia-diem/lang-nghe-mi-chu\"")))
+                .andExpect(content().string(containsString("/dat-tour?tour=mot-ngay-qua-ho-va-lang-nghe")));
         mvc.perform(get("/thu-vien"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"chu-de-mua-vai\"")))
@@ -157,62 +154,23 @@ class PreviewWebsiteTest {
     void guideTopicInformationPagesRenderFullDetailsAndCrossLinks() throws Exception {
         mvc.perform(get("/bai-viet"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Các trang thông tin chuyên sâu về Cẩm nang Lục Ngạn")))
-                .andExpect(content().string(containsString("3 bước chuẩn bị nhanh trước giờ khởi hành")))
-                .andExpect(content().string(containsString("Hỏi đáp nhanh về Cẩm nang &amp; Kế hoạch chuyến đi")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuyen-de/lich-trinh-tu-di-mot-ngay\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuyen-de/hanh-trinh-cuoi-tuan-cam-son\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuyen-de/kinh-nghiem-di-cung-gia-dinh-tre-nho\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuyen-de/cam-nang-di-luc-ngan-bon-mua\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuyen-de/meo-chup-anh-va-mang-qua-ve\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuyen-de/cap-nhat-thong-tin-va-nguon-chinh-thuc\"")));
+                .andExpect(content().string(containsString("Cẩm nang lịch trình chi tiết từng khóa tour")))
+                .andExpect(content().string(containsString("Chọn &amp; Quay về Đăng ký khóa tour này")))
+                .andExpect(content().string(containsString("href=\"/dat-tour?tour=mot-buoi-ghe-vuon-vai\"")))
+                .andExpect(content().string(containsString("href=\"/dat-tour?tour=mot-ngay-qua-ho-va-lang-nghe\"")))
+                .andExpect(content().string(containsString("href=\"/dat-tour?tour=hanh-trinh-cam-buoi-va-chua-co\"")))
+                .andExpect(content().string(containsString("href=\"/dat-tour?tour=kham-pha-bau-tien-ban-bac-hoa\"")));
 
         mvc.perform(get("/bai-viet/chuyen-de"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(header().string("Location", endsWith("/bai-viet#chuyen-de-cam-nang")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/lich-trinh-tu-di-mot-ngay"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Thiết kế chuyến đi Lục Ngạn nửa ngày và 1 ngày trọn vẹn")))
-                .andExpect(content().string(containsString("5 bước lập lịch trình tự đi 1 ngày không bị cập rập")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-cho-chuyen-di-trong-ngay\"")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/hanh-trinh-cuoi-tuan-cam-son"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("5 việc cần chuẩn bị cho chuyến đi cuối tuần lên vùng cao")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/ho-cam-son\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/xoi-ngu-sac-banh-trung-kien\"")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/kinh-nghiem-di-cung-gia-dinh-tre-nho"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("5 nguyên tắc an toàn khi đưa gia đình và nhóm đông đi trải nghiệm")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/sinh-thai-bau-tien\"")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/cam-nang-di-luc-ngan-bon-mua"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("4 gợi ý chọn thời điểm đi Lục Ngạn đúng sở thích của bạn")))
-                .andExpect(content().string(containsString("href=\"/dac-san/mat-ong\"")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/meo-chup-anh-va-mang-qua-ve"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("5 quy tắc vàng khi chụp ảnh và đóng gói đặc sản mang về")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/bi-quyet-chon-va-bao-quan-vai-thieu-tuoi-di-xa\"")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/cap-nhat-thong-tin-va-nguon-chinh-thuc"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("4 bước kiểm chứng thông tin trước khi chốt kế hoạch khởi hành")))
-                .andExpect(content().string(containsString("Thông tin hành chính xã Lục Ngạn (tỉnh Bắc Ninh)")));
-
-        mvc.perform(get("/bai-viet/chuyen-de/khong-ton-tai")).andExpect(status().isNotFound());
+                .andExpect(header().string("Location", endsWith("/bai-viet")));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void editorialAdminShowsDatabaseSetupInPreview() throws Exception {
         mvc.perform(get("/admin/bai-viet")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("14_editorial_content.sql")));
+                .andExpect(content().string(containsString("Quản trị Cẩm nang &amp; Lịch trình các khóa tour")));
         mvc.perform(get("/admin/trang-chu")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Quản trị trang chủ")));
         mvc.perform(get("/admin/trang-chu/chuyen-de")).andExpect(status().isOk())
@@ -223,8 +181,7 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("24_specialty_info_pages.sql")));
         mvc.perform(get("/admin/dia-diem/chuyen-de")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("25_destination_info_pages.sql")));
-        mvc.perform(get("/admin/bai-viet/chuyen-de")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("26_article_info_pages.sql")));
+        mvc.perform(get("/admin/bai-viet/chuyen-de")).andExpect(status().is3xxRedirection());
         mvc.perform(get("/admin/thu-vien/chuyen-de")).andExpect(status().isNotFound());
     }
 
@@ -373,8 +330,7 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("id=\"ban-do-chuyen-de\"")))
                 .andExpect(content().string(containsString("5 lưu ý an toàn và giữ cảnh quan khi tham quan vùng hồ")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/tu-vuon-vai-den-ho-khuon-than\"")));
+                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")));
 
         mvc.perform(get("/dia-diem/chuyen-de/vuon-cay-an-qua-bon-mua"))
                 .andExpect(status().isOk())
@@ -438,7 +394,6 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
                 .andExpect(content().string(containsString("href=\"/dac-san/mat-ong\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/doc-lich-mua-vai-luc-ngan\"")))
                 .andExpect(content().string(containsString("Đặc sản mang về")))
                 .andExpect(content().string(containsString("Cẩm nang mùa vải Lục Ngạn")))
                 .andExpect(content().string(containsString("href=\"#mua-vai-2026\"")))
@@ -467,13 +422,11 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("Hiểu đúng nhịp chín của từng giống và từng triền đồi")))
                 .andExpect(content().string(containsString("5 bước chốt ngày đi vườn vải chuẩn xác")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/vai-chin-som\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/doc-lich-mua-vai-luc-ngan\"")));
+                .andExpect(content().string(containsString("href=\"/dac-san/vai-chin-som\"")));
 
         mvc.perform(get("/mua-vai-chin/cau-chuyen-vai-thieu"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Hồ sơ đăng ký số 107 tại Nhật Bản")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/hanh-trinh-chi-dan-dia-ly-vai-thieu-luc-ngan\"")));
+                .andExpect(content().string(containsString("Hồ sơ đăng ký số 107 tại Nhật Bản")));
 
         mvc.perform(get("/mua-vai-chin/chuan-bi-ghe-vuon"))
                 .andExpect(status().isOk())
@@ -482,14 +435,12 @@ class PreviewWebsiteTest {
         mvc.perform(get("/mua-vai-chin/diem-dung-mua-vai"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("4 gợi ý ghép tuyến tự túc quanh mùa vải")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/ket-hop-hai-vai-voi-ho-cam-son-va-den-ha\"")));
+                .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")));
 
         mvc.perform(get("/mua-vai-chin/mua-vai-mang-ve"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("5 bước chọn và bảo quản đặc sản mùa vải mang về")))
-                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu-say-kho\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/bi-quyet-chon-va-bao-quan-vai-thieu-tuoi-di-xa\"")));
+                .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu-say-kho\"")));
 
         mvc.perform(get("/mua-vai-chin/mua-vai-2026"))
                 .andExpect(status().isOk())
@@ -498,16 +449,6 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("143 vườn")));
 
         mvc.perform(get("/mua-vai-chin/khong-ton-tai")).andExpect(status().isNotFound());
-
-        mvc.perform(get("/bai-viet/hanh-trinh-chi-dan-dia-ly-vai-thieu-luc-ngan"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Chỉ dẫn địa lý")));
-        mvc.perform(get("/bai-viet/bi-quyet-chon-va-bao-quan-vai-thieu-tuoi-di-xa"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("4–8°C")));
-        mvc.perform(get("/bai-viet/ket-hop-hai-vai-voi-ho-cam-son-va-den-ha"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Đền Hả")));
     }
 
     @Test
@@ -539,9 +480,7 @@ class PreviewWebsiteTest {
         mvc.perform(get("/dac-san"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Mùa nào thức nấy trên vùng đất Lục Ngạn")))
-                .andExpect(content().string(containsString("Cẩm nang chọn đặc sản làm quà &amp; bảo quản")))
-                .andExpect(content().string(containsString("Hỏi đáp nhanh về Đặc sản Lục Ngạn")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chon-dac-san-lam-qua\"")));
+                .andExpect(content().string(containsString("Hỏi đáp nhanh về Đặc sản Lục Ngạn")));
         mvc.perform(get("/dac-san").param("nhom", "che-bien"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu-say-kho\"")))
@@ -593,8 +532,7 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("Theo lịch của cây, của người nuôi ong và người làm nghề")))
                 .andExpect(content().string(containsString("5 gợi ý lên lịch thưởng thức đặc sản đúng mùa")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chon-dac-san-lam-qua\"")));
+                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")));
 
         mvc.perform(get("/dac-san/chuyen-de/cam-buoi-va-trai-cay-co-mui"))
                 .andExpect(status().isOk())
@@ -632,15 +570,14 @@ class PreviewWebsiteTest {
 
     @Test
     void crossLinkingEcosystemConnectsSpecialtiesDestinationsAndArticles() throws Exception {
-        mvc.perform(get("/bai-viet/tu-vuon-vai-den-ho-khuon-than"))
+        mvc.perform(get("/bai-viet/mot-ngay-qua-ho-va-lang-nghe"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Địa điểm nhắc đến trong bài viết")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
-                .andExpect(content().string(containsString("Đặc sản gắn với câu chuyện này")))
+                .andExpect(content().string(containsString("href=\"/dia-diem/lang-nghe-mi-chu\"")))
+                .andExpect(content().string(containsString("Đặc sản dọc hành trình này")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/mat-ong\"")))
-                .andExpect(content().string(containsString("href=\"/thu-vien?chu-de=phong-canh\"")));
+                .andExpect(content().string(containsString("href=\"/dac-san/mi-chu\"")))
+                .andExpect(content().string(containsString("/dat-tour?tour=mot-ngay-qua-ho-va-lang-nghe")));
 
         mvc.perform(get("/dac-san/vai-thieu"))
                 .andExpect(status().isOk())
@@ -650,15 +587,12 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
                 .andExpect(content().string(containsString("Điểm đến khác gắn với đặc sản này")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
-                .andExpect(content().string(containsString("href=\"/tour?diem=vuon-vai-luc-ngan\"")))
-                .andExpect(content().string(containsString("Bài viết và cẩm nang liên quan")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-chuyen-tham-vuon-vai\"")));
+                .andExpect(content().string(containsString("href=\"/tour?diem=vuon-vai-luc-ngan\"")));
 
         mvc.perform(get("/dac-san/cam-luc-ngan"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/dia-diem/doi-cam-buoi-tan-moc\"")))
-                .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chon-dac-san-lam-qua\"")));
+                .andExpect(content().string(containsString("href=\"/dia-diem/ho-khuon-than\"")));
 
         mvc.perform(get("/dac-san/ruou-men-la-kien-thanh"))
                 .andExpect(status().isOk())
@@ -670,9 +604,7 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("id=\"destination-product-nav-title\"")))
                 .andExpect(content().string(containsString("Đặc sản gắn với vùng đất này")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("href=\"/dac-san/vai-chin-som\"")))
-                .andExpect(content().string(containsString("Bài viết và cẩm nang liên quan")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-chuyen-tham-vuon-vai\"")));
+                .andExpect(content().string(containsString("href=\"/dac-san/vai-chin-som\"")));
 
         mvc.perform(get("/dac-san/mi-chu"))
                 .andExpect(status().isOk())
@@ -684,21 +616,20 @@ class PreviewWebsiteTest {
 
         mvc.perform(get("/dia-diem/chua-am-vai"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Bài viết và cẩm nang liên quan")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/ghe-lang-nghe-mi-chu-sau-buoi-tham-vuon\"")));
+                .andExpect(content().string(containsString("href=\"/tour?diem=chua-am-vai\"")));
 
         mvc.perform(get("/tour/mot-buoi-ghe-vuon-vai"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Đặc sản dọc hành trình này")))
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
-                .andExpect(content().string(containsString("Bài viết và cẩm nang liên quan")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/chuan-bi-chuyen-tham-vuon-vai\"")));
+                .andExpect(content().string(containsString("Các khóa tour khác trong Cẩm nang")))
+                .andExpect(content().string(containsString("href=\"/bai-viet/mot-ngay-qua-ho-va-lang-nghe\"")));
 
         mvc.perform(get("/tour/mot-ngay-qua-ho-va-lang-nghe"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/dac-san/vai-thieu\"")))
                 .andExpect(content().string(containsString("href=\"/dac-san/mi-chu\"")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/tu-vuon-vai-den-ho-khuon-than\"")));
+                .andExpect(content().string(containsString("href=\"/bai-viet/mot-buoi-ghe-vuon-vai\"")));
 
         mvc.perform(get("/thu-vien"))
                 .andExpect(status().isOk())
@@ -813,11 +744,8 @@ class PreviewWebsiteTest {
 
         mvc.perform(get("/bai-viet"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Lục Ngạn 4 Mùa Hương Sắc")))
-                .andExpect(content().string(containsString("href=\"#panel-ha\"")))
-                .andExpect(content().string(containsString("href=\"/mua-vai-chin#lich-mua-vai\"")))
-                .andExpect(content().string(containsString("href=\"/mua-vai-chin#ghe-vuon-vai\"")))
-                .andExpect(content().string(containsString("/js/four-seasons.js")));
+                .andExpect(content().string(containsString("Cẩm nang &amp; Lịch trình các khóa tour Lục Ngạn")))
+                .andExpect(content().string(containsString("href=\"/dat-tour\"")));
     }
 
     @Test
@@ -949,14 +877,11 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(containsString("data-gallery-dialog")))
                 .andExpect(content().string(containsString("src=\"/js/gallery.js\"")));
 
-        mvc.perform(get("/bai-viet/mot-buoi-theo-nhip-thu-hoach-vai"))
+        mvc.perform(get("/bai-viet/mot-buoi-ghe-vuon-vai"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("id=\"bo-anh-cung-chu-de\"")))
-                .andExpect(content().string(containsString("href=\"/thu-vien?chu-de=mua-vai\"")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
-                .andExpect(content().string(containsString("data-gallery-group=\"mua-vai\"")))
+                .andExpect(content().string(containsString("data-gallery-group=\"tour-mot-buoi-ghe-vuon-vai\"")))
                 .andExpect(content().string(containsString("data-gallery-full-src=\"/images/")))
-                .andExpect(content().string(containsString("data-gallery-credit=\"Nguyễn Hữu Thông · Cổng Thông tin Du lịch Bắc Ninh\"")))
                 .andExpect(content().string(containsString("data-gallery-dialog")))
                 .andExpect(content().string(containsString("src=\"/js/gallery.js\"")));
 
@@ -967,8 +892,6 @@ class PreviewWebsiteTest {
                 .andExpect(content().string(not(containsString("data-gallery-group=\"phong-canh\""))))
                 .andExpect(content().string(containsString("data-gallery-title=\"Vườn vải vào mùa\"")))
                 .andExpect(content().string(containsString("data-gallery-credit=\"Nguyễn Hữu Thông · Cổng Thông tin Du lịch Bắc Ninh\"")))
-                .andExpect(content().string(containsString("Bài viết cùng chủ đề")))
-                .andExpect(content().string(containsString("href=\"/bai-viet/mot-buoi-theo-nhip-thu-hoach-vai\"")))
                 .andExpect(content().string(containsString("Địa điểm gắn với bộ ảnh này")))
                 .andExpect(content().string(containsString("href=\"/dia-diem/vuon-vai-luc-ngan\"")))
                 .andExpect(content().string(containsString("href=\"/css/destinations.css\"")));

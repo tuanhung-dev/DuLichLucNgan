@@ -690,3 +690,881 @@
 .tour-excluded-box li + li {
     margin-top: .4rem;
 }
+
+
+/* ==========================================================================
+   Cẩm nang & Lịch trình chi tiết từng khóa tour (/bai-viet & /tour)
+   ========================================================================== */
+.tour-guide-jumpbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem 1rem;
+    margin: 1.5rem 0 0;
+    padding: .95rem 1.25rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--leaf);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+}
+.tour-guide-jump-label {
+    font-weight: 700;
+    color: var(--leaf);
+    font-size: .92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+.tour-guide-jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.tour-guide-jump-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .38rem .85rem;
+    border-radius: 100vmax;
+    border: 1px solid var(--line-strong);
+    background: #fffefb;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: .86rem;
+    font-weight: 600;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+.tour-guide-jump-links a:hover,
+.tour-guide-jump-links a.is-highlighted {
+    border-color: var(--leaf);
+    background: #e6f0e1;
+    color: var(--leaf);
+}
+.tour-guide-jump-num {
+    display: inline-block;
+    padding: .1rem .45rem;
+    border-radius: 100vmax;
+    background: var(--leaf);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.tour-guide-courses-section {
+    margin-top: clamp(2.25rem, 5vw, 4rem);
+    scroll-margin-top: 5.5rem;
+}
+.tour-guide-course-list {
+    display: grid;
+    gap: 1.85rem;
+    margin-top: 1.35rem;
+}
+.tour-guide-course-card {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    scroll-margin-top: 5.5rem;
+}
+.tour-guide-course-card.is-selected-course {
+    border: 2px solid var(--leaf);
+    box-shadow: 0 6px 24px rgba(33, 64, 48, .14);
+}
+.tour-guide-course-header {
+    display: grid;
+    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: #fbfdf9;
+}
+.tour-guide-course-media {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    min-height: 15rem;
+    background: #e9ede0;
+}
+.tour-guide-course-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.tour-guide-course-badge {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    padding: .28rem .75rem;
+    border-radius: 100vmax;
+    background: rgba(24, 52, 36, .88);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+}
+.tour-guide-course-intro {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}
+.tour-guide-course-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.tour-guide-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .24rem .7rem;
+    border-radius: 100vmax;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: .83rem;
+    color: var(--ink);
+}
+.tour-guide-pill strong {
+    color: var(--red-deep);
+}
+.tour-guide-course-title {
+    margin: .1rem 0 0;
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    color: var(--leaf);
+}
+.tour-guide-course-title a {
+    color: inherit;
+    text-decoration: none;
+}
+.tour-guide-course-title a:hover {
+    color: var(--red-deep);
+    text-decoration: underline;
+}
+.tour-guide-course-summary {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: .98rem;
+}
+.tour-guide-course-desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.58;
+}
+.tour-guide-course-pricing-mini {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: .6rem;
+    margin-top: .4rem;
+    padding: .85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    border: 1px solid var(--line);
+}
+.tour-guide-course-pricing-mini small {
+    display: block;
+    color: var(--muted);
+    font-size: .76rem;
+    margin-bottom: .15rem;
+}
+.tour-guide-course-pricing-mini strong {
+    color: var(--leaf);
+    font-size: .95rem;
+}
+
+.tour-guide-course-itinerary {
+    padding: 1.35rem 1.5rem;
+}
+.tour-guide-stops-heading {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    color: var(--leaf);
+}
+.tour-guide-stops-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: .9rem;
+}
+.tour-guide-stop-item {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: .75rem 1.25rem;
+    padding: .95rem 1.15rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--leaf);
+    border-radius: var(--radius-sm);
+    background: #fffefb;
+}
+.tour-guide-stop-badge {
+    display: inline-block;
+    padding: .22rem .65rem;
+    border-radius: 100vmax;
+    background: #e2eedc;
+    color: #214030;
+    font-size: .78rem;
+    font-weight: 750;
+}
+.tour-guide-stop-body strong {
+    display: block;
+    color: var(--leaf);
+    font-size: 1rem;
+    margin-bottom: .25rem;
+}
+.tour-guide-stop-body p {
+    margin: 0 0 .4rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.52;
+}
+.tour-guide-stop-place {
+    font-size: .85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.tour-guide-course-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .85rem 1.25rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--line);
+    background: #f4f7f1;
+}
+.tour-guide-course-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .88rem;
+    color: var(--muted);
+}
+.tour-guide-course-note i {
+    color: var(--leaf);
+}
+.tour-guide-course-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+}
+
+.tour-guide-return-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-top: clamp(2rem, 4.5vw, 3.5rem);
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    border: 2px solid var(--leaf);
+    border-radius: var(--radius-md);
+    background: #eff5ec;
+}
+.tour-guide-return-cta h2 {
+    margin: .2rem 0 .4rem;
+    color: var(--leaf);
+}
+.tour-guide-return-cta p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 60ch;
+}
+
+@media (max-width: 780px) {
+    .tour-guide-course-header {
+        grid-template-columns: 1fr;
+    }
+    .tour-guide-stop-item {
+        grid-template-columns: 1fr;
+        gap: .4rem;
+    }
+    .tour-guide-course-actions,
+    .tour-guide-course-actions .site-button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ==========================================================================
+   Nâng cấp Giao diện Cẩm nang & Hồ sơ Lịch trình các khóa tour (Editorial UI)
+   ========================================================================== */
+.guide-context-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin: .75rem 0 1.35rem;
+    padding: 1.15rem 1.4rem;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--leaf);
+    background: linear-gradient(135deg, #eef6ea 0%, #f8fbf5 100%);
+    box-shadow: 0 8px 24px rgba(33, 64, 48, .1);
+}
+.guide-context-copy {
+    display: grid;
+    gap: .25rem;
+    max-width: 56ch;
+}
+.guide-context-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    width: fit-content;
+    padding: .2rem .68rem;
+    border-radius: 100vmax;
+    background: var(--leaf);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+.guide-context-copy strong {
+    font-family: var(--title-font);
+    font-size: 1.15rem;
+    color: var(--leaf);
+}
+.guide-context-copy p {
+    margin: 0;
+    font-size: .9rem;
+    color: var(--muted);
+}
+.guide-context-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.guide-hero-upgraded {
+    border: 1px solid #d4dfcd;
+    border-radius: var(--radius-lg, 1.15rem);
+    overflow: hidden;
+    background: linear-gradient(145deg, #ecf2e6 0%, #e1ebd8 100%) !important;
+    box-shadow: var(--shadow-sm);
+}
+.guide-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .35rem;
+}
+.guide-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .22rem .68rem;
+    border-radius: 100vmax;
+    background: rgba(140, 36, 47, .11);
+    color: var(--red-deep);
+    border: 1px solid rgba(140, 36, 47, .26);
+    font-size: .78rem;
+    font-weight: 700;
+}
+.guide-hero-highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: .65rem;
+    margin: 1.1rem 0 1.25rem;
+}
+.guide-hero-stat {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .72rem .85rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .74);
+    border: 1px solid rgba(33, 64, 48, .14);
+}
+.guide-hero-stat i {
+    color: var(--leaf);
+    font-size: 1.05rem;
+    margin-top: .18rem;
+}
+.guide-hero-stat strong {
+    display: block;
+    font-size: .88rem;
+    color: var(--leaf);
+    line-height: 1.25;
+}
+.guide-hero-stat span {
+    display: block;
+    font-size: .77rem;
+    color: var(--muted);
+    margin-top: .1rem;
+}
+
+.guide-how-it-works {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.35rem;
+}
+.guide-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    padding: 1.05rem 1.2rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+}
+.guide-step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--leaf);
+    color: #fff;
+    font-weight: 800;
+    font-size: .85rem;
+    flex-shrink: 0;
+}
+.guide-step-card strong {
+    display: block;
+    color: var(--leaf);
+    font-size: .98rem;
+    margin-bottom: .2rem;
+}
+.guide-step-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .87rem;
+    line-height: 1.48;
+}
+
+.guide-jumpbar-upgraded {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .75rem;
+    padding: 1.1rem 1.35rem;
+    background: linear-gradient(180deg, #fffefb 0%, #f6faf3 100%);
+}
+.guide-jumpbar-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .4rem 1rem;
+}
+.guide-jumpbar-head small {
+    color: var(--muted);
+    font-size: .82rem;
+}
+.tour-guide-jump-meta {
+    padding: .1rem .48rem;
+    border-radius: 100vmax;
+    background: rgba(33, 64, 48, .08);
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 600;
+}
+
+.guide-overview-stop-count {
+    position: absolute;
+    bottom: .65rem;
+    right: .65rem;
+    padding: .22rem .65rem;
+    border-radius: 100vmax;
+    background: rgba(20, 44, 30, .86);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+}
+.guide-overview-price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .45rem;
+    margin-block: .25rem .45rem;
+}
+.guide-overview-price-row .tour-card-price {
+    margin-bottom: 0 !important;
+}
+
+.guide-selected-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .6rem 1.35rem;
+    background: var(--leaf);
+    color: #fff;
+    font-size: .86rem;
+    font-weight: 650;
+}
+.guide-selected-ribbon a {
+    color: #ffe3a8;
+    text-decoration: none;
+    font-weight: 700;
+}
+.guide-selected-ribbon a:hover {
+    text-decoration: underline;
+}
+
+.guide-media-overlay-chips {
+    position: absolute;
+    bottom: .75rem;
+    left: .75rem;
+    right: .75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+.guide-media-overlay-chips span {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .68rem;
+    border-radius: 100vmax;
+    background: rgba(255, 253, 248, .92);
+    color: var(--leaf);
+    font-size: .77rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.guide-suitability-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: .55rem;
+    margin-top: .25rem;
+}
+.guide-suitability-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    padding: .58rem .75rem;
+    border-radius: var(--radius-sm);
+    background: #f3f7ef;
+    border: 1px solid #d9e5d2;
+}
+.guide-suitability-item i {
+    color: var(--leaf);
+    margin-top: .2rem;
+    font-size: .92rem;
+}
+.guide-suitability-item small {
+    display: block;
+    font-size: .73rem;
+    color: var(--muted);
+}
+.guide-suitability-item strong {
+    display: block;
+    font-size: .84rem;
+    color: var(--ink);
+    line-height: 1.3;
+}
+
+.tour-guide-course-pricing-mini > div.is-primary-tier {
+    padding: .45rem .65rem;
+    border-radius: var(--radius-sm);
+    background: #eef5ea;
+    border: 1px solid #c5d9be;
+}
+.tour-guide-course-pricing-mini > div.is-primary-tier strong {
+    color: var(--red-deep);
+    font-size: 1.02rem;
+}
+
+/* Thanh Tab trong từng Hồ sơ Khóa tour */
+.guide-dossier-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    padding: .75rem 1.5rem;
+    background: #f3f7ef;
+    border-bottom: 1px solid var(--line);
+}
+.guide-dossier-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .46rem .95rem;
+    border-radius: 100vmax;
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    color: var(--muted);
+    font: 650 .85rem/1.2 var(--body-font);
+    cursor: pointer;
+    transition: all 160ms ease;
+}
+.guide-dossier-tab:hover {
+    border-color: var(--leaf);
+    color: var(--leaf);
+}
+.guide-dossier-tab.is-active {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(33, 64, 48, .18);
+}
+
+.guide-stops-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .4rem 1rem;
+    margin-bottom: 1rem;
+}
+.guide-stops-header-row .tour-guide-stops-heading {
+    margin-bottom: 0;
+}
+.guide-stops-subhint {
+    font-size: .82rem;
+    color: var(--muted);
+}
+
+.guide-timeline-connected .tour-guide-stop-step {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.guide-stop-pin {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    background: var(--leaf);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+.guide-timeline-connected .tour-guide-stop-item {
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.guide-timeline-connected .tour-guide-stop-item:hover {
+    border-color: var(--leaf);
+    box-shadow: var(--shadow-xs);
+}
+
+.guide-dossier-extra-panel {
+    padding: 1.35rem 1.5rem;
+}
+.guide-services-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.15rem;
+}
+.guide-service-card {
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: #fffefb;
+}
+.guide-service-card.is-included {
+    border-left: 4px solid var(--leaf);
+}
+.guide-service-card.is-policy {
+    border-left: 4px solid var(--gold, #b88732);
+}
+.guide-service-card h4 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .75rem;
+    font-size: 1rem;
+    color: var(--leaf);
+}
+.guide-service-card ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: .89rem;
+    color: var(--muted);
+    line-height: 1.55;
+}
+.guide-service-card li + li {
+    margin-top: .38rem;
+}
+
+.guide-prep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+}
+.guide-prep-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .8rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: #fbfdf9;
+}
+.guide-prep-item i {
+    display: inline-grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: #e6f0e1;
+    color: var(--leaf);
+    font-size: .95rem;
+    flex-shrink: 0;
+}
+.guide-prep-item strong {
+    display: block;
+    color: var(--leaf);
+    font-size: .95rem;
+    margin-bottom: .25rem;
+}
+.guide-prep-item p {
+    margin: 0;
+    font-size: .86rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* Chuyên mục Hỏi - Đáp Cẩm nang */
+.guide-faq-section,
+.guide-detail-prep-section {
+    margin-top: clamp(2rem, 4.5vw, 3.5rem);
+    scroll-margin-top: 5.5rem;
+}
+.guide-faq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.1rem;
+}
+.guide-faq-card {
+    padding: 1.2rem 1.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--leaf);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+}
+.guide-faq-card h3 {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    margin: 0 0 .5rem;
+    font-size: 1.03rem;
+    color: var(--leaf);
+    line-height: 1.35;
+}
+.guide-faq-card h3 i {
+    color: var(--red-deep);
+    margin-top: .18rem;
+    flex-shrink: 0;
+}
+.guide-faq-card p {
+    margin: 0;
+    font-size: .9rem;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+/* Trang Chi tiết Cẩm nang Khóa tour (/bai-viet/{slug} & /tour/{slug}) */
+.guide-detail-overview-bar {
+    margin-top: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+}
+.guide-detail-facts {
+    margin: 0;
+    border-block: 0;
+    border-bottom: 1px solid var(--line);
+    padding: .9rem 1.15rem;
+}
+.guide-detail-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .85rem;
+    padding: .72rem 1.15rem;
+    background: #f5f9f2;
+}
+.guide-detail-section-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .72rem;
+    border-radius: 100vmax;
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--leaf);
+    text-decoration: none;
+    font-size: .83rem;
+    font-weight: 650;
+    transition: all 150ms ease;
+}
+.guide-detail-section-nav a:hover {
+    border-color: var(--leaf);
+    background: #e6f0e1;
+}
+
+.guide-day-card {
+    align-items: start;
+}
+.guide-day-sidebar {
+    display: grid;
+    gap: .25rem;
+}
+.guide-day-badge {
+    display: inline-block;
+    width: fit-content;
+    padding: .28rem .78rem;
+    border-radius: 100vmax;
+    background: var(--leaf);
+    color: #fff;
+    font-weight: 750;
+    font-size: .86rem;
+}
+.guide-day-sidebar small {
+    color: var(--muted);
+    font-size: .8rem;
+}
+.guide-day-stops {
+    list-style: none;
+    padding-left: 1.25rem !important;
+}
+.guide-day-stop-card {
+    padding: .9rem 1.1rem !important;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+}
+.guide-day-stop-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .3rem;
+}
+.guide-day-stop-index {
+    padding: .15rem .55rem;
+    border-radius: 100vmax;
+    background: #e2eedc;
+    color: #214030;
+    font-size: .75rem;
+    font-weight: 750;
+}
+.guide-day-stop-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .86rem;
+    margin-top: .25rem;
+}

@@ -204,7 +204,7 @@ public class TourBookingController {
         model.addAttribute("autoApproveMinGroup", Tour.Content.AUTO_APPROVE_MIN_GROUP);
         model.addAttribute("globalLock", globalLock);
         model.addAttribute("selectedLock", selectedLock);
-        model.addAttribute("unavailableTarget", !form.target().isEmpty() && !choices.contains(form.target()));
+        model.addAttribute("unavailableTarget", form.target() != null && !form.target().isEmpty() && !choices.contains(form.target()));
         model.addAttribute("selectedSummary", selected == null ? null : selected.orElse(null));
         return "tours/book";
     }

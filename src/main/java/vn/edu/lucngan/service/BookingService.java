@@ -120,24 +120,50 @@ public class BookingService {
                 BigDecimal.valueOf(560_000)
         );
 
-        DEMO_BOOKINGS.put(1L, new DemoBookingRecord(booking1, 1L, new CopyOnWriteArrayList<>(List.of(
+        DEMO_BOOKINGS.put(1L, new DemoBookingRecord(booking1, null, new CopyOnWriteArrayList<>(List.of(
                 new Booking.Event(Booking.EventType.RECEIVED, null, BookingStatus.PENDING, "khachhang@lucngan.vn", "Đặt tour qua website", now.minusDays(2)),
                 new Booking.Event(Booking.EventType.STATUS_CHANGED, BookingStatus.PENDING, BookingStatus.CONFIRMED, "admin@lucngan.vn", "Đã duyệt và xác nhận chỗ cho đoàn.", now.minusDays(1))
         ))));
         DEMO_BY_REF.put("LN-B92F4A70E31C8D2140A1", 1L);
 
-        DEMO_BOOKINGS.put(2L, new DemoBookingRecord(booking2, 1L, new CopyOnWriteArrayList<>(List.of(
+        DEMO_BOOKINGS.put(2L, new DemoBookingRecord(booking2, null, new CopyOnWriteArrayList<>(List.of(
                 new Booking.Event(Booking.EventType.RECEIVED, null, BookingStatus.PENDING, "khachhang@lucngan.vn", "Đặt tour qua website", now.minusDays(20)),
                 new Booking.Event(Booking.EventType.STATUS_CHANGED, BookingStatus.PENDING, BookingStatus.CONFIRMED, "admin@lucngan.vn", "Đã xác nhận đoàn", now.minusDays(19)),
-                new Booking.Event(Booking.EventType.STATUS_CHANGED, BookingStatus.CONFIRMED, BookingStatus.COMPLETED, "operator@lucngan.vn", "Chuyến đi hoàn thành tốt đẹp", now.minusDays(13))
+                new Booking.Event(Booking.EventType.STATUS_CHANGED, BookingStatus.CONFIRMED, BookingStatus.COMPLETED, "admin@lucngan.vn", "Chuyến đi hoàn thành tốt đẹp", now.minusDays(13))
         ))));
         DEMO_BY_REF.put("LN-71C0A5F92D8B3410E592", 2L);
     }
 
-    static List<Booking> allDemoBookings() {
+    public static void linkDemoBookingsToCustomer(String email, long customerUserId) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String clean = email.strip().toLowerCase(Locale.ROOT);
+        for (var entry : DEMO_BOOKINGS.entrySet()) {
+            var record = entry.getValue();
+            if (record != null && record.booking().email() != null
+                    && record.booking().email().strip().equalsIgnoreCase(clean)) {
+                DEMO_BOOKINGS.put(entry.getKey(), new DemoBookingRecord(record.booking(), customerUserId, record.history()));
+            }
+        }
+    }
+
+    public static List<Booking> allDemoBookings() {
         return DEMO_BOOKINGS.values().stream()
                 .map(DemoBookingRecord::booking)
                 .sorted((a, b) -> Long.compare(b.id(), a.id()))
+                .toList();
+    }
+
+    public List<Booking> bookingsForTour(int tourId) {
+        if (!available()) {
+            return allDemoBookings().stream()
+                    .filter(b -> !b.archived() && Objects.equals(b.tourId(), tourId))
+                    .toList();
+        }
+        return bookings.search(new vn.edu.lucngan.dto.BookingFilter("", "", null, null, null, false), 1, 200)
+                .items().stream()
+                .filter(b -> Objects.equals(b.tourId(), tourId))
                 .toList();
     }
 

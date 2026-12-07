@@ -6,50 +6,150 @@
     <header class="workspace-heading">
         <div>
             <h1>Tổng quan quản trị</h1>
-            <p class="admin-hint">Quản lý đơn đặt tour, danh sách tour, khóa tour và nội dung website Du lịch Lục Ngạn.</p>
+            <p class="admin-hint">Điều hành tập trung Cẩm nang &amp; Lịch trình các khóa tour, đơn đặt tour, khóa nhận khách và danh mục dữ liệu Du lịch Lục Ngạn.</p>
         </div>
         <div class="admin-actions">
-            <a class="site-button site-button-primary" th:if="${isAdmin}" th:href="@{/admin/khoa-tour}">
-                <i class="fa-solid fa-lock" aria-hidden="true"></i> Quản lý Khóa tour
+            <a class="site-button site-button-primary" th:href="@{/admin/tour/moi}">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm khóa tour mới
+            </a>
+            <a class="site-button admin-secondary" th:href="@{/admin/tour}">
+                <i class="fa-solid fa-route" aria-hidden="true"></i> Quản lý Khóa tour &amp; Cẩm nang
+            </a>
+            <a class="site-button admin-secondary" th:if="${isAdmin}" th:href="@{/admin/khoa-tour}">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i> Khóa tour
             </a>
             <a class="site-button admin-secondary" th:href="@{/admin/dang-ky-tham-quan}">
-                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Xem đơn đặt tour
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Đơn đặt tour
             </a>
         </div>
     </header>
 
     <div class="admin-card" style="margin-bottom:1.15rem;" th:if="${isAdmin}">
-        <strong>Trạng thái đặt tour:</strong>
+        <strong>Trạng thái đặt tour toàn hệ thống:</strong>
         <span class="workspace-badge" th:attr="data-status=${navGlobalBookingLocked == true ? 'CANCELLED' : 'COMPLETED'}"
               th:text="${navGlobalBookingLocked == true ? 'Đang khóa toàn hệ thống' : 'Đang mở bình thường'}">Đang mở</span>
         <span class="admin-hint" th:if="${navGlobalBookingLocked == true}" th:text="${' · Lý do: ' + navGlobalLockReason}"></span>
+        <span class="admin-hint" th:unless="${navGlobalBookingLocked == true}">
+            · Dữ liệu khóa tour đang đồng bộ trực tiếp với <a class="text-link" th:href="@{/bai-viet}" target="_blank">Trang Cẩm nang</a> và <a class="text-link" th:href="@{/dat-tour}" target="_blank">Trang Đặt tour</a>.
+        </span>
     </div>
 
-    <p class="admin-card" th:unless="${databaseReady}">Đang chạy chế độ Demo. Bạn có thể quản lý Khóa tour, Đơn đặt tour và kiểm tra giao diện trực tiếp.</p>
-
     <th:block th:if="${ready}">
+        <!-- Các thẻ KPI trọng tâm -->
         <div class="workspace-dashboard-metrics" aria-label="Các mục cần xử lý">
             <a class="workspace-metric workspace-metric-focus" th:if="${dashboard.bookingsAvailable}"
                th:href="@{/admin/dang-ky-tham-quan(status='PENDING')}">
-                <span class="workspace-metric-head"><span>Chờ xác nhận</span><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
+                <span class="workspace-metric-head"><span>Đơn chờ xác nhận</span><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
                 <strong th:text="${dashboard.pendingBookings}">0</strong>
-                <small>Mở đơn đang chờ <span aria-hidden="true">→</span></small>
+                <small>Duyệt đơn đặt tour đang chờ <span aria-hidden="true">→</span></small>
             </a>
             <a class="workspace-metric" th:if="${dashboard.bookingsAvailable}"
                th:href="@{/admin/dang-ky-tham-quan(status='CONFIRMED',tuNgay=${dashboard.today},denNgay=${dashboard.today})}">
                 <span class="workspace-metric-head"><span>Đón khách hôm nay</span><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
                 <strong th:text="${dashboard.confirmedToday}">0</strong>
-                <small>Mở đơn hôm nay <span aria-hidden="true">→</span></small>
+                <small>Xem lịch khởi hành hôm nay <span aria-hidden="true">→</span></small>
+            </a>
+            <a class="workspace-metric" th:href="@{/admin/tour}">
+                <span class="workspace-metric-head"><span>Khóa tour &amp; Cẩm nang</span><i class="fa-solid fa-route" aria-hidden="true"></i></span>
+                <strong th:text="${publishedToursCount != null ? publishedToursCount : 4}">4</strong>
+                <small th:text="${(totalStopsCount != null ? totalStopsCount : 14) + ' chặng lịch trình đang đồng bộ →'}">14 chặng lịch trình →</small>
             </a>
             <a class="workspace-metric" th:if="${dashboard.contactsAvailable}"
                th:href="@{/admin/lien-he(loc='new')}">
                 <span class="workspace-metric-head"><span>Tin nhắn mới</span><i class="fa-regular fa-envelope" aria-hidden="true"></i></span>
                 <strong th:text="${dashboard.newMessages}">0</strong>
-                <small>Mở hộp thư <span aria-hidden="true">→</span></small>
+                <small>Mở hộp thư liên hệ <span aria-hidden="true">→</span></small>
             </a>
         </div>
 
-        <div class="workspace-dashboard-grid" th:if="${dashboard.bookingsAvailable || !dashboard.catalog.isEmpty()}">
+        <!-- Bảng điều hành nhanh các Khóa tour & Lịch trình Cẩm nang -->
+        <div class="admin-card" style="margin-top:1.15rem;" th:if="${tourRows != null && !tourRows.isEmpty()}">
+            <div class="destination-admin-heading" style="margin-bottom:.75rem;">
+                <div>
+                    <h2 style="margin:0;">Điều hành nhanh các Khóa tour &amp; Lịch trình Cẩm nang</h2>
+                    <p class="admin-hint" style="margin:.15rem 0 0;">Kiểm tra số chặng lịch trình, đơn giá, trạng thái khóa và số đơn đặt của từng khóa tour.</p>
+                </div>
+                <div class="admin-actions">
+                    <a class="text-link" th:href="@{/bai-viet}" target="_blank" rel="noopener">Mở trang Cẩm nang ↗</a>
+                    <a class="site-button admin-secondary" th:href="@{/admin/tour}">Quản lý toàn bộ khóa tour →</a>
+                </div>
+            </div>
+            <div class="workspace-table-wrap" tabindex="0" role="region" aria-label="Danh sách khóa tour">
+                <table class="workspace-table" aria-label="Danh sách khóa tour">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tên khóa tour</th>
+                            <th scope="col">Thời lượng &amp; Quy mô</th>
+                            <th scope="col">Đơn giá chuẩn</th>
+                            <th scope="col">Số chặng Cẩm nang</th>
+                            <th scope="col">Đơn đã đặt</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="tr : ${tourRows}">
+                            <td>
+                                <strong><a class="text-link" th:href="@{/admin/tour/{id}(id=${tr.id})}" th:text="${tr.title}">Tên khóa tour</a></strong>
+                                <br><small th:text="${tr.lycheeOnly ? 'Theo mùa vải chín' : 'Mở quanh năm'}"></small>
+                            </td>
+                            <td th:text="${tr.durationLabel + ' · ' + tr.groupLabel}">4 giờ · 1–10 khách</td>
+                            <td><strong th:text="${tr.priceLabel}">180.000 ₫ / người</strong></td>
+                            <td><strong th:text="${tr.stopCount + ' chặng'}">3 chặng</strong></td>
+                            <td>
+                                <a class="text-link" th:href="@{/admin/dang-ky-tham-quan(q=${tr.title})}"
+                                   th:text="${tr.bookingCount + ' đơn'}">1 đơn</a>
+                            </td>
+                            <td>
+                                <span class="workspace-badge" th:attr="data-status=${tr.statusName}" th:text="${tr.statusLabel}">Đang công bố</span>
+                                <span class="workspace-badge" th:if="${tr.locked}" data-status="CANCELLED">Tạm khóa đặt</span>
+                            </td>
+                            <td>
+                                <div class="admin-table-actions">
+                                    <a class="admin-inline-btn" th:href="@{/admin/tour/{id}(id=${tr.id})}">Sửa lịch trình</a>
+                                    <a class="text-link" th:href="@{/bai-viet/{slug}(slug=${tr.slug})}" target="_blank" rel="noopener">Cẩm nang ↗</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bảng Đơn đặt tour gần đây -->
+        <div class="admin-card" style="margin-top:1.15rem;" th:if="${dashboard.bookingsAvailable && !dashboard.recent.isEmpty()}">
+            <div class="destination-admin-heading" style="margin-bottom:.75rem;">
+                <div>
+                    <h2 style="margin:0;">Đơn đặt tour mới nhất</h2>
+                    <p class="admin-hint" style="margin:.15rem 0 0;">Các yêu cầu đặt tour vừa gửi từ khách hàng.</p>
+                </div>
+                <a class="site-button admin-secondary" th:href="@{/admin/dang-ky-tham-quan}">Xem tất cả đơn đặt tour →</a>
+            </div>
+            <div class="workspace-table-wrap" tabindex="0" role="region" aria-label="Đơn đặt tour gần đây">
+                <table class="workspace-table" aria-label="Đơn đặt tour gần đây">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã đơn</th>
+                            <th scope="col">Khóa tour / Hành trình</th>
+                            <th scope="col">Ngày khởi hành</th>
+                            <th scope="col">Số khách</th>
+                            <th scope="col">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${dashboard.recent}">
+                            <td><a class="text-link booking-reference" th:href="@{/admin/dang-ky-tham-quan/{id}(id=${r.id})}" th:text="${r.reference}">LN-...</a></td>
+                            <td th:text="${r.target}">Tên tour</td>
+                            <td th:text="${r.visitDate}">12/06/2026</td>
+                            <td th:text="${r.group + ' khách'}">4 khách</td>
+                            <td><span class="booking-admin-status" th:attr="data-state=${r.status.name()}" th:text="${r.status.label()}">Chờ xác nhận</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="workspace-dashboard-grid" style="margin-top:1.15rem;" th:if="${dashboard.bookingsAvailable || !dashboard.catalog.isEmpty()}">
             <div class="admin-card" th:if="${dashboard.bookingsAvailable}">
                 <h2>Đơn đặt tour theo trạng thái</h2>
                 <ul class="workspace-status-chart">

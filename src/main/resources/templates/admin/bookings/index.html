@@ -2,23 +2,49 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{admin/season/layout :: shell('Đơn đặt tour', 'bookings', ~{::section})}">
 <body>
-<section class="admin-section">
+<section class="admin-section admin-workspace">
     <header class="booking-admin-heading">
         <div>
             <h1>Quản lý Đơn đặt tour</h1>
-            <p class="admin-hint">Xem và cập nhật trạng thái các đơn đặt tour của khách hàng.</p>
+            <p class="admin-hint">Xem, lọc và duyệt nhanh trạng thái các đơn đặt khóa tour của khách hàng.</p>
+        </div>
+        <div class="admin-actions">
+            <a class="site-button admin-secondary" th:href="@{/admin/tour}">Quản lý Khóa tour &amp; Cẩm nang →</a>
+            <a class="site-button admin-secondary" th:if="${isAdmin}" th:href="@{/admin/khoa-tour}">Khóa tour →</a>
         </div>
     </header>
 
+    <div class="admin-lock-strip" th:if="${filterError == null}">
+        <div class="admin-lock-strip-item">
+            <span class="admin-lock-strip-label">Tổng số đơn phù hợp</span>
+            <strong th:text="${results.totalItems + ' đơn đặt tour'}">2 đơn đặt tour</strong>
+        </div>
+        <div class="admin-lock-strip-item">
+            <span class="admin-lock-strip-label">Chờ xác nhận / Đã duyệt</span>
+            <strong th:text="${(pagePendingCount != null ? pagePendingCount : 0) + ' chờ duyệt · ' + (pageConfirmedCount != null ? pageConfirmedCount : 0) + ' đã duyệt'}">0 chờ duyệt</strong>
+        </div>
+        <div class="admin-lock-strip-item">
+            <span class="admin-lock-strip-label">Tổng lượng khách</span>
+            <strong th:text="${(pageTotalGuests != null ? pageTotalGuests : 0) + ' khách tham quan'}">6 khách tham quan</strong>
+        </div>
+        <div class="admin-lock-strip-item">
+            <span class="admin-lock-strip-label">Tổng doanh thu dự kiến</span>
+            <strong th:text="${pageRevenueLabel != null ? pageRevenueLabel : '0 ₫'}">1.280.000 ₫</strong>
+        </div>
+    </div>
+
     <nav class="admin-filters" aria-label="Danh sách đơn">
-        <a th:href="@{/admin/dang-ky-tham-quan}" th:attr="aria-current=${!archived ? 'page' : null}">Đơn đang hoạt động</a>
+        <a th:href="@{/admin/dang-ky-tham-quan}" th:attr="aria-current=${!archived && selectedStatus.isEmpty() ? 'page' : null}">Tất cả đơn hoạt động</a>
+        <a th:href="@{/admin/dang-ky-tham-quan(status='PENDING')}" th:attr="aria-current=${!archived && selectedStatus == 'PENDING' ? 'page' : null}">Chờ xác nhận</a>
+        <a th:href="@{/admin/dang-ky-tham-quan(status='CONFIRMED')}" th:attr="aria-current=${!archived && selectedStatus == 'CONFIRMED' ? 'page' : null}">Đã xác nhận</a>
+        <a th:href="@{/admin/dang-ky-tham-quan(status='COMPLETED')}" th:attr="aria-current=${!archived && selectedStatus == 'COMPLETED' ? 'page' : null}">Đã hoàn thành</a>
         <a th:href="@{/admin/dang-ky-tham-quan(luuTru=true)}" th:attr="aria-current=${archived ? 'page' : null}">Đã lưu trữ</a>
     </nav>
 
     <form class="admin-card admin-form booking-admin-filter" method="get" th:action="@{/admin/dang-ky-tham-quan}">
         <input type="hidden" name="luuTru" th:value="${archived}">
-        <label>Tên, số điện thoại hoặc mã đơn
-            <input type="search" name="q" th:value="${query}" maxlength="120">
+        <label>Tên khách, SĐT, mã đơn hoặc tên khóa tour
+            <input type="search" name="q" th:value="${query}" maxlength="120" placeholder="Ví dụ: LN-..., 0912..., vườn vải...">
         </label>
         <label>Trạng thái
             <select name="status">
@@ -30,7 +56,7 @@
         <label>Ngày đi từ<input type="date" name="tuNgay" th:value="${from}"></label>
         <label>Đến ngày<input type="date" name="denNgay" th:value="${to}"></label>
         <div class="admin-actions">
-            <button class="site-button admin-secondary" type="submit">Lọc</button>
+            <button class="site-button site-button-primary" type="submit">Lọc đơn</button>
             <a class="text-link" th:href="@{/admin/dang-ky-tham-quan(luuTru=${archived})}">Xóa bộ lọc</a>
         </div>
     </form>
@@ -45,9 +71,10 @@
                 <tr>
                     <th scope="col">Mã đơn</th>
                     <th scope="col">Khách hàng</th>
-                    <th scope="col">Tour / Địa điểm</th>
+                    <th scope="col">Khóa tour / Địa điểm</th>
                     <th scope="col">Ngày đi &amp; Số khách</th>
                     <th scope="col">Trạng thái</th>
+                    <th scope="col">Thao tác nhanh</th>
                 </tr>
             </thead>
             <tbody>
@@ -61,6 +88,27 @@
                         <small th:text="${booking.groupSize + ' khách' + (booking.totalPriceLabel() != null ? ' · ' + booking.totalPriceLabel() : '')}"></small></td>
                     <td><span class="booking-admin-status" th:attr="data-state=${booking.status.name()}"
                               th:text="${booking.status.label()}"></span></td>
+                    <td>
+                        <div class="admin-table-actions">
+                            <form method="post" th:if="${!booking.archived() && booking.status.name() == 'PENDING'}"
+                                  th:action="@{/admin/dang-ky-tham-quan/{id}/trang-thai(id=${booking.id})}">
+                                <input type="hidden" name="revision" th:value="${booking.revision}">
+                                <input type="hidden" name="target" value="CONFIRMED">
+                                <input type="hidden" name="note" value="Duyệt nhanh từ danh sách đơn quản trị">
+                                <input type="hidden" name="returnToList" value="true">
+                                <button type="submit" class="admin-inline-btn">✓ Duyệt đơn</button>
+                            </form>
+                            <form method="post" th:if="${!booking.archived() && booking.status.name() == 'CONFIRMED'}"
+                                  th:action="@{/admin/dang-ky-tham-quan/{id}/trang-thai(id=${booking.id})}">
+                                <input type="hidden" name="revision" th:value="${booking.revision}">
+                                <input type="hidden" name="target" value="COMPLETED">
+                                <input type="hidden" name="note" value="Xác nhận hoàn thành chuyến đi">
+                                <input type="hidden" name="returnToList" value="true">
+                                <button type="submit" class="admin-inline-btn">✓ Hoàn thành</button>
+                            </form>
+                            <a class="text-link" th:href="@{/admin/dang-ky-tham-quan/{id}(id=${booking.id})}">Chi tiết →</a>
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>

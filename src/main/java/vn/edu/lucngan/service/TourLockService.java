@@ -2,7 +2,9 @@ package vn.edu.lucngan.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,11 +39,21 @@ public class TourLockService {
     public static void resetDemoLocks() {
         IN_MEMORY_GLOBAL.set(TourLockState.GlobalLock.unlocked());
         IN_MEMORY_TOUR_LOCKS.clear();
-        for (var d : TourDemo.TOURS) {
+        for (var d : TourDemo.allDetails()) {
             int id = d.tour().id();
             IN_MEMORY_TOUR_LOCKS.put(id, new TourLockState.TourLock(
                     id, d.tour().slug(), d.tour().content().title(), false, null, null));
         }
+    }
+
+    public static void syncInMemoryTour(int id, String slug, String title) {
+        IN_MEMORY_TOUR_LOCKS.compute(id, (k, existing) -> existing == null
+                ? new TourLockState.TourLock(id, slug, title, false, null, null)
+                : new TourLockState.TourLock(id, slug, title, existing.locked(), existing.reason(), existing.lockedAt()));
+    }
+
+    public static void removeInMemoryTour(int id) {
+        IN_MEMORY_TOUR_LOCKS.remove(id);
     }
 
     public boolean available() {
@@ -57,6 +69,7 @@ public class TourLockService {
 
     public Optional<TourLockState.TourLock> tourLock(int tourId) {
         if (!repository.tourLockColumnsAvailable()) {
+            syncFromDemoStore();
             return Optional.ofNullable(IN_MEMORY_TOUR_LOCKS.get(tourId));
         }
         return repository.findTourLock(tourId);
@@ -74,9 +87,18 @@ public class TourLockService {
 
     public List<TourLockState.TourLock> allManagedTourLocks() {
         if (!repository.tourLockColumnsAvailable()) {
-            return new ArrayList<>(IN_MEMORY_TOUR_LOCKS.values());
+            syncFromDemoStore();
+            return IN_MEMORY_TOUR_LOCKS.values().stream()
+                    .sorted(Comparator.comparingInt(TourLockState.TourLock::tourId))
+                    .toList();
         }
         return repository.listAllTourLocks();
+    }
+
+    private static void syncFromDemoStore() {
+        for (var d : TourDemo.allDetails()) {
+            syncInMemoryTour(d.tour().id(), d.tour().slug(), d.tour().content().title());
+        }
     }
 
     public TourLockState.LockDecision checkTourDisplayLock(int tourId) {
@@ -128,6 +150,7 @@ public class TourLockService {
             cleanReason = TourLockState.DEFAULT_TOUR_REASON;
         }
         if (!repository.tourLockColumnsAvailable()) {
+            syncFromDemoStore();
             var existing = IN_MEMORY_TOUR_LOCKS.get(tourId);
             String title = existing != null ? existing.title() : ("Tour #" + tourId);
             String slug = existing != null ? existing.slug() : ("tour-" + tourId);

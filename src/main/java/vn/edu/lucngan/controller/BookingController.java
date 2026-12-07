@@ -170,7 +170,7 @@ public class BookingController {
         model.addAttribute("lycheeSchedule", seasonService != null ? seasonService.publishedSchedule().orElse(null) : null);
         model.addAttribute("globalLock", globalLock);
         model.addAttribute("selectedLock", selectedLock);
-        model.addAttribute("unavailableTarget", !choices.contains(form.target()));
+        model.addAttribute("unavailableTarget", form.target() != null && !choices.contains(form.target()));
         model.addAttribute("selectedSummary", selected == null ? null : selected.orElse(null));
         return "bookings/form";
     }

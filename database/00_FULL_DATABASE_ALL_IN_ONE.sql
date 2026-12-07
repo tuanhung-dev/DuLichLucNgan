@@ -6196,3 +6196,24 @@ SET NOEXEC OFF;
 GO
 
 GO
+
+/* ========================================================================= */
+/* TAI KHOAN QUAN TRI HE THONG DUY NHAT (ADMIN)                              */
+/* ========================================================================= */
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE email = 'admin@lucngan.vn')
+BEGIN
+    INSERT INTO dbo.Users (email, display_name, password_hash, role, is_enabled)
+    VALUES ('admin@lucngan.vn', N'Quản trị viên hệ thống', '$2a$10$3NNOR.lg3k2oOU0pw2p8PuZ7OWLEOG4vNqgfvmabe5BVynutiupQW', 'ADMIN', 1);
+END
+ELSE
+BEGIN
+    UPDATE dbo.Users
+    SET password_hash = '$2a$10$3NNOR.lg3k2oOU0pw2p8PuZ7OWLEOG4vNqgfvmabe5BVynutiupQW',
+        role = 'ADMIN',
+        is_enabled = 1
+    WHERE email = 'admin@lucngan.vn'
+      AND (password_hash IS NULL
+           OR (password_hash NOT LIKE '$2a$%' AND password_hash NOT LIKE '$2b$%' AND password_hash NOT LIKE '$2y$%'));
+END;
+GO

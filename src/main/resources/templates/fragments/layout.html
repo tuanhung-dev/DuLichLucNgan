@@ -126,7 +126,7 @@
             <a href="/dia-diem" th:href="@{/dia-diem}"
                th:attr="aria-current=${activePage == 'destinations' ? 'page' : null}">Địa điểm</a>
             <a href="/bai-viet" th:href="@{/bai-viet}"
-               th:attr="aria-current=${activePage == 'articles' ? 'page' : null}">Cẩm nang</a>
+               th:attr="aria-current=${(activePage == 'articles' || activePage == 'tours') ? 'page' : null}">Cẩm nang</a>
             <a href="/thu-vien" th:href="@{/thu-vien}"
                th:attr="aria-current=${activePage == 'gallery' ? 'page' : null}">Thư viện ảnh</a>
             <a href="/dat-tour" th:href="@{/dat-tour}" class="site-nav-cta"

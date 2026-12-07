@@ -1,142 +1,351 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin/season/layout :: shell('Chỉnh sửa tour', 'tours-form', ~{::section})}">
+      th:replace="~{admin/season/layout :: shell(${entry == null ? 'Thêm khóa tour mới' : 'Chỉnh sửa: ' + entry.editingContent().title}, 'tours-form', ~{::section})}">
 <body>
-<section class="admin-section">
+<section class="admin-section admin-workspace">
     <header class="destination-admin-heading">
         <div>
-            <h1 th:text="${entry == null ? 'Thêm tour' : entry.editingContent().title}">Thêm tour</h1>
-            <span class="destination-admin-status" th:if="${entry != null}" th:attr="data-state=${entry.status.name()}"
-                  th:text="${entry.statusLabel()}">Bản nháp</span>
+            <p class="admin-hint" style="margin:0 0 .25rem;">
+                <a class="text-link" th:href="@{/admin/tour}">← Danh sách Cẩm nang &amp; Khóa tour</a>
+            </p>
+            <h1 th:text="${entry == null ? 'Thêm khóa tour mới (Đồng bộ Cẩm nang & Đặt tour)' : entry.editingContent().title}">Thêm khóa tour</h1>
+            <div class="admin-actions" th:if="${entry != null}" style="margin-top:.35rem;">
+                <span class="destination-admin-status" th:attr="data-state=${entry.status.name()}"
+                      th:text="${entry.statusLabel()}">Đang công bố</span>
+                <span class="workspace-badge"
+                      th:with="locked=${(globalLock != null && globalLock.locked) || (tourLock != null && tourLock.locked)}"
+                      th:attr="data-status=${locked ? 'CANCELLED' : 'COMPLETED'}"
+                      th:text="${locked ? 'Đang tạm khóa nhận đặt' : 'Đang mở nhận đặt'}">Đang mở nhận đặt</span>
+                <span class="admin-pending-badge" th:if="${entry.editable() && hasChanges}">Có thay đổi nháp chờ công bố</span>
+            </div>
         </div>
-        <div class="admin-actions">
-            <a class="text-link" th:href="@{/admin/tour}">Danh sách tour</a>
-            <a class="text-link" th:if="${entry != null}" href="#lich-trinh-tour">Lịch trình</a>
-            <a class="text-link" th:if="${entry != null}" href="#album">Album ảnh</a>
+        <div class="admin-actions" th:if="${entry != null}">
+            <a class="site-button admin-secondary" href="#lich-trinh-tour">
+                <i class="fa-solid fa-route" aria-hidden="true"></i> Lịch trình (<span th:text="${stops.size()}">0</span> chặng)
+            </a>
+            <a class="site-button admin-secondary" href="#album">
+                <i class="fa-regular fa-images" aria-hidden="true"></i> Album (<span th:text="${photos.size()}">0</span> ảnh)
+            </a>
+            <a class="site-button admin-secondary" href="#don-dat-khoa-tour">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Đơn đặt (<span th:text="${tourBookings != null ? tourBookings.size() : 0}">0</span>)
+            </a>
+            <a class="site-button admin-secondary" th:if="${entry.published()}"
+               th:href="@{/bai-viet/{slug}(slug=${entry.slug})}" target="_blank" rel="noopener">Xem Cẩm nang ↗</a>
+            <a class="site-button admin-secondary" th:if="${entry.published()}"
+               th:href="@{/dat-tour(tour=${entry.slug})}" target="_blank" rel="noopener">Xem Đặt tour ↗</a>
         </div>
     </header>
 
     <div class="destination-admin-editor">
+        <!-- CỘT TRÁI: BIỂU MẪU THÔNG TIN KHÓA TOUR & GIÁ PHÂN CẤP -->
         <form class="admin-card admin-form" method="post" th:if="${entry == null || entry.editable()}"
               th:action="${entry == null} ? @{/admin/tour/moi} : @{/admin/tour/{id}/nhap(id=${entry.id})}"
-              th:object="${form}">
+              th:object="${form}" id="tour-admin-main-form">
             <input type="hidden" name="revision" th:if="${entry != null}"
                    th:value="${contentRevision == null ? entry.revision : contentRevision}">
             <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
-            <h2>Thông tin tour</h2>
+
+            <h2>1. Thông tin cơ bản &amp; Nội dung Cẩm nang khóa tour</h2>
             <div class="admin-form-columns">
-                <label>Tên tour<input th:field="*{title}" maxlength="160" required>
-                    <span class="destination-form-error" th:errors="*{title}"></span></label>
-                <label>Đường dẫn<input th:field="*{slug}" th:readonly="${entry != null}" maxlength="100" placeholder="Tạo tự động từ tên">
-                    <span class="destination-form-error" th:errors="*{slug}"></span></label>
+                <label>Tên khóa tour <span aria-hidden="true" style="color:#8c242f;">*</span>
+                    <input th:field="*{title}" maxlength="160" placeholder="Ví dụ: Một ngày qua hồ và làng nghề" required>
+                    <span class="destination-form-error" th:errors="*{title}"></span>
+                </label>
+                <label>Mã đường dẫn (Slug)
+                    <input th:field="*{slug}" th:readonly="${entry != null}" maxlength="100" placeholder="Tạo tự động từ tên khóa tour">
+                    <span class="destination-form-error" th:errors="*{slug}"></span>
+                </label>
             </div>
-            <label>Mô tả ngắn<textarea th:field="*{summary}" maxlength="800" rows="3" required></textarea>
-                <span class="destination-form-error" th:errors="*{summary}"></span></label>
-            <label>Nội dung chi tiết<textarea th:field="*{description}" maxlength="3000" rows="5" required></textarea>
-                <span class="destination-form-error" th:errors="*{description}"></span></label>
+
+            <label>Mô tả tóm tắt (Hiển thị trên thẻ Đặt tour &amp; mở đầu Cẩm nang) <span aria-hidden="true" style="color:#8c242f;">*</span>
+                <textarea th:field="*{summary}" maxlength="800" rows="3"
+                          placeholder="Tóm tắt điểm nổi bật, trải nghiệm chính và quy mô ghép đoàn..." required></textarea>
+                <span class="destination-form-error" th:errors="*{summary}"></span>
+            </label>
+
+            <label>Nội dung cẩm nang giới thiệu chi tiết khóa tour <span aria-hidden="true" style="color:#8c242f;">*</span>
+                <textarea th:field="*{description}" maxlength="3000" rows="5"
+                          placeholder="Giới thiệu chi tiết khung giờ khởi hành, không gian trải nghiệm, ẩm thực và chính sách ghép đoàn..." required></textarea>
+                <span class="destination-form-error" th:errors="*{description}"></span>
+            </label>
+
+            <h2>2. Thời lượng, Quy mô đoàn &amp; Mùa vụ</h2>
             <div class="admin-form-columns">
-                <label>Thời lượng tham quan (phút)
-                    <input type="number" th:field="*{durationMinutes}" min="1" max="43200" required>
-                    <span class="destination-form-error" th:errors="*{durationMinutes}"></span></label>
-                <label>Số khách tối thiểu<input type="number" th:field="*{minGroup}" min="1" required>
-                    <span class="destination-form-error" th:errors="*{minGroup}"></span></label>
-                <label>Số khách tối đa (nếu giới hạn)<input type="number" th:field="*{maxGroup}" min="1">
-                    <span class="destination-form-error" th:errors="*{maxGroup}"></span></label>
+                <label>Thời lượng tham quan (phút) <span aria-hidden="true" style="color:#8c242f;">*</span>
+                    <input type="number" th:field="*{durationMinutes}" id="admin-duration-input" min="1" max="43200" required>
+                    <span class="destination-form-error" th:errors="*{durationMinutes}"></span>
+                </label>
+                <label>Số khách tối thiểu <span aria-hidden="true" style="color:#8c242f;">*</span>
+                    <input type="number" th:field="*{minGroup}" min="1" required>
+                    <span class="destination-form-error" th:errors="*{minGroup}"></span>
+                </label>
+                <label>Số khách tối đa / đoàn
+                    <input type="number" th:field="*{maxGroup}" min="1" placeholder="Ví dụ: 10">
+                    <span class="destination-form-error" th:errors="*{maxGroup}"></span>
+                </label>
             </div>
-            <label class="admin-checkbox"><input type="checkbox" th:field="*{lycheeOnly}"> Chỉ tham quan trong lịch mùa vải đã công bố</label>
-            <details th:attr="open=${form.referencePrice != null && !form.referencePrice.isBlank() ? 'open' : null}">
-                <summary>Giá tham khảo</summary>
-                <div class="admin-form admin-publish">
-                    <div class="admin-form-columns">
-                        <label>Giá (VND)<input th:field="*{referencePrice}" inputmode="numeric" maxlength="14">
-                            <span class="destination-form-error" th:errors="*{referencePrice}"></span></label>
-                        <label>Đơn vị<input th:field="*{priceUnit}" maxlength="32" placeholder="người hoặc đoàn">
-                            <span class="destination-form-error" th:errors="*{priceUnit}"></span></label>
+            <div class="tour-admin-preset-pills" aria-label="Chọn nhanh thời lượng">
+                <span class="admin-hint">Chọn nhanh thời lượng:</span>
+                <button type="button" class="admin-inline-btn" data-duration-preset="240">4 giờ (Nửa ngày - 240p)</button>
+                <button type="button" class="admin-inline-btn" data-duration-preset="360">6 giờ (Trong ngày - 360p)</button>
+                <button type="button" class="admin-inline-btn" data-duration-preset="480">8 giờ (1 ngày - 480p)</button>
+                <button type="button" class="admin-inline-btn" data-duration-preset="540">9 giờ (Trọn ngày - 540p)</button>
+                <button type="button" class="admin-inline-btn" data-duration-preset="1440">2 ngày 1 đêm (1440p)</button>
+            </div>
+
+            <label class="admin-checkbox" style="margin-top:.35rem;">
+                <input type="checkbox" th:field="*{lycheeOnly}">
+                <span><strong>Khóa tour theo mùa vải chín</strong> (chỉ mở nhận ngày đi nằm trong lịch mùa vải đã công bố; bỏ chọn nếu mở quanh năm)</span>
+            </label>
+
+            <h2>3. Cấu hình Giá khóa tour &amp; Bảng tính phân cấp tự động</h2>
+            <div class="admin-form-columns">
+                <label>Đơn giá tiêu chuẩn ghép đoàn (VND)
+                    <input th:field="*{referencePrice}" id="admin-price-input" inputmode="numeric" maxlength="14" placeholder="Ví dụ: 380000">
+                    <span class="destination-form-error" th:errors="*{referencePrice}"></span>
+                </label>
+                <label>Đơn vị tính
+                    <input th:field="*{priceUnit}" id="admin-unit-input" maxlength="32" placeholder="người">
+                    <span class="destination-form-error" th:errors="*{priceUnit}"></span>
+                </label>
+                <label>URL nguồn giá (tùy chọn)
+                    <input type="url" th:field="*{priceSourceUrl}" maxlength="1500" placeholder="https://...">
+                    <span class="destination-form-error" th:errors="*{priceSourceUrl}"></span>
+                </label>
+            </div>
+
+            <!-- Bảng xem trước giá phân cấp tự động đồng bộ sang Cẩm nang & Đặt tour -->
+            <div class="tour-admin-live-pricing" id="admin-live-pricing-box">
+                <strong><i class="fa-solid fa-calculator" aria-hidden="true"></i> Bảng giá tự động hiển thị trên trang Cẩm nang &amp; Đặt tour:</strong>
+                <div class="tour-admin-price-strip" style="margin-top:.5rem;">
+                    <div>
+                        <small>Đoàn ghép (5–10 khách)</small>
+                        <strong id="calc-standard-price">—</strong>
                     </div>
-                    <label>URL nguồn giá (tùy chọn)
-                        <input type="url" th:field="*{priceSourceUrl}" maxlength="1500" placeholder="https:// (nếu dẫn nguồn ngoài)">
-                        <span class="destination-form-error" th:errors="*{priceSourceUrl}"></span></label>
+                    <div>
+                        <small>Nhóm riêng 3–4 (+15%)</small>
+                        <strong id="calc-small-price">—</strong>
+                    </div>
+                    <div>
+                        <small>Nhóm riêng 1–2 (+30%)</small>
+                        <strong id="calc-private-price">—</strong>
+                    </div>
+                    <div>
+                        <small>Trẻ em 5–10 tuổi (65%)</small>
+                        <strong id="calc-child-price">—</strong>
+                    </div>
+                    <div>
+                        <small>Người cao tuổi (90%)</small>
+                        <strong id="calc-senior-price">—</strong>
+                    </div>
                 </div>
-            </details>
-            <button class="site-button site-button-primary" type="submit">Lưu bản nháp</button>
+            </div>
+
+            <!-- Khi tạo mới khóa tour: Cho phép chọn luôn ảnh bìa & chặng đầu tiên -->
+            <th:block th:if="${entry == null}">
+                <h2>4. Chọn ảnh đại diện &amp; Chặng khởi đầu (Tùy chọn)</h2>
+                <label>Ảnh đại diện khóa tour từ thư viện Lục Ngạn
+                    <select name="coverAsset">
+                        <option th:each="img : ${builtInImages}" th:value="${img.asset}"
+                                th:text="${img.label + ' (' + img.asset + ')'}">Đoàn khách tham quan vườn vải</option>
+                    </select>
+                </label>
+                <div class="admin-form-columns">
+                    <label>Tên chặng lịch trình đầu tiên
+                        <input name="initialStopTitle" maxlength="160" placeholder="Ví dụ: Đón đoàn &amp; tham quan Vườn vải sinh thái">
+                    </label>
+                    <label>Gắn với địa điểm đã công bố
+                        <select name="initialDestinationId">
+                            <option value="">-- Chọn địa điểm hoặc để tự do --</option>
+                            <option th:each="place : ${places}" th:value="${place.id}" th:text="${place.title}">Hồ Khuôn Thần</option>
+                        </select>
+                    </label>
+                </div>
+                <label>Ghi chú khung giờ &amp; hoạt động chặng đầu tiên
+                    <textarea name="initialStopNote" rows="2" maxlength="800"
+                              placeholder="Ví dụ: 08:00 – 10:00: Dạo bước dưới tán vải cổ thụ, tự tay hái vải tươi tại vườn..."></textarea>
+                </label>
+            </th:block>
+
+            <div class="admin-actions" style="margin-top:.75rem;">
+                <button class="site-button admin-secondary" type="submit" name="publishNow" value="false">
+                    Lưu bản nháp
+                </button>
+                <button class="site-button site-button-primary" type="submit" name="publishNow" value="true">
+                    <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                    <span th:text="${entry == null ? 'Tạo &amp; Công bố đồng bộ ngay' : 'Lưu &amp; Công bố đồng bộ ngay'}">Lưu &amp; Công bố đồng bộ ngay</span>
+                </button>
+            </div>
         </form>
 
-        <div class="admin-card destination-admin-publication" th:if="${entry != null}">
-            <h2>Công bố</h2>
-            <div th:if="${entry.published()}">
-                <h3 th:text="${entry.content.title}">Tên đang hiển thị</h3>
-                <p class="admin-prose" th:text="${entry.content.summary}">Mô tả đang hiển thị.</p>
-                <a class="text-link" th:href="@{/tour/{slug}(slug=${entry.slug})}">Xem bản công khai ↗</a>
-            </div>
-            <p th:unless="${entry.published()}">Tour đang ẩn trên trang khách.</p>
-            <p class="admin-hint" th:if="${entry.editable() && hasChanges}">Có nội dung hoặc ảnh đang chờ công bố.</p>
-            <div class="destination-admin-mutations">
-                <form method="post" th:if="${entry.editable() && (!entry.published() || hasChanges)}"
-                      th:action="@{/admin/tour/{id}/cong-bo(id=${entry.id})}">
-                    <input type="hidden" name="revision" th:value="${entry.revision}">
-                    <button type="submit" class="site-button site-button-primary">Công bố bản nháp đã lưu</button>
-                </form>
-                <form method="post" th:if="${entry.published() || !entry.editable()}"
-                      th:action="@{/admin/tour/{id}/trang-thai(id=${entry.id})}">
-                    <input type="hidden" name="revision" th:value="${entry.revision}">
-                    <input type="hidden" name="target" value="DRAFT">
-                    <button type="submit" class="site-button admin-secondary"
-                            th:text="${entry.published() ? 'Ẩn về bản nháp' : 'Khôi phục về bản nháp'}">Ẩn về bản nháp</button>
-                </form>
-                <details th:if="${entry.editable()}">
-                    <summary>Lưu trữ tour</summary>
-                    <p class="admin-hint">Tour và album sẽ ẩn với khách. Bạn có thể khôi phục về bản nháp.</p>
-                    <form method="post" th:action="@{/admin/tour/{id}/trang-thai(id=${entry.id})}">
+        <!-- CỘT PHẢI: CÔNG BỐ, KHÓA NHẬN KHÁCH & ĐỒNG BỘ -->
+        <div class="tour-admin-side-stack" th:if="${entry != null}">
+            <div class="admin-card destination-admin-publication">
+                <h2>Công bố &amp; Đồng bộ</h2>
+                <div th:if="${entry.published()}">
+                    <h3 th:text="${entry.content.title}">Tên đang hiển thị</h3>
+                    <p class="admin-prose" th:text="${entry.content.summary}">Mô tả đang hiển thị.</p>
+                    <div class="admin-actions" style="margin-top:.5rem;">
+                        <a class="text-link" th:href="@{/bai-viet/{slug}(slug=${entry.slug})}" target="_blank" rel="noopener">Xem trên Cẩm nang ↗</a>
+                        <a class="text-link" th:href="@{/dat-tour(tour=${entry.slug})}" target="_blank" rel="noopener">Xem trên Đặt tour ↗</a>
+                    </div>
+                </div>
+                <p th:unless="${entry.published()}">Khóa tour đang ở chế độ nháp/ẩn, chưa hiển thị trên trang Cẩm nang &amp; Đặt tour của khách.</p>
+                <p class="admin-hint" th:if="${entry.editable() && hasChanges}">Có nội dung, chặng lịch trình hoặc ảnh mới đang chờ công bố.</p>
+
+                <div class="destination-admin-mutations">
+                    <form method="post" th:if="${entry.editable() && (!entry.published() || hasChanges)}"
+                          th:action="@{/admin/tour/{id}/cong-bo(id=${entry.id})}">
                         <input type="hidden" name="revision" th:value="${entry.revision}">
-                        <input type="hidden" name="target" value="ARCHIVED">
-                        <button type="submit" class="site-button admin-secondary">Xác nhận lưu trữ</button>
+                        <button type="submit" class="site-button site-button-primary" style="width:100%;">
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Công bố bản nháp đã lưu
+                        </button>
                     </form>
-                </details>
+
+                    <form method="post" th:action="@{/admin/tour/{id}/nhan-ban(id=${entry.id})}">
+                        <button type="submit" class="site-button admin-secondary" style="width:100%;">
+                            <i class="fa-regular fa-copy" aria-hidden="true"></i> Nhân bản khóa tour này
+                        </button>
+                    </form>
+
+                    <form method="post" th:if="${entry.published() || !entry.editable()}"
+                          th:action="@{/admin/tour/{id}/trang-thai(id=${entry.id})}">
+                        <input type="hidden" name="revision" th:value="${entry.revision}">
+                        <input type="hidden" name="target" value="DRAFT">
+                        <button type="submit" class="site-button admin-secondary" style="width:100%;"
+                                th:text="${entry.published() ? 'Ẩn về bản nháp' : 'Khôi phục về bản nháp'}">Ẩn về bản nháp</button>
+                    </form>
+
+                    <details th:if="${entry.editable()}">
+                        <summary>Lưu trữ hoặc xóa khóa tour</summary>
+                        <p class="admin-hint">Lưu trữ sẽ ẩn khóa tour khỏi trang Cẩm nang và Đặt tour.</p>
+                        <form method="post" th:action="@{/admin/tour/{id}/trang-thai(id=${entry.id})}" style="margin-bottom:.5rem;">
+                            <input type="hidden" name="revision" th:value="${entry.revision}">
+                            <input type="hidden" name="target" value="ARCHIVED">
+                            <button type="submit" class="site-button admin-secondary" style="width:100%;">Xác nhận lưu trữ</button>
+                        </form>
+                        <form method="post" th:if="${!entry.published()}" th:action="@{/admin/tour/{id}/xoa(id=${entry.id})}">
+                            <button type="submit" class="site-button admin-secondary" style="width:100%;color:#8c242f;">Xóa hẳn khóa tour nháp</button>
+                        </form>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Hộp điều khiển Khóa / Mở nhận đặt riêng cho khóa tour này -->
+            <div class="admin-card" style="margin-top:1rem;">
+                <h2>Trạng thái Nhận đặt khách</h2>
+                <p class="admin-hint" th:if="${globalLock != null && globalLock.locked}" style="color:#8c242f;">
+                    Hệ thống đang bật khóa đặt tour toàn website (<span th:text="${globalLock.effectiveReason()}"></span>).
+                </p>
+                <div th:if="${tourLock != null && tourLock.locked}">
+                    <p class="admin-alert admin-error" style="margin:0 0 .75rem;">
+                        <strong>Đang tạm khóa nhận đặt:</strong> <span th:text="${tourLock.displayReason()}"></span>
+                    </p>
+                    <form method="post" th:action="@{/admin/tour/{id}/khoa(id=${entry.id})}">
+                        <input type="hidden" name="locked" value="false">
+                        <button type="submit" class="site-button site-button-primary" style="width:100%;">
+                            <i class="fa-solid fa-lock-open" aria-hidden="true"></i> Mở lại nhận đặt cho khóa tour này
+                        </button>
+                    </form>
+                </div>
+                <div th:unless="${tourLock != null && tourLock.locked}">
+                    <p class="admin-hint">Khóa tour này đang mở nhận khách bình thường trên trang Đặt tour. Bạn có thể tạm khóa khi bảo trì hoặc kín lịch.</p>
+                    <form method="post" th:action="@{/admin/tour/{id}/khoa(id=${entry.id})}" class="admin-form">
+                        <input type="hidden" name="locked" value="true">
+                        <label>Lý do tạm khóa hiển thị trên Cẩm nang &amp; Đặt tour
+                            <input name="reason" maxlength="400" placeholder="VD: Đã kín lịch đoàn tuần này / Bảo trì bến thuyền">
+                        </label>
+                        <button type="submit" class="site-button admin-secondary" style="width:100%;">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i> Tạm khóa nhận đặt khóa tour này
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- PHẦN QUẢN LÝ LỊCH TRÌNH CÁC CHẶNG CỦA KHÓA TOUR -->
     <div id="lich-trinh-tour" class="destination-admin-album" th:if="${entry != null}">
         <div class="admin-card">
-            <h2>Lịch trình nháp</h2>
-            <p class="admin-hint" th:if="${entry.editable()}">
-                Đặt ngày và thứ tự để sắp xếp chặng. Cần ít nhất một chặng gắn với địa điểm đã công bố.
+            <div class="destination-admin-heading" style="margin-bottom:.65rem;">
+                <div>
+                    <h2>Lịch trình chi tiết các chặng (<span th:text="${stops.size()}">0</span> chặng)</h2>
+                    <p class="admin-hint" th:if="${entry.editable()}" style="margin:0;">
+                        Các chặng dưới đây sẽ hiển thị theo đúng thứ tự trên trang <strong>Cẩm nang (/bai-viet)</strong> và trang chi tiết khóa tour. Bạn có thể dùng nút <strong>↑ / ↓</strong> để đổi nhanh thứ tự chặng.
+                    </p>
+                </div>
+                <form method="post" th:if="${entry.editable() && (!entry.published() || hasChanges)}"
+                      th:action="@{/admin/tour/{id}/cong-bo(id=${entry.id})}">
+                    <input type="hidden" name="revision" th:value="${entry.revision}">
+                    <button type="submit" class="site-button site-button-primary">
+                        Công bố lịch trình mới lên Cẩm nang
+                    </button>
+                </form>
+            </div>
+
+            <p class="admin-alert admin-error" th:if="${stops.isEmpty()}">
+                Khóa tour này chưa có chặng lịch trình nào. Hãy thêm các chặng điểm dừng bên dưới để khách hàng tìm hiểu trên trang Cẩm nang.
             </p>
-            <p th:if="${stops.isEmpty()}">Tour chưa có chặng.</p>
+
             <div class="admin-records" th:unless="${stops.isEmpty()}">
-                <article class="admin-card admin-record" th:each="stop, row : ${stops}">
+                <article class="admin-card admin-record tour-admin-stop-record" th:each="stop, row : ${stops}">
                     <div>
-                        <h3 th:text="${'Ngày ' + stop.day + ' · Thứ tự ' + stop.order + ' — ' + stop.title}">Ngày 1 — Ghé vườn</h3>
-                        <p th:if="${stop.note != null}" th:text="${stop.note}"></p>
-                        <p th:if="${stop.destinationId != null}"
-                           th:text="${publishedPlaceNames[stop.destinationId] != null ? publishedPlaceNames[stop.destinationId] : 'Điểm đến đã ẩn · cần cập nhật'}"></p>
+                        <div style="display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:.25rem;">
+                            <span class="workspace-badge" data-status="PUBLISHED"
+                                  th:text="${'Chặng ' + (row.index + 1) + ' · Ngày ' + stop.day + ' (Thứ tự ' + stop.order + ')'}">Chặng 1</span>
+                            <span class="tour-admin-place-badge" th:if="${stop.destinationId != null}"
+                                  th:text="${publishedPlaceNames[stop.destinationId] != null ? ('Điểm đến: ' + publishedPlaceNames[stop.destinationId]) : 'Điểm đến đã ẩn · cần cập nhật'}">
+                                Điểm đến: Hồ Khuôn Thần
+                            </span>
+                        </div>
+                        <h3 style="margin:.15rem 0 .25rem;" th:text="${'Ngày ' + stop.day + ' · Thứ tự ' + stop.order + ' — ' + stop.title}">Ngày 1 — Ghé vườn</h3>
+                        <p style="margin:0;color:var(--muted);" th:if="${stop.note != null}" th:text="${stop.note}"></p>
                     </div>
                     <div class="admin-actions" th:if="${entry.editable()}">
+                        <form method="post" th:if="${row.index > 0}"
+                              th:action="@{/admin/tour/{id}/chang/{index}/di-chuyen(id=${entry.id},index=${row.index})}">
+                            <input type="hidden" name="revision" th:value="${entry.revision}">
+                            <input type="hidden" name="direction" value="-1">
+                            <button class="site-button admin-secondary" type="submit" title="Đưa chặng này lên trước">↑ Lên</button>
+                        </form>
+                        <form method="post" th:if="${row.index + 1 < stops.size()}"
+                              th:action="@{/admin/tour/{id}/chang/{index}/di-chuyen(id=${entry.id},index=${row.index})}">
+                            <input type="hidden" name="revision" th:value="${entry.revision}">
+                            <input type="hidden" name="direction" value="1">
+                            <button class="site-button admin-secondary" type="submit" title="Đưa chặng này xuống sau">↓ Xuống</button>
+                        </form>
                         <a class="site-button admin-secondary"
                            th:href="@{/admin/tour/{id}(id=${entry.id},chang=${row.index})} + '#lich-trinh-tour'">Sửa chặng</a>
                         <form method="post" th:action="@{/admin/tour/{id}/chang/{index}/xoa(id=${entry.id},index=${row.index})}">
                             <input type="hidden" name="revision" th:value="${entry.revision}">
-                            <button class="site-button admin-secondary" type="submit">Bỏ khỏi bản nháp</button>
+                            <button class="site-button admin-secondary" type="submit">Xóa chặng</button>
                         </form>
                     </div>
                 </article>
             </div>
+
             <form class="admin-form admin-publish" method="post" th:if="${entry.editable()}"
                   th:action="@{/admin/tour/{id}/chang(id=${entry.id})}" th:object="${stopForm}">
-                <h3 th:text="${stopIndex == null ? 'Thêm chặng' : 'Sửa chặng'}">Thêm chặng</h3>
+                <h3 th:text="${stopIndex == null ? 'Thêm chặng mới vào lịch trình khóa tour' : 'Chỉnh sửa chặng #' + (stopIndex + 1)}">Thêm chặng</h3>
                 <input type="hidden" name="revision" th:value="${stopRevision == null ? entry.revision : stopRevision}">
                 <input type="hidden" name="index" th:if="${stopIndex != null}" th:value="${stopIndex}">
                 <p class="admin-alert admin-error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
                 <div class="admin-form-columns">
-                    <label>Ngày trong tour<input type="number" th:field="*{day}" min="1" max="30" required>
-                        <span class="destination-form-error" th:errors="*{day}"></span></label>
-                    <label>Thứ tự chặng<input type="number" th:field="*{order}" min="1" max="10000" required>
-                        <span class="destination-form-error" th:errors="*{order}"></span></label>
-                    <label>Tên chặng<input th:field="*{title}" maxlength="160" required>
-                        <span class="destination-form-error" th:errors="*{title}"></span></label>
-                    <label>Địa điểm đã công bố
+                    <label>Ngày trong tour
+                        <input type="number" th:field="*{day}" min="1" max="30" required>
+                        <span class="destination-form-error" th:errors="*{day}"></span>
+                    </label>
+                    <label>Thứ tự chặng (10, 20, 30...)
+                        <input type="number" th:field="*{order}" min="1" max="10000" required>
+                        <span class="destination-form-error" th:errors="*{order}"></span>
+                    </label>
+                    <label>Tên chặng dừng <span aria-hidden="true" style="color:#8c242f;">*</span>
+                        <input th:field="*{title}" maxlength="160" placeholder="Ví dụ: Du thuyền ngắm cảnh lòng hồ Khuôn Thần" required>
+                        <span class="destination-form-error" th:errors="*{title}"></span>
+                    </label>
+                    <label>Gắn địa điểm trên bản đồ
                         <select th:field="*{destinationId}">
-                            <option value="">Chặng tự do, không gắn địa điểm</option>
+                            <option value="">Chặng tự do (Ẩm thực / Nghỉ trưa / Mua sắm)</option>
                             <option th:if="${stopForm.destinationId != null && !publishedPlaceNames.containsKey(stopForm.destinationId)}"
                                     th:value="${stopForm.destinationId}">Điểm đến đã ẩn, chọn mục khác</option>
                             <option th:each="place : ${places}" th:value="${place.id}" th:text="${place.title}">Hồ Khuôn Thần</option>
@@ -144,36 +353,78 @@
                         <span class="destination-form-error" th:errors="*{destinationId}"></span>
                     </label>
                 </div>
-                <label>Ghi chú<textarea th:field="*{note}" maxlength="800" rows="3"></textarea>
-                    <span class="destination-form-error" th:errors="*{note}"></span></label>
+                <label>Ghi chú khung giờ &amp; hoạt động trải nghiệm chi tiết (hiển thị trong Cẩm nang)
+                    <textarea th:field="*{note}" maxlength="800" rows="3"
+                              placeholder="Ví dụ: 08:30 – 11:00: Thuyền lướt êm trên mặt nước xanh biếc, ngắm các đảo nổi trập trùng và rừng thông..."></textarea>
+                    <span class="destination-form-error" th:errors="*{note}"></span>
+                </label>
                 <div class="admin-actions">
-                    <button class="site-button admin-secondary" type="submit">Lưu chặng nháp</button>
+                    <button class="site-button admin-secondary" type="submit" name="publishNow" value="false">
+                        Lưu chặng nháp
+                    </button>
+                    <button class="site-button site-button-primary" type="submit" name="publishNow" value="true">
+                        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Lưu chặng &amp; Công bố đồng bộ ngay
+                    </button>
                     <a class="text-link" th:if="${stopIndex != null}"
-                       th:href="@{/admin/tour/{id}(id=${entry.id})} + '#lich-trinh-tour'">Thêm chặng khác</a>
+                       th:href="@{/admin/tour/{id}(id=${entry.id})} + '#lich-trinh-tour'">Hủy sửa / Thêm chặng mới</a>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- PHẦN QUẢN LÝ ALBUM ẢNH & ẢNH ĐẠI DIỆN KHÓA TOUR -->
     <div id="album" class="destination-admin-album" th:if="${entry != null}">
         <div class="admin-card">
-            <h2>Album ảnh</h2>
-            <p class="admin-hint" th:if="${entry.editable()}">Thay đổi album và ảnh đại diện có hiệu lực sau khi công bố.</p>
-            <form method="post" enctype="multipart/form-data" class="admin-form" data-admin-upload
-                  th:if="${entry.editable()}" th:action="@{/admin/tour/{id}/anh(id=${entry.id})}">
+            <h2>Album ảnh &amp; Ảnh đại diện khóa tour</h2>
+            <p class="admin-hint" th:if="${entry.editable()}">Chọn nhanh ảnh từ kho ảnh Lục Ngạn có sẵn hoặc tải ảnh mới từ máy tính.</p>
+
+            <!-- Chọn nhanh ảnh có sẵn trong kho ảnh Lục Ngạn -->
+            <form method="post" class="admin-form" th:if="${entry.editable()}"
+                  th:action="@{/admin/tour/{id}/anh-co-san(id=${entry.id})}"
+                  style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--line);">
                 <input type="hidden" name="revision" th:value="${entry.revision}">
+                <h3>Chọn nhanh ảnh từ thư viện Lục Ngạn có sẵn</h3>
                 <div class="admin-form-columns">
-                    <label>Ảnh JPEG hoặc PNG<input type="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></label>
-                    <label>Mô tả thay thế<input name="alt" maxlength="180" required></label>
-                    <label>Chú thích<input name="caption" maxlength="260"></label>
-                    <label>Thứ tự ảnh<input type="number" name="sortOrder" value="50" min="0" max="10000" required></label>
+                    <label>Chọn ảnh mẫu Lục Ngạn
+                        <select name="asset" required>
+                            <option th:each="img : ${builtInImages}" th:value="${img.asset}"
+                                    th:text="${img.label + ' (' + img.asset + ')'}">Đoàn khách tham quan vườn vải</option>
+                        </select>
+                    </label>
+                    <label>Chú thích ảnh (tùy chọn)
+                        <input name="caption" maxlength="260" placeholder="Để trống sẽ tự điền theo ảnh mẫu">
+                    </label>
                 </div>
-                <label class="admin-checkbox"><input type="checkbox" name="illustrative" value="true"> Ảnh minh họa</label>
-                <button class="site-button admin-secondary" type="submit">Thêm ảnh vào bản nháp</button>
-                <p class="admin-hint" data-upload-feedback role="status"></p>
+                <label class="admin-checkbox">
+                    <input type="checkbox" name="makeCover" value="true" checked>
+                    <span>Đặt luôn làm ảnh đại diện của khóa tour này</span>
+                </label>
+                <div>
+                    <button class="site-button site-button-primary" type="submit">Thêm ảnh có sẵn vào khóa tour</button>
+                </div>
             </form>
-            <p th:if="${photos.isEmpty()}">Album chưa có ảnh.</p>
+
+            <!-- Tải ảnh từ máy tính -->
+            <details th:if="${entry.editable()}">
+                <summary style="cursor:pointer;font-weight:650;color:var(--leaf);margin-bottom:.75rem;">Hoặc tải tệp ảnh JPEG / PNG mới từ máy tính</summary>
+                <form method="post" enctype="multipart/form-data" class="admin-form" data-admin-upload
+                      th:action="@{/admin/tour/{id}/anh(id=${entry.id})}">
+                    <input type="hidden" name="revision" th:value="${entry.revision}">
+                    <div class="admin-form-columns">
+                        <label>Ảnh JPEG hoặc PNG<input type="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></label>
+                        <label>Mô tả thay thế<input name="alt" maxlength="180" required></label>
+                        <label>Chú thích<input name="caption" maxlength="260"></label>
+                        <label>Thứ tự ảnh<input type="number" name="sortOrder" value="50" min="0" max="10000" required></label>
+                    </div>
+                    <label class="admin-checkbox"><input type="checkbox" name="illustrative" value="true"> Ảnh minh họa</label>
+                    <button class="site-button admin-secondary" type="submit">Thêm ảnh vào bản nháp</button>
+                    <p class="admin-hint" data-upload-feedback role="status"></p>
+                </form>
+            </details>
+
+            <p th:if="${photos.isEmpty()}" style="margin-top:.75rem;">Album chưa có ảnh.</p>
         </div>
+
         <div class="admin-photos" th:unless="${photos.isEmpty()}">
             <article class="admin-card admin-photo" th:each="photo : ${photos}">
                 <img th:src="@{${photo.image.adminPath(entry.id)}}" th:alt="${photo.image.alt}"
@@ -183,7 +434,7 @@
                     <p class="admin-hint" th:text="${photo.selected
                         ? (photo.published && entry.published() ? 'Đang hiển thị trong album' : 'Đã chọn vào album nháp')
                         : (photo.published && entry.published() ? 'Sẽ ẩn sau khi công bố' : 'Đang ẩn khỏi album')}"></p>
-                    <p class="admin-hint" th:if="${entry.draftCoverId == photo.image.id}">Ảnh đại diện đã chọn</p>
+                    <p class="workspace-badge" data-status="PUBLISHED" th:if="${entry.draftCoverId == photo.image.id}">Ảnh đại diện khóa tour</p>
                     <div class="destination-admin-mutations" th:if="${entry.editable()}">
                         <form method="post" th:if="${photo.selected && entry.draftCoverId != photo.image.id}"
                               th:action="@{/admin/tour/{id}/anh/{photoId}/bia(id=${entry.id},photoId=${photo.image.id})}">
@@ -194,13 +445,104 @@
                             <input type="hidden" name="revision" th:value="${entry.revision}">
                             <input type="hidden" name="selected" th:value="${!photo.selected}">
                             <button class="site-button admin-secondary" type="submit"
-                                    th:text="${photo.selected ? 'Bỏ khỏi album nháp' : 'Đưa vào album nháp'}">Bỏ khỏi album nháp</button>
+                                     th:text="${photo.selected ? 'Bỏ khỏi album nháp' : 'Đưa vào album nháp'}">Bỏ khỏi album nháp</button>
                         </form>
                     </div>
                 </div>
             </article>
         </div>
     </div>
+
+    <!-- PHẦN ĐƠN ĐẶT CỦA RIÊNG KHÓA TOUR NÀY -->
+    <div id="don-dat-khoa-tour" class="destination-admin-album" th:if="${entry != null}">
+        <div class="admin-card">
+            <div class="destination-admin-heading">
+                <div>
+                    <h2>Đơn đặt của khóa tour này (<span th:text="${tourBookings != null ? tourBookings.size() : 0}">0</span> đơn)</h2>
+                    <p class="admin-hint" style="margin:0;">
+                        Chờ xác nhận: <strong th:text="${tourPendingBookings}">0</strong> đơn
+                        · Tổng khách đăng ký: <strong th:text="${tourTotalGuests + ' khách'}">0 khách</strong>
+                    </p>
+                </div>
+                <a class="site-button admin-secondary" th:href="@{/admin/dang-ky-tham-quan(q=${entry.editingContent().title})}">
+                    Mở quản lý toàn bộ đơn →
+                </a>
+            </div>
+            <p class="admin-hint" th:if="${tourBookings == null || tourBookings.isEmpty()}" style="margin-top:.75rem;">
+                Chưa có đơn đặt nào cho khóa tour này.
+            </p>
+            <div class="booking-table-wrap" th:if="${tourBookings != null && !tourBookings.isEmpty()}" style="margin-top:.75rem;">
+                <table class="booking-table" aria-label="Đơn đặt của khóa tour">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã đơn</th>
+                            <th scope="col">Khách hàng</th>
+                            <th scope="col">Ngày &amp; Ca đi</th>
+                            <th scope="col">Số khách &amp; Tạm tính</th>
+                            <th scope="col">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${tourBookings}">
+                            <td><a class="text-link booking-reference" th:href="@{/admin/dang-ky-tham-quan/{id}(id=${b.id})}" th:text="${b.reference}"></a></td>
+                            <td><strong th:text="${b.fullName}"></strong><br><small th:text="${b.phone}"></small></td>
+                            <td th:text="${b.visitDateLabel() + ' · ' + b.slotLabel()}"></td>
+                            <td th:text="${b.groupSize + ' khách' + (b.totalPriceLabel() != null ? ' · ' + b.totalPriceLabel() : '')}"></td>
+                            <td><span class="booking-admin-status" th:attr="data-state=${b.status.name()}" th:text="${b.status.label()}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var priceInput = document.getElementById('admin-price-input');
+            var unitInput = document.getElementById('admin-unit-input');
+            var durationInput = document.getElementById('admin-duration-input');
+            var stdEl = document.getElementById('calc-standard-price');
+            var smallEl = document.getElementById('calc-small-price');
+            var privEl = document.getElementById('calc-private-price');
+            var childEl = document.getElementById('calc-child-price');
+            var seniorEl = document.getElementById('calc-senior-price');
+
+            function fmt(amount, unit) {
+                return Math.round(amount).toLocaleString('vi-VN') + ' ₫ / ' + unit;
+            }
+
+            function updateCalc() {
+                if (!priceInput || !stdEl) return;
+                var raw = parseInt((priceInput.value || '').replace(/[^0-9]/g, ''), 10);
+                var unit = (unitInput && unitInput.value.trim()) ? unitInput.value.trim() : 'người';
+                if (!raw || raw <= 0) {
+                    stdEl.textContent = 'Liên hệ';
+                    smallEl.textContent = '—';
+                    privEl.textContent = '—';
+                    childEl.textContent = '—';
+                    seniorEl.textContent = '—';
+                    return;
+                }
+                stdEl.textContent = fmt(raw, unit);
+                smallEl.textContent = fmt(raw * 1.15, unit);
+                privEl.textContent = fmt(raw * 1.30, unit);
+                childEl.textContent = fmt(raw * 0.65, 'trẻ em');
+                seniorEl.textContent = fmt(raw * 0.90, unit);
+            }
+
+            document.querySelectorAll('[data-duration-preset]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    if (durationInput) {
+                        durationInput.value = btn.getAttribute('data-duration-preset');
+                    }
+                });
+            });
+
+            priceInput?.addEventListener('input', updateCalc);
+            unitInput?.addEventListener('input', updateCalc);
+            updateCalc();
+        })();
+    </script>
 </section>
 </body>
 </html>

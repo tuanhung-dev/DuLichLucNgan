@@ -8,9 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.edu.lucngan.dto.EditorialEntry.Module;
 import vn.edu.lucngan.service.DestinationCatalog;
-import vn.edu.lucngan.service.EditorialService;
 import vn.edu.lucngan.service.SiteContentService;
 import vn.edu.lucngan.service.SpecialtyCatalog;
 import vn.edu.lucngan.service.TourCatalog;
@@ -20,18 +18,15 @@ public class QuickSearchController {
     private final DestinationCatalog destinations;
     private final SpecialtyCatalog specialties;
     private final TourCatalog tours;
-    private final EditorialService editorial;
     private final SiteContentService siteContent;
 
     public QuickSearchController(DestinationCatalog destinations,
                                  SpecialtyCatalog specialties,
                                  TourCatalog tours,
-                                 EditorialService editorial,
                                  SiteContentService siteContent) {
         this.destinations = destinations;
         this.specialties = specialties;
         this.tours = tours;
-        this.editorial = editorial;
         this.siteContent = siteContent;
     }
 
@@ -77,23 +72,21 @@ public class QuickSearchController {
         for (var tour : tours.publishedTours()) {
             var cover = tour.cover();
             String img = cover != null ? cover.publicPath(tour.slug()) : "/images/tour-vuon-vai.webp";
+            String meta = tour.content().durationLabel() + " · " + tour.content().groupLabel()
+                    + (tour.content().priceLabel() != null ? " · " + tour.content().priceLabel() : "");
             items.add(new SearchItem(
                     "tour",
-                    "Hành trình",
+                    "Cẩm nang Tour",
                     tour.content().title(),
-                    tour.content().durationLabel() + " · " + tour.content().groupLabel(),
-                    "/tour/" + tour.slug(),
+                    meta,
+                    "/bai-viet/" + tour.slug(),
                     img));
-        }
-
-        for (var article : editorial.publishedEntries(Module.ARTICLE)) {
-            String img = article.publicImage() != null ? article.publicImage() : "/images/du-khach-vuon-vai.webp";
             items.add(new SearchItem(
                     "article",
-                    "Cẩm nang",
-                    article.content().title(),
-                    article.content().topic().label(),
-                    article.detailPath(),
+                    "Đặt khóa tour",
+                    "Đăng ký: " + tour.content().title(),
+                    meta,
+                    "/dat-tour?tour=" + tour.slug(),
                     img));
         }
 

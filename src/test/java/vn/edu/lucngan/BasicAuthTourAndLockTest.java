@@ -10,9 +10,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.lucngan.repository.AdminAccountRepository;
+import vn.edu.lucngan.repository.CustomerAccountRepository;
 import vn.edu.lucngan.service.BookingService;
+import vn.edu.lucngan.service.CustomerAccountService;
 import vn.edu.lucngan.service.TourLockService;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -29,37 +33,49 @@ class BasicAuthTourAndLockTest {
     @Autowired
     private MockMvc mvc;
 
+    @Autowired
+    private AdminAccountRepository accountRepository;
+
     @BeforeEach
     void resetDemoState() {
+        AdminAccountRepository.resetPreviewAccounts();
+        CustomerAccountService.resetPreviewProfiles();
+        CustomerAccountRepository.resetPreviewCustomers();
         TourLockService.resetDemoLocks();
         BookingService.resetDemoBookings();
     }
 
+    private void registerCustomer(String name, String phone, String email, String password) throws Exception {
+        mvc.perform(post("/dang-ky")
+                        .with(csrf())
+                        .param("name", name)
+                        .param("phone", phone)
+                        .param("email", email)
+                        .param("password", password)
+                        .param("confirmation", password))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dang-nhap?registered"));
+    }
+
     @Test
-    void loginPageAndRegisterWorkInBasicMode() throws Exception {
+    void loginPageAndRegisterWorkInBasicModeWithoutDemoAccountShortcuts() throws Exception {
         mvc.perform(get("/dang-nhap"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"login-email\"")))
                 .andExpect(content().string(containsString("id=\"login-password\"")))
-                .andExpect(content().string(containsString("id=\"quick-login-customer-btn\"")))
-                .andExpect(content().string(containsString("id=\"quick-login-admin-btn\"")))
+                .andExpect(content().string(not(containsString("id=\"quick-login-customer-btn\""))))
+                .andExpect(content().string(not(containsString("id=\"quick-login-admin-btn\""))))
+                .andExpect(content().string(not(containsString("auth-demo-shortcuts"))))
                 .andExpect(content().string(containsString("href=\"/dang-ky\"")));
 
         mvc.perform(get("/dang-ky"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"reg-name\"")))
-                .andExpect(content().string(containsString("id=\"fill-demo-register-btn\"")));
+                .andExpect(content().string(not(containsString("id=\"fill-demo-register-btn\""))))
+                .andExpect(content().string(not(containsString("auth-demo-shortcuts"))));
 
         String uniqueEmail = "user" + System.nanoTime() + "@example.com";
-        mvc.perform(post("/dang-ky")
-                        .with(csrf())
-                        .param("name", "Nguyễn Văn Cơ Bản")
-                        .param("phone", "0912345678")
-                        .param("email", uniqueEmail)
-                        .param("password", "123456")
-                        .param("confirmation", "123456"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dang-nhap?registered"));
+        registerCustomer("Nguyễn Văn Cơ Bản", "0912345678", uniqueEmail, "123456");
 
         mvc.perform(formLogin("/dang-nhap").user("email", uniqueEmail).password("123456"))
                 .andExpect(status().is3xxRedirection())
@@ -67,11 +83,26 @@ class BasicAuthTourAndLockTest {
     }
 
     @Test
-    void demoCustomerAndAdminLoginRedirectCorrectly() throws Exception {
+    void onlySingleAdminAndRegisteredCustomerCanLogin() throws Exception {
+        // Hệ thống khởi tạo chỉ có duy nhất 1 tài khoản Admin
+        assertThat(accountRepository.managed())
+                .hasSize(1)
+                .extracting(acc -> acc.email())
+                .containsExactly("admin@lucngan.vn");
+
+        // Tài khoản khách hàng chưa đăng ký không thể đăng nhập
+        mvc.perform(formLogin("/dang-nhap").user("email", "khachhang@lucngan.vn").password("KhachHang123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dang-nhap?error"));
+
+        // Sau khi đăng ký tài khoản khách hàng mới có thể đăng nhập
+        registerCustomer("Khách hàng đã đăng ký", "0912345678", "khachhang@lucngan.vn", "KhachHang123");
+
         mvc.perform(formLogin("/dang-nhap").user("email", "khachhang@lucngan.vn").password("KhachHang123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/tai-khoan"));
 
+        // Tài khoản Admin duy nhất đăng nhập thành công
         mvc.perform(formLogin("/dang-nhap").user("email", "admin@lucngan.vn").password("Admin123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin"));
@@ -83,6 +114,7 @@ class BasicAuthTourAndLockTest {
 
     @Test
     void customerBooksTourViewsReceiptLooksUpAndCancelsAndAdminSeesIt() throws Exception {
+        registerCustomer("Khách hàng mẫu", "0912345678", "khachhang@lucngan.vn", "KhachHang123");
         var loginResult = mvc.perform(formLogin("/dang-nhap")
                         .user("email", "khachhang@lucngan.vn")
                         .password("KhachHang123"))
@@ -201,6 +233,8 @@ class BasicAuthTourAndLockTest {
                         .param("confirmation", "654321"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Xác nhận mật khẩu chưa khớp.")));
+
+        registerCustomer("Khách hàng mẫu", "0912345678", "khachhang@lucngan.vn", "KhachHang123");
 
         var loginResult = mvc.perform(formLogin("/dang-nhap")
                         .user("email", "khachhang@lucngan.vn")

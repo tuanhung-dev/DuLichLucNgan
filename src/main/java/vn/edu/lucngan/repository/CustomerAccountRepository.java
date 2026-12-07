@@ -13,10 +13,9 @@ public class CustomerAccountRepository {
     private static final java.util.Map<String, CustomerProfile> PREVIEW_CUSTOMERS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.concurrent.atomic.AtomicLong PREVIEW_USER_ID = new java.util.concurrent.atomic.AtomicLong(100);
 
-    static {
-        PREVIEW_CUSTOMERS.put("khachhang@lucngan.vn", new CustomerProfile(
-                1L, "Khách hàng mẫu", "khachhang@lucngan.vn", "0912345678", "USER",
-                true, SessionSlot.MORNING, false, ""));
+    public static void resetPreviewCustomers() {
+        PREVIEW_CUSTOMERS.clear();
+        PREVIEW_USER_ID.set(100);
     }
 
     private final ObjectProvider<JdbcTemplate> jdbc;

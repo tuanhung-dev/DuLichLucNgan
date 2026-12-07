@@ -16,6 +16,9 @@ import vn.edu.lucngan.service.AdminAccountService;
 @Profile("sqlserver")
 public class AdminBootstrap implements ApplicationRunner {
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminBootstrap.class);
+    private static final String DEFAULT_ADMIN_EMAIL = "admin@lucngan.vn";
+    private static final String DEFAULT_ADMIN_PASSWORD = "Admin123";
+
     private final AdminAccountRepository repository;
     private final PasswordEncoder encoder;
     private final String email;
@@ -32,11 +35,18 @@ public class AdminBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (email.isBlank() && password.isBlank()) {
-            return;
-        }
         if (!repository.available()) {
             LOGGER.warn("Season admin setup requires database/07_season_editor.sql.");
+            return;
+        }
+        if (email.isBlank() && password.isBlank()) {
+            String defaultHash = encoder.encode(DEFAULT_ADMIN_PASSWORD);
+            if (repository.repairPasswordIfInvalid(DEFAULT_ADMIN_EMAIL, defaultHash) > 0) {
+                LOGGER.warn("Repaired invalid password hash for default admin account ({}).", DEFAULT_ADMIN_EMAIL);
+            }
+            if (!repository.adminExists() && repository.bootstrap(DEFAULT_ADMIN_EMAIL, defaultHash) == 1) {
+                LOGGER.info("Default admin account initialized ({}).", DEFAULT_ADMIN_EMAIL);
+            }
             return;
         }
         if (repository.adminExists()) {

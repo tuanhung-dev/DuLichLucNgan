@@ -28,9 +28,11 @@ public class TourLockRepository {
 
     public boolean tourLockColumnsAvailable() {
         var db = jdbc.getIfAvailable();
-        return db != null && Boolean.TRUE.equals(db.queryForObject(
-                "SELECT CAST(CASE WHEN COL_LENGTH(N'dbo.Tours', N'booking_locked') IS NOT NULL THEN 1 ELSE 0 END AS BIT)",
-                Boolean.class));
+        return db != null && Boolean.TRUE.equals(db.queryForObject("""
+                SELECT CAST(CASE WHEN COL_LENGTH(N'dbo.Tours', N'booking_locked') IS NOT NULL
+                    AND COL_LENGTH(N'dbo.Tours', N'lock_reason') IS NOT NULL
+                    AND COL_LENGTH(N'dbo.Tours', N'locked_at') IS NOT NULL THEN 1 ELSE 0 END AS BIT)
+                """, Boolean.class));
     }
 
     public boolean available() {
@@ -70,7 +72,7 @@ public class TourLockRepository {
             return Optional.empty();
         }
         return jdbc.getObject().query("""
-                SELECT tour_id, slug, title, booking_locked, booking_lock_reason, booking_locked_at
+                SELECT tour_id, slug, title, booking_locked, lock_reason, locked_at
                 FROM dbo.Tours
                 WHERE tour_id = ?
                 """, (rs, row) -> mapTourLock(rs), tourId).stream().findFirst();
@@ -81,9 +83,9 @@ public class TourLockRepository {
             return List.of();
         }
         return jdbc.getObject().query("""
-                SELECT tour_id, slug, title, booking_locked, booking_lock_reason, booking_locked_at
+                SELECT tour_id, slug, title, booking_locked, lock_reason, locked_at
                 FROM dbo.Tours
-                ORDER BY sort_order, tour_id
+                ORDER BY tour_id
                 """, (rs, row) -> mapTourLock(rs));
     }
 
@@ -91,10 +93,10 @@ public class TourLockRepository {
         return jdbc.getObject().update("""
                 UPDATE dbo.Tours
                 SET booking_locked = ?,
-                    booking_lock_reason = ?,
-                    booking_locked_until = NULL,
-                    booking_locked_at = CASE WHEN ? = 1 THEN SYSUTCDATETIME() ELSE NULL END,
-                    booking_locked_by = CASE WHEN ? = 1 THEN ? ELSE NULL END
+                    lock_reason = ?,
+                    locked_until = NULL,
+                    locked_at = CASE WHEN ? = 1 THEN SYSUTCDATETIME() ELSE NULL END,
+                    locked_by = CASE WHEN ? = 1 THEN ? ELSE NULL END
                 WHERE tour_id = ?
                 """,
                 locked,
@@ -111,8 +113,8 @@ public class TourLockRepository {
                 rs.getString("slug"),
                 rs.getNString("title"),
                 rs.getBoolean("booking_locked"),
-                rs.getNString("booking_lock_reason"),
-                dateTime(rs, "booking_locked_at"));
+                rs.getNString("lock_reason"),
+                dateTime(rs, "locked_at"));
     }
 
     private static LocalDateTime dateTime(ResultSet rs, String col) throws SQLException {

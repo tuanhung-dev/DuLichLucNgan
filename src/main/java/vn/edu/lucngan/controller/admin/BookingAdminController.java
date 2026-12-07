@@ -1,5 +1,6 @@
 package vn.edu.lucngan.controller.admin;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -16,7 +17,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import vn.edu.lucngan.dto.Booking;
 import vn.edu.lucngan.dto.CatalogPage;
+import vn.edu.lucngan.dto.Tour;
 import vn.edu.lucngan.entity.BookingStatus;
 import vn.edu.lucngan.service.BookingAdminService;
 
@@ -60,7 +63,22 @@ public class BookingAdminController {
             if (start != null && end != null && start.isAfter(end)) {
                 throw new IllegalArgumentException("Ngày bắt đầu cần trước hoặc trùng ngày kết thúc.");
             }
-            model.addAttribute("results", bookings.search(query, chosen, start, end, archived, page));
+            var results = bookings.search(query, chosen, start, end, archived, page);
+            model.addAttribute("results", results);
+
+            int pendingCount = (int) results.items().stream().filter(b -> b.status() == BookingStatus.PENDING).count();
+            int confirmedCount = (int) results.items().stream().filter(b -> b.status() == BookingStatus.CONFIRMED).count();
+            int totalGuests = results.items().stream()
+                    .filter(b -> b.status() != BookingStatus.CANCELLED)
+                    .mapToInt(Booking::groupSize).sum();
+            BigDecimal estRevenue = results.items().stream()
+                    .filter(b -> b.status() != BookingStatus.CANCELLED && b.totalPrice() != null)
+                    .map(Booking::totalPrice)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            model.addAttribute("pagePendingCount", pendingCount);
+            model.addAttribute("pageConfirmedCount", confirmedCount);
+            model.addAttribute("pageTotalGuests", totalGuests);
+            model.addAttribute("pageRevenueLabel", estRevenue.signum() > 0 ? Tour.Content.formatVnd(estRevenue) : "0 ₫");
         } catch (IllegalArgumentException exception) {
             model.addAttribute("filterError", exception.getMessage());
             model.addAttribute("results", CatalogPage.from(List.of(), 1, 12));
@@ -85,14 +103,15 @@ public class BookingAdminController {
     public String transition(@PathVariable("id") long id, @RequestParam("revision") int revision,
                              @RequestParam("target") BookingStatus target,
                              @RequestParam(name = "note", defaultValue = "") String note,
+                             @RequestParam(name = "returnToList", defaultValue = "false") boolean returnToList,
                              Principal principal, RedirectAttributes flash) {
         try {
             bookings.transition(id, revision, target, note, principal.getName());
-            flash.addFlashAttribute("notice", "Đã cập nhật trạng thái đơn.");
+            flash.addFlashAttribute("notice", "Đã cập nhật trạng thái đơn đặt tour.");
         } catch (OptimisticLockingFailureException | IllegalArgumentException | IllegalStateException exception) {
             flash.addFlashAttribute("error", exception.getMessage());
         }
-        return ROOT + "/" + id;
+        return returnToList ? ROOT : (ROOT + "/" + id);
     }
 
     @PostMapping("/{id}/luu-tru")
